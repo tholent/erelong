@@ -106,7 +106,7 @@ jobs:
           cat health.json
           grep -q "\"commit\":\"${GITHUB_SHA}\"" health.json
           curl -fsS http://127.0.0.1:8000/api/v1/setup/status | grep -q '"needs_setup":true'
-          curl -fsS http://127.0.0.1:8000/login | grep -q "<title>"
+          curl -fsS http://127.0.0.1:8000/login | grep -q "/_app/immutable/"
           docker logs erelong-ci 2>&1 | grep -q "setup code"
           docker rm -f erelong-ci
       - name: log in to ghcr.io (version tags only)
