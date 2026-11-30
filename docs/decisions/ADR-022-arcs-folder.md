@@ -1,6 +1,8 @@
 ---
-status: proposed
-status-note: drafted 2026-11-30 from the user's answers; awaiting ratification
+status: accepted
+status-note: ratified by Chris Wells on 2026-11-30
+ratified-by: Chris Wells
+ratified-on: "2026-11-30"
 owner: Chris Wells
 kind: process
 built: landed
@@ -43,10 +45,7 @@ Drivers:
 
 - Each lead reads the board first and writes the next prompt beside it.
 
-## Asks left open
-
-1. Ratify as written?
-
 ## History
 
 - 2026-11-30: drafted by makeadr (light route) from Chris Wells's answer to the M1 bbq Q17.
+- 2026-11-30: ratified by Chris Wells ("Ratify all eight", ADR-016 to ADR-023). Earlier values: `status: proposed`; `status-note: drafted 2026-11-30 from the user's answers; awaiting ratification`. The section "Asks left open" ("1. Ratify as written?") was removed, answered by this ratification.

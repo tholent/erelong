@@ -1,6 +1,8 @@
 ---
-status: proposed
-status-note: drafted 2026-11-30 from the user's answers; awaiting ratification
+status: accepted
+status-note: ratified by Chris Wells on 2026-11-30
+ratified-by: Chris Wells
+ratified-on: "2026-11-30"
 owner: Chris Wells
 kind: architecture
 built: not started
@@ -54,10 +56,6 @@ Drivers:
 - Chris Wells sets up Caddy on the home server himself (ADR-016); stage 4's guide names the image and leaves the
   certificate to its internal process.
 
-## Asks left open
-
-1. Ratify as written?
-
 ## History
 
 - 2026-11-30: drafted by makeadr (light route) from Chris Wells's answers to the M1 bbq Q13 and Q16.
@@ -65,3 +63,4 @@ Drivers:
   updated from his words. Earlier values: "Caddy gets the certificate by a DNS challenge"; the chosen option's Bad
   "needs a domain and a DNS provider Caddy can drive; works only at home until the VPN"; ask "1. Which DNS provider
   runs the domain? Caddy needs that provider's module for the DNS challenge, and stage 4's guide names it."
+- 2026-11-30: ratified by Chris Wells ("Ratify all eight", ADR-016 to ADR-023). Earlier values: `status: proposed`; `status-note: drafted 2026-11-30 from the user's answers; awaiting ratification`. The section "Asks left open" ("1. Ratify as written?") was removed, answered by this ratification.

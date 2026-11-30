@@ -1,6 +1,8 @@
 ---
-status: proposed
-status-note: drafted 2026-11-30 from the user's answers; awaiting ratification
+status: accepted
+status-note: ratified by Chris Wells on 2026-11-30
+ratified-by: Chris Wells
+ratified-on: "2026-11-30"
 owner: Chris Wells
 kind: architecture
 built: not started
@@ -46,10 +48,7 @@ Drivers:
 - Later features that change items (M2 responses, quick-add) follow the same "carry the state, last wins" rule.
 - A browser test goes offline, ticks and comes back (ADR-021).
 
-## Asks left open
-
-1. Ratify as written, with last-tick-wins? (veto: ask for a notice when two people's ticks crossed)
-
 ## History
 
 - 2026-11-30: drafted by makeadr (light route) from Chris Wells's answer to the M1 bbq Q8 and its Defaulted list.
+- 2026-11-30: ratified by Chris Wells ("Ratify all eight", ADR-016 to ADR-023). Earlier values: `status: proposed`; `status-note: drafted 2026-11-30 from the user's answers; awaiting ratification`. The section "Asks left open" ("1. Ratify as written, with last-tick-wins? (veto: ask for a notice when two people's ticks crossed)") was removed, answered by this ratification.

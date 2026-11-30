@@ -1,6 +1,8 @@
 ---
-status: proposed
-status-note: drafted 2026-11-30 from the user's answers; awaiting ratification
+status: accepted
+status-note: ratified by Chris Wells on 2026-11-30
+ratified-by: Chris Wells
+ratified-on: "2026-11-30"
 owner: Chris Wells
 kind: design
 built: not started
@@ -16,7 +18,7 @@ An adult can set a new password for any other member of the household, other adu
 member's other sign-ins.
 
 When no adult can sign in (a household with one adult who forgot their password), the owner starts the container
-with an environment flag set, and the server prints a new one-time setup code to its log. That code lets whoever
+with the environment flag `ERELONG_NEW_SETUP_CODE` set, and the server prints a new one-time setup code to its log. That code lets whoever
 holds it set a new password for an adult. It is spent when used. Without the flag, no code is printed, as ADR-012
 has it.
 
@@ -37,12 +39,7 @@ An Opus 5.5 worker reviews both as security design before they land.
 
 - A member who forgets a password asks an adult; an adult asks another adult, or the owner restarts with the flag.
 - The reset is visible to the member: their other sign-ins end.
-- The flag is documented in `docs/home-server.md`, with a line saying to remove it after use.
-
-## Asks left open
-
-1. The flag's name. It is a name others will type, so it is yours to choose.
-2. Ratify as written?
+- `ERELONG_NEW_SETUP_CODE` is documented in `docs/home-server.md`, with a line saying to remove it after use.
 
 ## History
 
@@ -52,3 +49,6 @@ An Opus 5.5 worker reviews both as security design before they land.
   Earlier values: `amends: nothing`; title "An adult can set a new password for another member"; asks "1. Ratify
   as written, adults included? (veto: limit it to members who are not adults)" and "2. Should a household with one
   adult get a way back, such as a new setup code from the server's log (ADR-012)?"
+- 2026-11-30: before ratification, Chris Wells named the flag `ERELONG_NEW_SETUP_CODE`. Earlier value: ask "1. The flag's
+  name. It is a name others will type, so it is yours to choose."
+- 2026-11-30: ratified by Chris Wells ("Ratify all eight", ADR-016 to ADR-023). Earlier values: `status: proposed`; `status-note: drafted 2026-11-30 from the user's answers; awaiting ratification`. The section "Asks left open" ("1. Ratify as written?") was removed, answered by this ratification.

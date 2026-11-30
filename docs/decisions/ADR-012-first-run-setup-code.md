@@ -16,6 +16,7 @@ amends: nothing
 
 > 2026-11-30: ADR-018 (proposed) would let the owner print a new setup code after setup, with an environment
 > flag at start, to recover an adult's password. Until it is ratified, this Decision stands as written.
+> 2026-11-30: ADR-018 is ratified; the flag is `ERELONG_NEW_SETUP_CODE`. Read this Decision with ADR-018.
 
 On first start, while no household exists, the server prints a one-time setup code to its log. The setup page,
 which creates the household and the first adult account, asks for that code. Once the household exists, the code
@@ -57,6 +58,7 @@ Drivers:
 - 2026-11-30: ratified by Chris Wells. Earlier values: `status: proposed`; `status-note: drafted 2026-11-30 from the user's answers; awaiting ratification`.
 - 2026-11-30: amended by the M0 session; ratified by Chris Wells the same day ("adr012 -- ratified"); see the Amendment below. Header changed by the M0 close-out: earlier values `built: not started` and `proof: queued for the M0 session (`docs/bbq/2026-11-30-napkin-v0.3-m0.md`, Kickoff)`.
 - 2026-11-30: ADR-018 (proposed) amends this Decision: a new setup code can be printed after setup, by an environment flag at start, to recover an adult's password. A banner at the Decision points there.
+- 2026-11-30: ADR-018 ratified by Chris Wells; the banner at the Decision says so.
 
 ## Amendment — 2026-11-30, the M0 session (ratified by Chris Wells, 2026-11-30)
 

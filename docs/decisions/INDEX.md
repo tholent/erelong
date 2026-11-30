@@ -20,11 +20,11 @@ change the ADR and run the script again. An ADR's own header outranks this table
 | [ADR-013](ADR-013-publish-image-on-version-tags.md) | CI builds the image on every push, and publishes it only when a version is tagged | process | accepted | partial |
 | [ADR-014](ADR-014-feature-switches-from-m0.md) | Feature switches are built in M0, and every new feature from M1 on lands switched off | architecture | accepted | landed |
 | [ADR-015](ADR-015-privacy-guard-before-commit.md) | A check before each commit stops any word from a private list kept out of git | process | accepted | partial |
-| [ADR-016](ADR-016-family-data-only-on-home-server.md) | The family's erelong runs only on the home server, and gibson holds made-up data only | process | proposed | not started |
-| [ADR-017](ADR-017-family-data-survives-updates.md) | From the M1 walkthrough on, every update keeps the family's data | process | proposed | not started |
-| [ADR-018](ADR-018-adult-resets-a-members-password.md) | An adult can set a new password for any other member, and a flag at start gives a way back when no adult can | design | proposed | not started |
-| [ADR-019](ADR-019-offline-ticks-queued.md) | Ticks made with no signal wait on the phone and send when it returns | architecture | proposed | not started |
-| [ADR-020](ADR-020-https-by-caddy-home-network-only.md) | The family's erelong gets HTTPS from Caddy on Chris Wells's own domain, on the home network only | architecture | proposed | not started |
-| [ADR-021](ADR-021-playwright-browser-tests.md) | A few key journeys are tested in a real browser with Playwright, in CI, against the built image | process | proposed | not started |
-| [ADR-022](ADR-022-arcs-folder.md) | Each multi-session arc keeps its board and prompts in `docs/arcs/<milestone>/` | process | proposed | landed |
-| [ADR-023](ADR-023-today-order-before-nudges.md) | Until nudges arrive, Today shows a member's assigned cards by due date, then newest | design | proposed | not started |
+| [ADR-016](ADR-016-family-data-only-on-home-server.md) | The family's erelong runs only on the home server, and gibson holds made-up data only | process | accepted | not started |
+| [ADR-017](ADR-017-family-data-survives-updates.md) | From the M1 walkthrough on, every update keeps the family's data | process | accepted | not started |
+| [ADR-018](ADR-018-adult-resets-a-members-password.md) | An adult can set a new password for any other member, and a flag at start gives a way back when no adult can | design | accepted | not started |
+| [ADR-019](ADR-019-offline-ticks-queued.md) | Ticks made with no signal wait on the phone and send when it returns | architecture | accepted | not started |
+| [ADR-020](ADR-020-https-by-caddy-home-network-only.md) | The family's erelong gets HTTPS from Caddy on Chris Wells's own domain, on the home network only | architecture | accepted | not started |
+| [ADR-021](ADR-021-playwright-browser-tests.md) | A few key journeys are tested in a real browser with Playwright, in CI, against the built image | process | accepted | not started |
+| [ADR-022](ADR-022-arcs-folder.md) | Each multi-session arc keeps its board and prompts in `docs/arcs/<milestone>/` | process | accepted | landed |
+| [ADR-023](ADR-023-today-order-before-nudges.md) | Until nudges arrive, Today shows a member's assigned cards by due date, then newest | design | accepted | not started |
