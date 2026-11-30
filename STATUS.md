@@ -12,15 +12,16 @@ The project's live state. Update it when work lands. Every claim cites at least 
 - Proven on this machine on 2026-11-30, from a fresh clone of the remote at `0cc4ab8`: `docker compose up` gives
   a healthy server whose `/healthz` reports that commit, a setup code in its log, and a rendered setup and
   sign-in page (`docker-compose.yml`, `docs/home-server.md`).
-- Not yet met: Chris Wells has not yet run it on the home server, which is M0's finish line
-  (`docs/bbq/2026-11-30-napkin-v0.3-m0.md`, Q9; steps in `docs/home-server.md`).
+- Chris Wells's report, 2026-11-30, word for word: "I've run it locally on gibson and was able to connect to the
+  service from another machine." Not yet stated: that gibson is the home server, and what the page showed
+  (`docs/bbq/2026-11-30-napkin-v0.3-m0.md`, Q9, finish line).
 - Login code was reviewed twice by an Opus 5.5 worker; no high or medium findings are open
   (`backend/tests/test_hardening.py`).
 - Work goes straight on main until v1.0.0 (`docs/decisions/ADR-005-work-on-main-below-v1.md`).
 
 ## Next
 
-- Chris Wells runs `docker compose up` on the home server and reports what the page shows
+- Chris Wells confirms gibson is the home server and that the setup or sign-in page showed; then M0 is done
   (`docs/home-server.md`).
 - Chris Wells rules the privacy-guard question left open in ADR-015 (proposal below), then makes the word list
   and switches the hook on (`docs/decisions/ADR-015-privacy-guard-before-commit.md`).
