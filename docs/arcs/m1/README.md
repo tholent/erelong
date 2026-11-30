@@ -8,7 +8,7 @@ prompt here as `m1-PROMPT-<date>.md`.
 
 | stage | what | Opus review | Chris Wells looks | state |
 |---|---|---|---|---|
-| 1 | The whole M1 API with tests: boards (three visibilities), columns, cards (task, trip), checklists, assignees, due dates, labels stored, hide for me, done list, Today's order (Q9), live-update events; allowed hosts from the domain, adult password reset (Q19); `backup` command (Q14) | visibility on every endpoint and the event stream; password reset | the API's shape on `/docs` | not started |
+| 1 | The whole M1 API with tests: boards (three visibilities), columns, cards (task, trip), checklists, assignees, due dates, labels stored, hide for me, done list, Today's order (Q9), live-update events; allowed hosts from the domain, adult password reset (Q19); `backup` command (Q14) | visibility on every endpoint and the event stream; password reset | the API's shape on `/docs` | **built and reviewed, waiting for Chris Wells** (switches off; see Stage 1 notes) |
 | 2 | Look sheet first (Q18), ruled before screens; then boards, columns, cards, checklists, live updates on screen | — | look sheet; then the screens | not started |
 | 3 | Trip view, offline ticks (Q8), phone install, Playwright journeys in CI (Q15) | — | trip view and install on a phone | not started |
 | 4 | Today, cards-or-checklist per person, hide for me, done list, sharing label and "who sees what" page; Caddy guide in `docs/home-server.md` (Q13, Q16) | sharing pages, offline cache | everything, before the walkthrough | not started |
@@ -23,6 +23,36 @@ prompt here as `m1-PROMPT-<date>.md`.
   clone (`docs/rules/tool-traps.md`).
 - At a stage's end: update this board and `STATUS.md`, write the next prompt, and stop for Chris Wells.
 
+## Stage 1 notes (2026-11-30, lead Sonnet 5.5 at high effort)
+
+Landed on main (`1effad3`; `scripts/check`: pytest 319, web 41, no FAIL). Everything is switched off:
+`ERELONG_FEATURES` takes `boards`, `cards`, `today`, `password-reset` (`cards` needs `boards`; `today` needs
+`cards`; the server will not start otherwise). To look at it on gibson, with made-up data only: set
+`ERELONG_FEATURES=boards,cards,today,password-reset`, start the server, open `/docs`.
+
+- **Opus 5.5 review** (class: security design): no high findings; three medium and two low, all proved and
+  recorded in `STATUS.md` Log. Four are fixed with tests (`backend/tests/test_races.py`): F1 events went to the
+  board's audience as first read, not as it is when sent; F3 a password change or sign-in already in flight could
+  undo an adult's reset; F4 the recovery code could be spent twice by two requests together; F5 the recovery
+  code never ran out (now one hour). **F2 is open and is Chris Wells's to rule** (below).
+- **Open for Chris Wells (F2):** when an adult sets another member's password (ADR-018), the adult knows it and
+  can sign in as that member later and read their private boards; nothing tells the member. Options: (a) leave it
+  as ADR-018 says; (b) the reset clears the password and gives a one-time code the member uses to choose their own,
+  so no adult ever knows it (the join-code machinery already does this); (c) a, plus a plain notice to the member
+  that a reset happened. Recommendation: (b), at the cost of one extra step for the member. It is an amendment to
+  ADR-018. `password-reset` stays off until ruled.
+- **Defaulted by the lead (veto any):** no board, card or column delete in M1 (hide for me and the done list
+  tidy; "delete for everyone" and trash are later, v0.3 A7); every board gets columns To do, Doing, Done whatever
+  its kind (the kind only sets the default view); a card is done exactly when it is in its board's done column
+  (and done/reopen move it); Today shows dated cards soonest first, then undated newest first, hides cards or
+  boards you hid, and "show more" is a bigger `limit`; the recovery code runs out after one hour; ETag/If-Match,
+  Idempotency-Key and cursor paging are used only where needed (the done list pages; ticks set state) rather than
+  on every endpoint; the per-person cards-or-checklist choice is stored per board (`PUT /boards/{id}/view`).
+- **Not built, as planned:** presence and history (ADR-007), labels on screen (ADR-009), nudges (M2).
+- **Left for stage 4's Opus review too:** nothing new from stage 1; PostgreSQL was not exercised (no docker for
+  the reviewer or the tests; SQLite only).
+
 ## Log
 
 - 2026-11-30: board made by the M1 bbq.
+- 2026-11-30: stage 1 built and reviewed (lead Sonnet 5.5; four Sonnet builders; one Opus reviewer); waiting for Chris Wells to approve the API's shape on `/docs` and rule F2.
