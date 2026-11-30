@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from fastapi import APIRouter, Request, Response
+from fastapi import APIRouter, Depends, Request, Response
 from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 
@@ -13,17 +13,20 @@ from erelong.api.schemas import (
     MeOut,
     NewMemberIn,
     NewMemberOut,
+    PasswordResetIn,
     PromoteIn,
 )
 from erelong.api.session import client_key, wait_problem
 from erelong.auth import CurrentAdult, CurrentMember, Db, start_session
 from erelong.config import Settings
+from erelong.features import require_feature
 from erelong.models import MEMBER, AuthSession, Household, Invite, Member, name_key
 from erelong.problems import Problem
 from erelong.security import (
     hash_password,
     new_join_code,
     normalize_code,
+    refund_if_busy,
     release,
     reserve,
     token_hash,
@@ -107,6 +110,43 @@ def promote(member_id: str, body: PromoteIn, _adult: CurrentAdult, db: Db) -> Me
     member.role = body.role
     db.commit()
     return MemberOut.of(member)
+
+
+@router.post(
+    "/members/{member_id}/password",
+    status_code=204,
+    dependencies=[Depends(require_feature("password-reset"))],
+)
+def reset_password(
+    member_id: str, body: PasswordResetIn, request: Request, adult: CurrentAdult, db: Db
+) -> None:
+    """An adult sets a new password for someone else, another adult included (ADR-018). All of
+    that person's sign-ins end. The adult's own sign-in is not touched."""
+    # Every call counts, with no way back: each one can cost an Argon2 hash.
+    limit = [(request.app.state.password_throttle, f"reset|{adult.id}")]
+    wait = reserve(limit)
+    if wait:
+        raise wait_problem(wait)
+    target = _get_member(db, member_id)
+    if target.id == adult.id:
+        raise Problem(
+            409,
+            "use-change-password",
+            "That is your own password.",
+            "Change your own password from your account; it asks for the current one.",
+        )
+    if target.password_hash is None:
+        raise Problem(
+            409,
+            "not-joined-yet",
+            "That person has not joined yet.",
+            "They choose their own password with a join code.",
+        )
+    with refund_if_busy(limit):
+        target.password_hash = hash_password(body.new_password)
+    db.execute(delete(AuthSession).where(AuthSession.member_id == target.id))
+    db.commit()
+    request.app.state.bus.close(target.id)
 
 
 @router.delete("/members/{member_id}", status_code=204)

@@ -82,6 +82,16 @@ class PasswordChangeIn(BaseModel):
     new_password: NewPassword
 
 
+class PasswordResetIn(BaseModel):
+    new_password: NewPassword
+
+
+class RecoverIn(BaseModel):
+    code: Code
+    name: Name
+    new_password: NewPassword
+
+
 class NewMemberIn(BaseModel):
     name: Name
     role: Literal["adult", "member"] = "member"

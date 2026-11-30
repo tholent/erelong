@@ -1,11 +1,14 @@
 """Settings, read from the environment (prefix ``ERELONG_``; ``DATABASE_URL`` is also honoured)."""
 
+import re
 from functools import cached_property
 from pathlib import Path
 from typing import Annotated, Literal
 
 from pydantic import AliasChoices, Field, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+
+_HOST_NAME = re.compile(r"[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*")
 
 
 class Settings(BaseSettings):
@@ -25,13 +28,19 @@ class Settings(BaseSettings):
     # Addresses of reverse proxies whose X-Forwarded-For / -Proto headers are believed. Anyone else
     # who sends them is ignored, so a visitor cannot pretend to be another address.
     trusted_proxies: str = "127.0.0.1"
-    # Host names this server answers to (for example erelong.home.example). Empty means any, which
-    # is fine on a home network; name them if the server can be reached from outside it.
+    # The one host name the family reaches erelong by (for example erelong.home.example). When it is
+    # set and ERELONG_ALLOWED_HOSTS is not, the server answers to that name only (see host_names).
+    domain: str = ""
+    # Host names this server answers to, spelled out. When set it wins over the domain. Empty means
+    # any, unless a domain is set.
     allowed_hosts: Annotated[list[str], NoDecode] = []
     # Extra origins (scheme://host[:port]) allowed to make changing requests, for odd proxy setups.
     trusted_origins: Annotated[list[str], NoDecode] = []
     # Names of feature switches that are on. Every other switch is off.
     features: Annotated[list[str], NoDecode] = []
+    # When true and a household exists, the server prints a new one-time setup code at start, which
+    # lets whoever holds it set a new password for an adult (ADR-018). Remove it after use.
+    new_setup_code: bool = False
 
     @field_validator("trusted_origins", "features", "allowed_hosts", mode="before")
     @classmethod
@@ -39,6 +48,43 @@ class Settings(BaseSettings):
         if isinstance(value, str):
             return [part.strip() for part in value.split(",") if part.strip()]
         return value
+
+    @field_validator("domain", mode="before")
+    @classmethod
+    def _bare_host_name(cls, value: object) -> object:
+        if not isinstance(value, str):
+            return value
+        name = value.strip().lower()
+        if not name:
+            return ""
+        problems = []
+        if "://" in name:
+            problems.append("a scheme such as https://")
+        if "@" in name:
+            problems.append("a user name and @")
+        if "/" in name.replace("://", ""):
+            problems.append("a slash or path")
+        if ":" in name.replace("://", ""):
+            problems.append("a port")
+        if any(ch.isspace() for ch in name):
+            problems.append("spaces")
+        if problems or not _HOST_NAME.fullmatch(name):
+            wrong = " and ".join(problems) or "characters a host name cannot have"
+            raise ValueError(
+                f"ERELONG_DOMAIN has {wrong}. Write the bare host name only, "
+                "for example erelong.home.example"
+            )
+        return name
+
+    @property
+    def host_names(self) -> list[str]:
+        """The host names the server answers to; empty means any. Spelled-out hosts win; a domain
+        alone also lets the container's own health check (127.0.0.1) through."""
+        if self.allowed_hosts:
+            return list(self.allowed_hosts)
+        if self.domain:
+            return [self.domain, "localhost", "127.0.0.1"]
+        return []
 
     @cached_property
     def resolved_database_url(self) -> str:

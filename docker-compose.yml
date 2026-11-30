@@ -16,6 +16,12 @@ services:
       # proxy's address here so its forwarded headers are believed; see docs/home-server.md.
       ERELONG_TRUSTED_PROXIES: ${ERELONG_TRUSTED_PROXIES:-127.0.0.1}
       ERELONG_COOKIE_SECURE: ${ERELONG_COOKIE_SECURE:-auto}
+      # The name the family reaches erelong by; the server then answers to that name only.
+      ERELONG_DOMAIN: ${ERELONG_DOMAIN:-}
+      ERELONG_ALLOWED_HOSTS: ${ERELONG_ALLOWED_HOSTS:-}
+      # Set to true for one start to print a new setup code when no adult can sign in; then remove it.
+      ERELONG_NEW_SETUP_CODE: ${ERELONG_NEW_SETUP_CODE:-false}
+      ERELONG_FEATURES: ${ERELONG_FEATURES:-}
     restart: unless-stopped
 
 volumes:

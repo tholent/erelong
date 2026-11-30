@@ -1,11 +1,18 @@
 from fastapi import APIRouter, Request, Response
-from sqlalchemy import exists, select
+from sqlalchemy import delete, exists, select
 from sqlalchemy.exc import IntegrityError
 
-from erelong.api.schemas import HouseholdOut, MemberOut, MeOut, SetupIn, SetupStatus
+from erelong.api.schemas import (
+    HouseholdOut,
+    MemberOut,
+    MeOut,
+    RecoverIn,
+    SetupIn,
+    SetupStatus,
+)
 from erelong.api.session import client_key, wait_problem
 from erelong.auth import Db, start_session
-from erelong.models import ADULT, Household, Member, name_key
+from erelong.models import ADULT, AuthSession, Household, Member, name_key
 from erelong.problems import Problem
 from erelong.security import SetupCode, hash_password, release, reserve
 
@@ -63,3 +70,35 @@ def setup(body: SetupIn, request: Request, response: Response, db: Db) -> MeOut:
     return MeOut(
         member=MemberOut.of(member), household=HouseholdOut(id=household.id, name=household.name)
     )
+
+
+@router.post("/recover", status_code=204)
+def recover(body: RecoverIn, request: Request, db: Db) -> None:
+    """Set a new password for an adult, with the new setup code the server printed because
+    ERELONG_NEW_SETUP_CODE was set (ADR-018). Not behind a feature switch: that setting is its
+    switch. With no such code, every try fails the same way a wrong code does."""
+    code: SetupCode = request.app.state.recovery_code
+    # Guesses are held against the address, exactly as for the first setup code.
+    limit = [(request.app.state.address_throttle, f"recover|{client_key(request)}")]
+    wait = reserve(limit)
+    if wait:
+        raise wait_problem(wait)
+    if not code.check(body.code):
+        raise Problem(
+            403,
+            "wrong-setup-code",
+            "That setup code is not right.",
+            "Look in the server's log for the code it printed.",
+        )
+    release(limit)
+    adult = db.scalar(select(Member).where(Member.name_key == name_key(body.name)))
+    if adult is None or adult.role != ADULT or adult.password_hash is None:
+        # The code is not spent: a typo in the name should not cost the owner a restart.
+        raise Problem(422, "not-an-adult", "That name is not an adult who has joined.")
+    adult.password_hash = hash_password(body.new_password)
+    db.execute(delete(AuthSession).where(AuthSession.member_id == adult.id))
+    db.commit()
+    code.retire()
+    request.app.state.bus.close(adult.id)
+    # Wrong tries made before this must not keep them out of the sign-in they now need.
+    request.app.state.pair_throttle.reset(f"{adult.name_key}|{client_key(request)}")

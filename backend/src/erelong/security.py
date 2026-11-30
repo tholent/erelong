@@ -83,25 +83,36 @@ def new_join_code() -> str:
     return _make_code(4, 4)
 
 
+FIRST_SETUP_MESSAGE = (
+    "erelong has no household yet. To set it up, open the app in a browser and enter "
+    "this setup code: {code}"
+)
+NEW_SETUP_MESSAGE = (
+    "erelong printed a NEW setup code because ERELONG_NEW_SETUP_CODE is set. Whoever holds it can "
+    "set a new password for an adult, once. Remove ERELONG_NEW_SETUP_CODE after use, or every "
+    "restart prints another. The new setup code is: {code}"
+)
+
+
 class SetupCode:
     """The code that proves a person can read the server's log (ADR-012).
 
-    It exists only while no household does, lives only in memory, and is printed to the log when it
-    is made. Five wrong tries retire it and make a new one, so it cannot be guessed at.
+    It lives only in memory and is printed to the log when it is made. The first one exists only
+    while no household does; ADR-018 lets a flag at start make another, for an adult's new password.
+    Wrong guesses are held against the address that made them, not against the code, so a stranger
+    cannot use it up.
     """
 
-    def __init__(self, emit: Callable[[str], None] | None = None) -> None:
+    def __init__(
+        self, emit: Callable[[str], None] | None = None, message: str = FIRST_SETUP_MESSAGE
+    ) -> None:
         self._emit = emit or self._print
+        self._message = message
         self._code: str | None = None
 
-    @staticmethod
-    def _print(code: str) -> None:
-        message = (
-            "erelong has no household yet. To set it up, open the app in a browser and enter "
-            f"this setup code: {code}"
-        )
+    def _print(self, code: str) -> None:
         # Printed, not logged: it must reach `docker compose logs` whatever the logging setup.
-        print(message, file=sys.stderr, flush=True)
+        print(self._message.format(code=code), file=sys.stderr, flush=True)
 
     @property
     def active(self) -> bool:

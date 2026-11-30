@@ -35,10 +35,15 @@ class Server:
     app: FastAPI
     client: TestClient
     codes: list[str] = field(default_factory=list)
+    recovery_codes: list[str] = field(default_factory=list)
 
     @property
     def code(self) -> str:
         return self.codes[-1]
+
+    @property
+    def recovery_code(self) -> str:
+        return self.recovery_codes[-1]
 
 
 def _empty_database(url: str) -> None:
@@ -67,10 +72,12 @@ def make_server(tmp_path: Path) -> Iterator[Callable[..., Server]]:
         app = create_app(settings, extra_features)
         codes: list[str] = []
         app.state.setup_code = SetupCode(emit=codes.append)
+        recovery_codes: list[str] = []
+        app.state.recovery_code = SetupCode(emit=recovery_codes.append)
         client = TestClient(app, base_url=ORIGIN)
         client.__enter__()
         opened.append(client)
-        return Server(app, client, codes)
+        return Server(app, client, codes, recovery_codes)
 
     yield build
     for client in opened:
