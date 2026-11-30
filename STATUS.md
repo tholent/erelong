@@ -6,32 +6,54 @@ The project's live state. Update it when work lands. Every claim cites at least 
 
 ## Now
 
-- Design settled, nothing built: the stack and the build order are ruled in ADR-002 as amended by ADR-010
-  (`docs/decisions/ADR-010-stack-and-milestones-after-interviews.md`), and the doctrine P1–P10 in ADR-004 and
-  ADR-011 (`AGENTS.md`, Doctrine).
-- The family interviews are done and the v0.3 napkin is the spec; M0 is planned, and waits on a final stack review
-  (`docs/bbq/2026-11-30-napkin-v0.3-m0.md`, Q3, Q16, Q17).
+- M0 is built and green on main: backend, web app, Docker image (amd64 and arm64), CI, privacy guard
+  (`backend/pyproject.toml`, `web/package.json`, `Dockerfile`, `.github/workflows/ci.yml`,
+  `scripts/privacy_guard.py`). One command runs every check and prints one line: `scripts/check`.
+- Proven on this machine on 2026-11-30, from a fresh clone of the remote at `0cc4ab8`: `docker compose up` gives
+  a healthy server whose `/healthz` reports that commit, a setup code in its log, and a rendered setup and
+  sign-in page (`docker-compose.yml`, `docs/home-server.md`).
+- Not yet met: Chris Wells has not yet run it on the home server, which is M0's finish line
+  (`docs/bbq/2026-11-30-napkin-v0.3-m0.md`, Q9; steps in `docs/home-server.md`).
+- Login code was reviewed twice by an Opus 5.5 worker; no high or medium findings are open
+  (`backend/tests/test_hardening.py`).
 - Work goes straight on main until v1.0.0 (`docs/decisions/ADR-005-work-on-main-below-v1.md`).
-- The design spec lives in `napkins/`, out of git, since this repository is public (`.gitignore`,
-  `docs/decisions/ADR-003-napkins-out-of-git.md`).
 
 ## Next
 
-- Chris Wells installs Docker and Node 26, then M0 starts from the prompt in the record's Kickoff
-  (`docs/bbq/2026-11-30-napkin-v0.3-m0.md`; `docs/decisions/ADR-010-stack-and-milestones-after-interviews.md`).
-- M0, led by Sonnet 5.5 at high effort, M0 only (`docs/bbq/2026-11-30-napkin-v0.3-m0.md`, Q2, Q6).
+- Chris Wells runs `docker compose up` on the home server and reports what the page shows
+  (`docs/home-server.md`).
+- Chris Wells rules the privacy-guard question left open in ADR-015 (proposal below), then makes the word list
+  and switches the hook on (`docs/decisions/ADR-015-privacy-guard-before-commit.md`).
+- Chris Wells says when to tag v0.1.0, which publishes the image to ghcr.io; the package then needs making
+  public on GitHub for the home server to pull it (`docs/decisions/ADR-013-publish-image-on-version-tags.md`).
+- A fresh bbq plans M1 (`docs/bbq/2026-11-30-napkin-v0.3-m0.md`, Q6).
+
+## Waiting on Chris Wells
+
+- **ADR-015, left open: the hook with no word list.** Proposal: stop the commit when a `napkins/` folder exists but
+  `napkins/private-words.txt` does not (this machine); warn and allow when there is no `napkins/` folder (an
+  outside contributor). That is what `scripts/privacy_guard.py` does now.
+- **Switching the hook on.** It is in `.pre-commit-config.yaml` but not installed in `.git/hooks`: with no list
+  yet it would stop every commit on this machine. Make the list (one word or phrase a line), then
+  `cd backend && uv run pre-commit install`.
 
 ## Known debt
 
-- Docker is not installed on the dev machine, and M0 needs it; Chris Wells installs it (measured 2026-11-30;
-  `docs/bbq/2026-11-30-napkin-v0.3-m0.md`, Q7).
-- Node on the dev machine is 20.19.2, past its end of life; Chris Wells updates it to Node 26 before M0
-  (`docs/bbq/2026-11-30-napkin-v0.3-m0.md`, Stack review, R4).
+- `ERELONG_ALLOWED_HOSTS` is opt-in, so a rebinding attack from a hostile web page is possible on a home network
+  with no host names set (`docs/home-server.md`, "Before the family really uses it"; `backend/src/erelong/config.py`).
+- No password reset for a forgotten password; the only way back is a new volume (`docs/home-server.md`, "If
+  something is wrong").
+- Passkeys come before v1.0.0 (`docs/decisions/ADR-010-stack-and-milestones-after-interviews.md`).
+- No automated browser test of the pages yet; the web tests are component tests with a faked server
+  (`web/src/routes/pages.test.ts`). The pages were looked at once in headless Chromium on 2026-11-30.
 - The two hardware craft rules were removed by hand inside the project-prep block, so a later project-prep run
   could put them back; check `AGENTS.md` after one (`docs/decisions/ADR-001-pitmaster-conventions.md`, Amendment).
 
 ## Log
 
+- 2026-11-30: M0 built (lead Sonnet 5.5, login code reviewed by an Opus 5.5 worker); CI green; finish line proved
+  here, waiting for the home server run (`docs/home-server.md`). A Python `lib/` ignore rule hid `web/src/lib` until a
+  fresh clone failed in CI (`docs/rules/tool-traps.md`).
 - 2026-11-30: family interviews folded into the v0.3 napkin, its open questions ruled; napkin bbq on it plans M0;
   stack review ruled (`docs/bbq/2026-11-30-napkin-v0.3-m0.md`); ADR-006 to ADR-015 drafted and ratified; P9 and P10
   added to the doctrine (`AGENTS.md`).
