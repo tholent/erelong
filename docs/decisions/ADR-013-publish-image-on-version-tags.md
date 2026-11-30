@@ -5,8 +5,9 @@ ratified-by: Chris Wells
 ratified-on: "2026-11-30"
 owner: Chris Wells
 kind: process
-built: not started
-proof: queued for the M0 session's CI (`docs/bbq/2026-11-30-napkin-v0.3-m0.md`, Kickoff)
+built: partial
+proof: "`.github/workflows/ci.yml`"
+owed: "the first publish to ghcr.io, which happens when v0.1.0 is tagged at the end of M1"
 supersedes: nothing
 amends: nothing
 ---
@@ -51,3 +52,22 @@ Drivers:
 
 - 2026-11-30: drafted by makeadr (light route) from Chris Wells's answer to the napkin bbq Q13.
 - 2026-11-30: ratified by Chris Wells. Earlier values: `status: proposed`; `status-note: drafted 2026-11-30 from the user's answers; awaiting ratification`.
+- 2026-11-30: amended by Chris Wells; see the Amendment below. Header changed by the M0 close-out: earlier values `built: not started` and `proof: queued for the M0 session's CI (`docs/bbq/2026-11-30-napkin-v0.3-m0.md`, Kickoff)`.
+
+## Amendment — 2026-11-30, Chris Wells
+
+Touches: Decision, the sentence "Each milestone is a version: M0 is v0.1.0, each later milestone the next minor
+version". Ruled by Chris Wells when M0 was marked complete.
+
+Chris Wells, word for word: "we will tag v0.1.0 on completion of m1, v0.2.0 on m2, etc..."
+
+1. **M0 is not tagged.** The tag for a version is made when its milestone is complete: v0.1.0 at the end of M1,
+   v0.2.0 at the end of M2, and so on in step through M4. Until then CI builds and tests every push and publishes
+   nothing.
+2. **Unchanged.** v1.0.0 is still the M5 public release (ADR-005). Tagging is still a public act, done on Chris
+   Wells's word. CI still publishes only on a version tag.
+3. **Left open for Chris Wells.** Until v0.1.0 exists, the build reports its package version `0.1.0`
+   (`backend/pyproject.toml`) and `docker-compose.yml` names the image `ghcr.io/tholent/erelong:v0.1.0`, which
+   does not exist, so Compose builds it on the server. Say if the pre-release version should read `0.0.0` instead.
+4. **Header.** `built` is `partial`: CI builds and tests the multi-arch image on every push; the publish step has
+   not run, because no tag has been made.

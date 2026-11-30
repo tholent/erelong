@@ -5,8 +5,8 @@ ratified-by: Chris Wells
 ratified-on: "2026-11-30"
 owner: Chris Wells
 kind: architecture
-built: not started
-proof: queued for the M0 session (`docs/bbq/2026-11-30-napkin-v0.3-m0.md`, Kickoff)
+built: landed
+proof: "backend/tests/test_features.py::test_a_switched_off_feature_is_reported_off_and_refused"
 supersedes: nothing
 amends: nothing
 ---
@@ -47,3 +47,11 @@ Drivers:
 
 - 2026-11-30: drafted by makeadr (light route) from Chris Wells's answer to the napkin bbq Q14.
 - 2026-11-30: ratified by Chris Wells. Earlier values: `status: proposed`; `status-note: drafted 2026-11-30 from the user's answers; awaiting ratification`.
+- 2026-11-30: header and build facts recorded by the M0 session; see the Amendment below. Header changed by the M0 close-out: earlier values `built: not started` and `proof: queued for the M0 session (`docs/bbq/2026-11-30-napkin-v0.3-m0.md`, Kickoff)`.
+
+## Amendment — 2026-11-30, the M0 session
+
+Touches: header only. The switches are built as ruled: the server reads them from `ERELONG_FEATURES`, the public
+API reports them at `/api/v1/features`, a switched-off feature's endpoints answer 404 (`require_feature`), and the
+web app hides what is off (`web/src/lib/Feature.svelte`). Tests: `backend/tests/test_features.py` and
+`web/src/lib/features.test.ts`. A switch name the server does not know stops it from starting. No switches exist yet.

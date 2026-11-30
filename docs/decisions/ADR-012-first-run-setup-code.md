@@ -5,8 +5,8 @@ ratified-by: Chris Wells
 ratified-on: "2026-11-30"
 owner: Chris Wells
 kind: architecture
-built: not started
-proof: queued for the M0 session (`docs/bbq/2026-11-30-napkin-v0.3-m0.md`, Kickoff)
+built: landed
+proof: "backend/tests/test_setup.py::test_once_set_up_the_page_refuses_everyone_even_with_the_old_code"
 supersedes: nothing
 amends: nothing
 ---
@@ -52,3 +52,19 @@ Drivers:
 
 - 2026-11-30: drafted by makeadr (light route) from Chris Wells's answer to the napkin bbq Q12.
 - 2026-11-30: ratified by Chris Wells. Earlier values: `status: proposed`; `status-note: drafted 2026-11-30 from the user's answers; awaiting ratification`.
+- 2026-11-30: amended by the M0 session, awaiting Chris Wells; see the Amendment below. Header changed by the M0 close-out: earlier values `built: not started` and `proof: queued for the M0 session (`docs/bbq/2026-11-30-napkin-v0.3-m0.md`, Kickoff)`.
+
+## Amendment — 2026-11-30, the M0 session (for Chris Wells to ratify)
+
+Touches: Consequences ("Tests: the setup page refuses a wrong code and any request after the household exists; the
+code is printed once and only while no household exists"). A review of the login code by an Opus 5.5 worker found
+that counting wrong guesses against the code let a stranger retire the owner's code at will. The change was made by the lead during the
+M0 build and reported in the build report; Chris Wells has not ruled on it separately. It makes the code harder to
+use up, not easier to guess, so it narrows nothing the ADR promised.
+
+1. The code is no longer replaced after wrong tries. Wrong guesses are held against the address that made them
+   (20 in 15 minutes, then that address waits), so a stranger cannot use the owner's code up. The code is about 59
+   bits, which is not guessable at that rate.
+2. Everything else stands: printed to the log at start while no household exists, kept in memory only, spent when
+   the household is made, and refused to everyone afterwards.
+3. Tests: `backend/tests/test_setup.py::test_wrong_guesses_cost_the_guesser_not_the_owner`.

@@ -6,37 +6,31 @@ The project's live state. Update it when work lands. Every claim cites at least 
 
 ## Now
 
-- M0 is built and green on main: backend, web app, Docker image (amd64 and arm64), CI, privacy guard
-  (`backend/pyproject.toml`, `web/package.json`, `Dockerfile`, `.github/workflows/ci.yml`,
-  `scripts/privacy_guard.py`). One command runs every check and prints one line: `scripts/check`.
-- Proven on this machine on 2026-11-30, from a fresh clone of the remote at `0cc4ab8`: `docker compose up` gives
-  a healthy server whose `/healthz` reports that commit, a setup code in its log, and a rendered setup and
-  sign-in page (`docker-compose.yml`, `docs/home-server.md`).
-- Chris Wells's report, 2026-11-30, word for word: "I've run it locally on gibson and was able to connect to the
-  service from another machine." Not yet stated: that gibson is the home server, and what the page showed
-  (`docs/bbq/2026-11-30-napkin-v0.3-m0.md`, Q9, finish line).
+- **M0 is complete** (ruled by Chris Wells 2026-11-30: "go ahead and mark m0 complete"). It is built and green on
+  main: backend, web app, Docker image (amd64 and arm64), CI, privacy guard (`backend/pyproject.toml`,
+  `web/package.json`, `Dockerfile`, `.github/workflows/ci.yml`, `scripts/privacy_guard.py`). `scripts/check` runs
+  every check and prints one line.
+- Proof: a fresh clone of the remote at `0cc4ab8` gave a healthy `docker compose up` here; and Chris Wells ran it on
+  gibson (the dev test host, also where the agent runs), reached it from another machine, saw the setup page and
+  added himself and another adult (`docs/decisions/ADR-010-stack-and-milestones-after-interviews.md`, Amendment).
 - Login code was reviewed twice by an Opus 5.5 worker; no high or medium findings are open
   (`backend/tests/test_hardening.py`).
 - Work goes straight on main until v1.0.0 (`docs/decisions/ADR-005-work-on-main-below-v1.md`).
 
 ## Next
 
-- Chris Wells confirms gibson is the home server and that the setup or sign-in page showed; then M0 is done
-  (`docs/home-server.md`).
-- Chris Wells rules the privacy-guard question left open in ADR-015 (proposal below), then makes the word list
-  and switches the hook on (`docs/decisions/ADR-015-privacy-guard-before-commit.md`).
-- Chris Wells says when to tag v0.1.0, which publishes the image to ghcr.io; the package then needs making
-  public on GitHub for the home server to pull it (`docs/decisions/ADR-013-publish-image-on-version-tags.md`).
 - A fresh bbq plans M1 (`docs/bbq/2026-11-30-napkin-v0.3-m0.md`, Q6).
+- Chris Wells makes `napkins/private-words.txt`, then runs `cd backend && uv run pre-commit install` to switch the
+  privacy hook on; its missing-list rule is ruled (`docs/decisions/ADR-015-privacy-guard-before-commit.md`, Amendment).
+- Tags: v0.1.0 when M1 is complete, v0.2.0 at M2, and so on; M0 is not tagged
+  (`docs/decisions/ADR-013-publish-image-on-version-tags.md`, Amendment).
 
 ## Waiting on Chris Wells
 
-- **ADR-015, left open: the hook with no word list.** Proposal: stop the commit when a `napkins/` folder exists but
-  `napkins/private-words.txt` does not (this machine); warn and allow when there is no `napkins/` folder (an
-  outside contributor). That is what `scripts/privacy_guard.py` does now.
-- **Switching the hook on.** It is in `.pre-commit-config.yaml` but not installed in `.git/hooks`: with no list
-  yet it would stop every commit on this machine. Make the list (one word or phrase a line), then
-  `cd backend && uv run pre-commit install`.
+- Whether the pre-release version should read `0.0.0` until v0.1.0 exists; it reads `0.1.0` now
+  (`docs/decisions/ADR-013-publish-image-on-version-tags.md`, Amendment, point 3).
+- ADR-012's amendment: wrong setup guesses now count against the address, not the code
+  (`docs/decisions/ADR-012-first-run-setup-code.md`, Amendment).
 
 ## Known debt
 
@@ -52,6 +46,8 @@ The project's live state. Update it when work lands. Every claim cites at least 
 
 ## Log
 
+- 2026-11-30: M0 marked complete by Chris Wells after his run on gibson; ADR-010, 012, 013, 014 and 015 amended
+  (tag schedule v0.1.0 at M1; missing-list rule ruled; `built` set from the build).
 - 2026-11-30: M0 built (lead Sonnet 5.5, login code reviewed by an Opus 5.5 worker); CI green; finish line proved
   here, waiting for the home server run (`docs/home-server.md`). A Python `lib/` ignore rule hid `web/src/lib` until a
   fresh clone failed in CI (`docs/rules/tool-traps.md`).

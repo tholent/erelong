@@ -14,9 +14,9 @@ change the ADR and run the script again. An ADR's own header outranks this table
 | [ADR-007](ADR-007-presence-and-short-history.md) | Shared boards show live presence and keep a 30-day history, with a personal off switch | design | accepted | not started |
 | [ADR-008](ADR-008-today-and-filtered-view-separate.md) | Today and the filtered "all my lists" view are separate screens, and each member picks which one opens | design | accepted | not started |
 | [ADR-009](ADR-009-labels-stored-not-shown.md) | Cards store labels, but no screen shows them in v1 | design | accepted | not started |
-| [ADR-010](ADR-010-stack-and-milestones-after-interviews.md) | erelong's stack moves to current versions, its host is a home server, and M0 and M1 grow | architecture | accepted | not started |
+| [ADR-010](ADR-010-stack-and-milestones-after-interviews.md) | erelong's stack moves to current versions, its host is a home server, and M0 and M1 grow | architecture | accepted | landed |
 | [ADR-011](ADR-011-doctrine-adds-p9-p10.md) | erelong's doctrine adds P9, no AI on family data, and P10, it mustn't feel like an AI app | design | accepted | landed |
-| [ADR-012](ADR-012-first-run-setup-code.md) | The household and its first adult are created with a one-time setup code from the server's log | architecture | accepted | not started |
-| [ADR-013](ADR-013-publish-image-on-version-tags.md) | CI builds the image on every push, and publishes it only when a version is tagged | process | accepted | not started |
-| [ADR-014](ADR-014-feature-switches-from-m0.md) | Feature switches are built in M0, and every new feature from M1 on lands switched off | architecture | accepted | not started |
-| [ADR-015](ADR-015-privacy-guard-before-commit.md) | A check before each commit stops any word from a private list kept out of git | process | accepted | not started |
+| [ADR-012](ADR-012-first-run-setup-code.md) | The household and its first adult are created with a one-time setup code from the server's log | architecture | accepted | landed |
+| [ADR-013](ADR-013-publish-image-on-version-tags.md) | CI builds the image on every push, and publishes it only when a version is tagged | process | accepted | partial |
+| [ADR-014](ADR-014-feature-switches-from-m0.md) | Feature switches are built in M0, and every new feature from M1 on lands switched off | architecture | accepted | landed |
+| [ADR-015](ADR-015-privacy-guard-before-commit.md) | A check before each commit stops any word from a private list kept out of git | process | accepted | partial |

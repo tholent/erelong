@@ -5,8 +5,8 @@ ratified-by: Chris Wells
 ratified-on: "2026-11-30"
 owner: Chris Wells
 kind: architecture
-built: not started
-proof: queued for the M0 session (`docs/bbq/2026-11-30-napkin-v0.3-m0.md`, Kickoff)
+built: landed
+proof: "`docker-compose.yml`, `Dockerfile`, `.github/workflows/ci.yml`"
 supersedes: nothing
 amends: ADR-002 §Decision (versions, the host, and the M0 and M1 scope)
 revisit-when: a change of stack after M0, which is a new ADR superseding ADR-002 and this one
@@ -71,3 +71,20 @@ Drivers:
 - 2026-11-30: drafted by makeadr (light route) from Chris Wells's answers to the napkin bbq Q4 and Q8–Q11, its
   stack review R1–R3, and v0.3 rulings C6 and C7.
 - 2026-11-30: ratified by Chris Wells. Earlier values: `status: proposed`; `status-note: drafted 2026-11-30 from the user's answers; awaiting ratification`.
+- 2026-11-30: amended by Chris Wells; see the Amendment below. Header changed by the M0 close-out: earlier values `built: not started` and `proof: queued for the M0 session (`docs/bbq/2026-11-30-napkin-v0.3-m0.md`, Kickoff)`.
+
+## Amendment — 2026-11-30, Chris Wells
+
+Touches: Decision, the **M0** bullet ("It is done when `docker compose up` on the home server gives a login page").
+Agreed by Chris Wells in the M0 session (`docs/bbq/2026-11-30-napkin-v0.3-m0.md`, Q9, finish line).
+
+Chris Wells, word for word: "gibson is the machine that claude is running on, but it is what will be used for
+testing during the dev phase", and "I saw the setup page and was able to add myself and another adult.", and "go
+ahead and mark m0 complete."
+
+1. **Test host.** During the development phase the machine called gibson, which is also where the agent runs, is the
+   test host. Chris Wells's run of `docker compose up` on gibson, from another machine on the network, met M0's
+   finish line on 2026-11-30.
+2. **Unchanged.** The family's own home server is still where the family will use erelong, and the image is still
+   built for `linux/amd64` and `linux/arm64`. This amendment changes only where M0 was proved.
+3. **Header.** `built` is `landed`: M0 is built and CI is green on main.

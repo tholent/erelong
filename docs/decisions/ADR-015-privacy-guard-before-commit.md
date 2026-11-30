@@ -5,8 +5,9 @@ ratified-by: Chris Wells
 ratified-on: "2026-11-30"
 owner: Chris Wells
 kind: process
-built: not started
-proof: queued for the M0 session's tooling (`docs/bbq/2026-11-30-napkin-v0.3-m0.md`, Kickoff)
+built: partial
+proof: "backend/tests/test_privacy_guard.py::test_a_listed_word_stops_the_commit_and_names_the_place_not_the_word"
+owed: "switching the hook on: Chris Wells makes napkins/private-words.txt, then runs `cd backend && uv run pre-commit install`"
 supersedes: nothing
 amends: nothing
 ---
@@ -54,3 +55,22 @@ Drivers:
 
 - 2026-11-30: drafted by makeadr (light route) from Chris Wells's answer to the napkin bbq Q15.
 - 2026-11-30: ratified by Chris Wells. Earlier values: `status: proposed`; `status-note: drafted 2026-11-30 from the user's answers; awaiting ratification`.
+- 2026-11-30: amended by Chris Wells; see the Amendment below. Header changed by the M0 close-out: earlier values `built: not started` and `proof: queued for the M0 session's tooling (`docs/bbq/2026-11-30-napkin-v0.3-m0.md`, Kickoff)`.
+
+## Amendment — 2026-11-30, Chris Wells
+
+Touches: **Left open** ("What the hook does when the list file is missing"). Ruled by Chris Wells on 2026-11-30.
+
+Chris Wells, word for word: "let's follow your recommendation for the missing-list behavior". The recommendation
+(`STATUS.md`, Waiting on Chris Wells; `scripts/privacy_guard.py`) was:
+
+1. **Missing list on a machine with a `napkins/` folder:** the commit is stopped, because the list is expected there.
+2. **No `napkins/` folder at all** (an outside contributor's clone): the hook says so and lets the commit through.
+3. A list named in `ERELONG_PRIVATE_WORDS` that is missing also stops the commit, and any staged file under
+   `napkins/` is stopped whatever the list says.
+
+Defaulted, with a veto: the list lives at `napkins/private-words.txt`, one word or phrase per line, `#` for a note.
+veto: name another path.
+
+Header: `built` is `partial`. The check is written and tested, but is not yet installed in this clone's git hooks,
+because with no list yet it would stop every commit here.
