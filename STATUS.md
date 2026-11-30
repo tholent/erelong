@@ -27,10 +27,7 @@ The project's live state. Update it when work lands. Every claim cites at least 
 
 ## Waiting on Chris Wells
 
-- Whether the pre-release version should read `0.0.0` until v0.1.0 exists; it reads `0.1.0` now
-  (`docs/decisions/ADR-013-publish-image-on-version-tags.md`, Amendment, point 3).
-- ADR-012's amendment: wrong setup guesses now count against the address, not the code
-  (`docs/decisions/ADR-012-first-run-setup-code.md`, Amendment).
+- Nothing is open on M0. The privacy hook still needs the word list and `pre-commit install` (above, Next).
 
 ## Known debt
 
@@ -46,6 +43,8 @@ The project's live state. Update it when work lands. Every claim cites at least 
 
 ## Log
 
+- 2026-11-30: Chris Wells ratified the ADR-012 amendment and ruled the pre-release version `0.0.0` until M1 is finished
+  (`docs/decisions/ADR-013-publish-image-on-version-tags.md`, Amendment); the build now reports `0.0.0`.
 - 2026-11-30: M0 marked complete by Chris Wells after his run on gibson; ADR-010, 012, 013, 014 and 015 amended
   (tag schedule v0.1.0 at M1; missing-list rule ruled; `built` set from the build).
 - 2026-11-30: M0 built (lead Sonnet 5.5, login code reviewed by an Opus 5.5 worker); CI green; finish line proved

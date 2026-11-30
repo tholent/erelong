@@ -52,9 +52,9 @@ Drivers:
 
 - 2026-11-30: drafted by makeadr (light route) from Chris Wells's answer to the napkin bbq Q12.
 - 2026-11-30: ratified by Chris Wells. Earlier values: `status: proposed`; `status-note: drafted 2026-11-30 from the user's answers; awaiting ratification`.
-- 2026-11-30: amended by the M0 session, awaiting Chris Wells; see the Amendment below. Header changed by the M0 close-out: earlier values `built: not started` and `proof: queued for the M0 session (`docs/bbq/2026-11-30-napkin-v0.3-m0.md`, Kickoff)`.
+- 2026-11-30: amended by the M0 session; ratified by Chris Wells the same day ("adr012 -- ratified"); see the Amendment below. Header changed by the M0 close-out: earlier values `built: not started` and `proof: queued for the M0 session (`docs/bbq/2026-11-30-napkin-v0.3-m0.md`, Kickoff)`.
 
-## Amendment — 2026-11-30, the M0 session (for Chris Wells to ratify)
+## Amendment — 2026-11-30, the M0 session (ratified by Chris Wells, 2026-11-30)
 
 Touches: Consequences ("Tests: the setup page refuses a wrong code and any request after the household exists; the
 code is printed once and only while no household exists"). A review of the login code by an Opus 5.5 worker found
@@ -68,3 +68,5 @@ use up, not easier to guess, so it narrows nothing the ADR promised.
 2. Everything else stands: printed to the log at start while no household exists, kept in memory only, spent when
    the household is made, and refused to everyone afterwards.
 3. Tests: `backend/tests/test_setup.py::test_wrong_guesses_cost_the_guesser_not_the_owner`.
+
+Ratified by Chris Wells on 2026-11-30, word for word: "adr012 -- ratified". The amendment above now stands as ruled.

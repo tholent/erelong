@@ -1,6 +1,6 @@
 [project]
 name = "erelong"
-version = "0.1.0"
+version = "0.0.0"
 description = "A self-hosted, ADHD-friendly kanban planner for households."
 authors = [{ name = "Chris Wells", email = "chris@rhza.org" }]
 license = "Apache-2.0"

@@ -26,7 +26,7 @@ so it is still there next time. `docker compose down -v` deletes it.
 
 - The page at `http://<the server's address>:8000` is a sign-in page (or the setup page the first time).
 - `http://<the server's address>:8000/healthz` shows the version and the commit it was built from, for example
-  `{"status":"ok","version":"0.1.0","commit":"…"}`. The commit should match the one you cloned
+  `{"status":"ok","version":"0.0.0","commit":"…"}`. The commit should match the one you cloned
   (`git rev-parse HEAD`) when you built it with `GIT_COMMIT=$(git rev-parse HEAD) docker compose up --build`.
 
 ## Before the family really uses it

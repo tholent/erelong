@@ -66,8 +66,10 @@ Chris Wells, word for word: "we will tag v0.1.0 on completion of m1, v0.2.0 on m
    nothing.
 2. **Unchanged.** v1.0.0 is still the M5 public release (ADR-005). Tagging is still a public act, done on Chris
    Wells's word. CI still publishes only on a version tag.
-3. **Left open for Chris Wells.** Until v0.1.0 exists, the build reports its package version `0.1.0`
-   (`backend/pyproject.toml`) and `docker-compose.yml` names the image `ghcr.io/tholent/erelong:v0.1.0`, which
-   does not exist, so Compose builds it on the server. Say if the pre-release version should read `0.0.0` instead.
+3. **Pre-release version: ruled.** Chris Wells, word for word: "yes, 0.0.0 until m1 is finished". The package
+   version (`backend/pyproject.toml`, reported by `/healthz`) reads `0.0.0` until v0.1.0 is tagged at the end of M1.
+   `docker-compose.yml` still names the image `ghcr.io/tholent/erelong:v0.1.0`, which does not exist yet, so
+   Compose builds it on the server.
 4. **Header.** `built` is `partial`: CI builds and tests the multi-arch image on every push; the publish step has
    not run, because no tag has been made.
+- 2026-11-30: Chris Wells ruled the pre-release version: `0.0.0` until M1 is finished (amendment point 3).
