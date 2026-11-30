@@ -5,7 +5,14 @@ from erelong.api.schemas import HouseholdOut, LoginIn, MemberOut, MeOut, Passwor
 from erelong.auth import COOKIE, CurrentMember, Db, end_session, start_session
 from erelong.models import AuthSession, Household, Member, name_key
 from erelong.problems import Problem
-from erelong.security import hash_password, release, reserve, token_hash, verify_password
+from erelong.security import (
+    hash_password,
+    refund_if_busy,
+    release,
+    reserve,
+    token_hash,
+    verify_password,
+)
 
 router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
 
@@ -46,7 +53,9 @@ def login(body: LoginIn, request: Request, response: Response, db: Db) -> MeOut:
         raise wait_problem(wait)
     member = db.scalar(select(Member).where(Member.name_key == name))
     # A name with no account, or a member who has not joined yet, still costs one password check.
-    if not verify_password(body.password, member.password_hash if member else None) or not member:
+    with refund_if_busy([pair, by_name, by_address]):
+        known = verify_password(body.password, member.password_hash if member else None)
+    if not known or not member:
         raise BAD_LOGIN
     release([by_name, by_address])
     pair[0].reset(pair[1])
@@ -80,7 +89,9 @@ def change_password(
     wait = reserve(limit)
     if wait:
         raise wait_problem(wait)
-    if not verify_password(body.current_password, member.password_hash):
+    with refund_if_busy(limit):
+        right = verify_password(body.current_password, member.password_hash)
+    if not right:
         raise Problem(403, "wrong-password", "That is not your current password.")
     release(limit)
     member.password_hash = hash_password(body.new_password)

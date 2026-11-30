@@ -193,3 +193,46 @@ def test_signing_in_clears_out_logins_that_have_run_out(household: Server) -> No
     new_client(household).post("/api/v1/auth/login", json=LOGIN)
     with Session(household.app.state.engine) as db:
         assert len(db.scalars(select(AuthSession)).all()) == 1
+
+
+def test_a_try_the_server_was_too_busy_to_check_is_not_counted_against_the_person(
+    household: Server, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    gate = threading.BoundedSemaphore(1)
+    monkeypatch.setattr(security, "_PASSWORD_WORK", gate)
+    monkeypatch.setattr(security, "_PASSWORD_WAIT", 0.01)
+    client = from_address(household, "198.51.100.9")
+    gate.acquire()
+    try:
+        for _ in range(15):  # more than the limit of ten
+            assert client.post("/api/v1/auth/login", json=LOGIN).status_code == 503
+    finally:
+        gate.release()
+    assert client.post("/api/v1/auth/login", json=LOGIN).status_code == 200
+
+
+def test_ten_addresses_cannot_lock_a_member_out(household: Server) -> None:
+    for index in range(10):
+        stranger = from_address(household, f"203.0.113.{index + 10}")
+        for _ in range(10):
+            stranger.post(
+                "/api/v1/auth/login", json={"name": "Robin", "password": "nope nope nope"}
+            )
+    assert (
+        from_address(household, "198.51.100.7").post("/api/v1/auth/login", json=LOGIN).status_code
+        == 200
+    )
+
+
+def test_a_login_row_does_not_carry_the_time_it_was_made_in_its_id(household: Server) -> None:
+    from ulid import ULID
+
+    with Session(household.app.state.engine) as db:
+        for row in db.scalars(select(AuthSession)):
+            try:
+                made = ULID.from_str(row.id).datetime
+            except ValueError:
+                continue
+            assert abs((utcnow() - made).total_seconds()) > 3600, (
+                "the id gives the sign-in time away"
+            )

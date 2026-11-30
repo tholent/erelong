@@ -1,0 +1,81 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { afterEach, describe as suite, expect, it, vi } from 'vitest';
+import { ApiError, api, describe, ENDPOINTS } from './api';
+
+const schema = JSON.parse(
+	readFileSync(resolve(process.cwd(), '../backend/openapi.json'), 'utf8')
+) as { paths: Record<string, Record<string, unknown>> };
+
+afterEach(() => vi.unstubAllGlobals());
+
+function reply(status: number, body: unknown, headers: Record<string, string> = {}) {
+	vi.stubGlobal(
+		'fetch',
+		vi.fn(async () => new Response(body === undefined ? null : JSON.stringify(body), { status, headers }))
+	);
+}
+
+suite('the endpoints the web app calls', () => {
+	it.each(ENDPOINTS)('%s %s is in the published API', (method, path) => {
+		// The schema documents /healthz and the API paths alike; the stream is documented too.
+		expect(schema.paths[path], `${path} is missing from backend/openapi.json`).toBeDefined();
+		expect(schema.paths[path][method], `${method} ${path}`).toBeDefined();
+	});
+});
+
+suite('talking to the server', () => {
+	it('sends JSON with the login cookie and returns the answer', async () => {
+		reply(200, { member: { name: 'Robin' } });
+		const me = await api.login('Robin', 'a long password');
+		expect(me).toEqual({ member: { name: 'Robin' } });
+		const [, init] = vi.mocked(fetch).mock.calls[0];
+		expect(init?.credentials).toBe('same-origin');
+		expect(init?.body).toBe(JSON.stringify({ name: 'Robin', password: 'a long password' }));
+	});
+
+	it('turns a problem into an ApiError carrying its slug and title', async () => {
+		reply(401, { type: 'https://erelong.invalid/problems/bad-login', title: 'That name and password do not match.' });
+		await expect(api.login('Robin', 'x')).rejects.toMatchObject({
+			status: 401,
+			slug: 'bad-login',
+			title: 'That name and password do not match.'
+		});
+	});
+
+	it('reads a 204 as nothing', async () => {
+		reply(204, undefined);
+		await expect(api.logout()).resolves.toBeUndefined();
+	});
+
+	it('says plainly when the server cannot be reached', async () => {
+		vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new TypeError('network'))));
+		await expect(api.me()).rejects.toMatchObject({ status: 0, slug: 'offline' });
+	});
+
+	it('survives an error that is not JSON', async () => {
+		vi.stubGlobal('fetch', vi.fn(async () => new Response('<html>bad gateway</html>', { status: 502 })));
+		await expect(api.me()).rejects.toMatchObject({ status: 502 });
+	});
+});
+
+suite('what people are told', () => {
+	it('shows the server’s own plain sentence', () => {
+		expect(describe(new ApiError(403, 'wrong-setup-code', 'That setup code is not right.'))).toBe(
+			'That setup code is not right.'
+		);
+	});
+
+	it('says how long to wait, in minutes, without raw numbers of seconds', () => {
+		expect(describe(new ApiError(429, 'too-many-tries', 'x', 840))).toBe(
+			'Too many tries. Please wait 14 minutes and try again.'
+		);
+		expect(describe(new ApiError(429, 'too-many-tries', 'x', 20))).toBe(
+			'Too many tries. Please wait a minute and try again.'
+		);
+	});
+
+	it('does not show an unknown error’s insides', () => {
+		expect(describe(new Error('TypeError at line 40'))).toBe('Something went wrong. Please try again.');
+	});
+});

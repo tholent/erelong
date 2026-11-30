@@ -60,11 +60,11 @@ def create_app(
     app.state.features = features
     app.state.bus = EventBus()
     app.state.setup_code = SetupCode()
-    # In 15 minutes (one server process): 10 wrong tries for one name from one address, 100 for one
+    # In 15 minutes (one server process): 10 wrong tries for one name from one address, 1000 for one
     # name from anywhere (so a stranger cannot keep a member out), 20 from one address in all.
     window = 15 * 60
     app.state.pair_throttle = Throttle(limit=10, window=window)
-    app.state.name_throttle = Throttle(limit=100, window=window)
+    app.state.name_throttle = Throttle(limit=1000, window=window)
     app.state.address_throttle = Throttle(limit=20, window=window)
     app.state.password_throttle = Throttle(limit=10, window=window)
 

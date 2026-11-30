@@ -203,3 +203,14 @@ def reserve(limits: list[tuple[Throttle, str]]) -> int:
 def release(limits: list[tuple[Throttle, str]]) -> None:
     for throttle, key in limits:
         throttle.undo(key)
+
+
+@contextmanager
+def refund_if_busy(limits: list[tuple[Throttle, str]]) -> Iterator[None]:
+    """A try the server was too busy to check is not the person's fault: take its count back."""
+    try:
+        yield
+    except Problem as problem:
+        if problem.status == 503:
+            release(limits)
+        raise

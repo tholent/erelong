@@ -1,6 +1,7 @@
 """The M0 tables: the household, its members, their login sessions, and join codes."""
 
 from datetime import datetime
+from secrets import token_hex
 
 from sqlalchemy import CheckConstraint, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -54,7 +55,8 @@ class AuthSession(Base):
 
     __tablename__ = "auth_session"
 
-    id: Mapped[str] = mapped_column(String(26), primary_key=True, default=new_id)
+    # Random, not a ULID: a ULID would carry the moment of sign-in in its first characters.
+    id: Mapped[str] = mapped_column(String(26), primary_key=True, default=lambda: token_hex(13))
     member_id: Mapped[str] = mapped_column(ForeignKey("member.id", ondelete="CASCADE"), index=True)
     token_hash: Mapped[str] = mapped_column(String(64), unique=True)
     expires_at: Mapped[datetime] = mapped_column(UTCDateTime)

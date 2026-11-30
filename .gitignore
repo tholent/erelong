@@ -229,3 +229,6 @@ data/
 node_modules/
 /web/build/
 /web/.svelte-kit/
+
+# web/src/lib is source, not a Python build folder
+!/web/src/lib/
