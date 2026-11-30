@@ -16,21 +16,23 @@ The project's live state. Update it when work lands. Every claim cites at least 
 
 ## Next
 
-- The stack review, then the ADR candidates with `makeadr`, then the M0 prompt (`docs/bbq/2026-11-30-napkin-v0.3-m0.md`,
-  Q17, Kickoff).
+- The ADR candidates with `makeadr`, then the M0 prompt; the stack review is ruled (`docs/bbq/2026-11-30-napkin-v0.3-m0.md`,
+  Stack review, Kickoff).
 - M0, led by Sonnet 5.5 at high effort, M0 only (`docs/bbq/2026-11-30-napkin-v0.3-m0.md`, Q2, Q6).
 
 ## Known debt
 
 - Docker is not installed on the dev machine, and M0 needs it; Chris Wells installs it (measured 2026-11-30;
   `docs/bbq/2026-11-30-napkin-v0.3-m0.md`, Q7).
+- Node on the dev machine is 20.19.2, past its end of life; Chris Wells updates it to Node 26 before M0
+  (`docs/bbq/2026-11-30-napkin-v0.3-m0.md`, Stack review, R4).
 - The two hardware craft rules were removed by hand inside the project-prep block, so a later project-prep run
   could put them back; check `AGENTS.md` after one (`docs/decisions/ADR-001-pitmaster-conventions.md`, Amendment).
 
 ## Log
 
-- 2026-11-30: family interviews folded into the v0.3 napkin, its open questions ruled; napkin bbq on it plans M0
-  (`docs/bbq/2026-11-30-napkin-v0.3-m0.md`).
+- 2026-11-30: family interviews folded into the v0.3 napkin, its open questions ruled; napkin bbq on it plans M0;
+  stack review ruled (`docs/bbq/2026-11-30-napkin-v0.3-m0.md`).
 - 2026-11-27: napkin bbq on the v0.2 design spec (`docs/bbq/2026-11-27-napkin-design-spec.md`); PR #1 merged;
   ADR-002 to ADR-005 drafted and ratified; ADR-001 amended (glossary added, `docs/glossary.md`; hardware craft rules off).
 - 2026-11-27: prepared with project-prep; ADR-001 drafted with makeadr and ratified.
