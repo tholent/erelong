@@ -1,0 +1,22 @@
+# Install once per clone:  cd backend && uv run pre-commit install
+repos:
+  - repo: local
+    hooks:
+      - id: privacy-guard
+        name: privacy guard (ADR-015)
+        entry: python3 scripts/privacy_guard.py
+        language: system
+        always_run: true
+        pass_filenames: false
+      - id: ruff-check
+        name: ruff check
+        entry: uv run --project backend ruff check backend
+        language: system
+        files: ^backend/
+        pass_filenames: false
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --project backend ruff format --check backend
+        language: system
+        files: ^backend/
+        pass_filenames: false

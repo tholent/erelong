@@ -2,10 +2,10 @@
 
 from functools import cached_property
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import AliasChoices, Field, field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
 class Settings(BaseSettings):
@@ -27,11 +27,11 @@ class Settings(BaseSettings):
     trusted_proxies: str = "127.0.0.1"
     # Host names this server answers to (for example erelong.home.example). Empty means any, which
     # is fine on a home network; name them if the server can be reached from outside it.
-    allowed_hosts: list[str] = []
+    allowed_hosts: Annotated[list[str], NoDecode] = []
     # Extra origins (scheme://host[:port]) allowed to make changing requests, for odd proxy setups.
-    trusted_origins: list[str] = []
+    trusted_origins: Annotated[list[str], NoDecode] = []
     # Names of feature switches that are on. Every other switch is off.
-    features: list[str] = []
+    features: Annotated[list[str], NoDecode] = []
 
     @field_validator("trusted_origins", "features", "allowed_hosts", mode="before")
     @classmethod

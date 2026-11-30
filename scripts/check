@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Runs every check M0 has and prints ONE structured line at the end, so a session can read the result
+# without reading prose:  CHECK ruff=pass mypy=pass pytest=pass:92 web-check=pass web-test=pass:41 build=pass
+set -u
+root="$(cd "$(dirname "$0")/.." && pwd)"
+result=()
+run() { # name, directory, command...
+  local name=$1 dir=$2; shift 2
+  local out
+  if out=$(cd "$root/$dir" && "$@" 2>&1); then
+    local count; count=$(printf '%s' "$out" | grep -Eo 'Tests +[0-9]+ passed|[0-9]+ passed in' | grep -Eo '[0-9]+' | head -1)
+    result+=("$name=pass${count:+:$count}")
+  else
+    result+=("$name=FAIL"); printf '%s\n' "$out" | tail -20 >&2
+  fi
+}
+run ruff backend uv run ruff check .
+run format backend uv run ruff format --check .
+run mypy backend uv run mypy src tests scripts
+run pytest backend uv run pytest tests -q
+run web-check web npm run check
+run web-test web npm test
+run build web npm run build
+echo "CHECK ${result[*]}"
+case "${result[*]}" in *FAIL*) exit 1 ;; esac
