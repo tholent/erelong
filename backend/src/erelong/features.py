@@ -10,11 +10,24 @@ from fastapi import Request
 
 from erelong.problems import Problem
 
-# name -> what it switches. Empty in M0: nothing yet has a switch.
-KNOWN: dict[str, str] = {}
+# name -> what it switches. M1 lands all of these switched off (ADR-014, bbq Q7).
+KNOWN: dict[str, str] = {
+    "boards": "boards, columns, sharing, hide for me and the cards-or-checklist view",
+    "cards": "cards, checklists, assignees, due dates, the done list and trip cards",
+    "today": "the Today list",
+    "password-reset": "an adult setting a new password for another member (ADR-018)",
+}
+
+# A switch that only works when others are on. The server will not start with the first on and any
+# of the others off, so a half-built set of screens cannot be reached by a typo.
+REQUIRES: dict[str, tuple[str, ...]] = {"cards": ("boards",), "today": ("cards",)}
 
 
 class UnknownFeatureError(ValueError):
+    pass
+
+
+class MissingFeatureError(ValueError):
     pass
 
 
@@ -24,6 +37,17 @@ class Features:
         if unknown:
             raise UnknownFeatureError(
                 f"ERELONG_FEATURES names switches that do not exist: {', '.join(unknown)}"
+            )
+        missing = sorted(
+            f"{name} needs {need}"
+            for name in set(on)
+            for need in REQUIRES.get(name, ())
+            if need not in on
+        )
+        if missing:
+            raise MissingFeatureError(
+                "ERELONG_FEATURES switches a feature on without what it needs: "
+                + "; ".join(missing)
             )
         self.known = dict(known)
         self.on = set(on)

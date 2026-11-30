@@ -5,12 +5,22 @@ from fastapi import Depends
 
 from erelong.app import create_app
 from erelong.config import Settings
-from erelong.features import Features, UnknownFeatureError, require_feature
+from erelong.features import Features, MissingFeatureError, UnknownFeatureError, require_feature
 from tests.conftest import Server
 
 
-def test_no_switches_exist_in_m0(household: Server) -> None:
-    assert household.client.get("/api/v1/features").json() == {"features": {}}
+def test_every_m1_switch_starts_off(household: Server) -> None:
+    assert household.client.get("/api/v1/features").json() == {
+        "features": {"boards": False, "cards": False, "password-reset": False, "today": False}
+    }
+
+
+def test_a_switch_cannot_be_on_without_the_ones_it_needs(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    with pytest.raises(MissingFeatureError, match="cards needs boards"):
+        create_app(Settings(data_dir=tmp_path, features="cards"))
+    with pytest.raises(MissingFeatureError, match="today needs cards"):
+        create_app(Settings(data_dir=tmp_path, features="boards,today"))
+    create_app(Settings(data_dir=tmp_path, features="boards,cards,today")).state.engine.dispose()
 
 
 def test_the_login_page_and_setup_are_not_behind_a_switch(server: Server) -> None:
@@ -28,7 +38,7 @@ def test_a_switched_off_feature_is_reported_off_and_refused(make_server) -> None
         gift_lists
     )
 
-    assert server.client.get("/api/v1/features").json() == {"features": {"gift-lists": False}}
+    assert server.client.get("/api/v1/features").json()["features"]["gift-lists"] is False
     response = server.client.get("/api/v1/gift-lists")
     assert response.status_code == 404
     assert response.json()["type"].endswith("/feature-off")
@@ -44,7 +54,7 @@ def test_a_switched_on_feature_is_reported_on_and_answers(make_server) -> None: 
         gift_lists
     )
 
-    assert server.client.get("/api/v1/features").json() == {"features": {"gift-lists": True}}
+    assert server.client.get("/api/v1/features").json()["features"]["gift-lists"] is True
     assert server.client.get("/api/v1/gift-lists").json() == ["a"]
 
 

@@ -4,6 +4,7 @@ from fastapi import APIRouter, Request, Response
 from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 
+from erelong import access
 from erelong.api.schemas import (
     HouseholdOut,
     JoinCodeOut,
@@ -115,6 +116,7 @@ def remove_member(member_id: str, request: Request, _adult: CurrentAdult, db: Db
         raise Problem(409, "cannot-remove-adult", "An adult cannot be removed.")
     db.execute(delete(AuthSession).where(AuthSession.member_id == member.id))
     db.execute(delete(Invite).where(Invite.member_id == member.id))
+    access.release_boards_of(db, member)  # hand on or delete their boards, first
     db.delete(member)
     db.commit()
     request.app.state.bus.close(member_id)

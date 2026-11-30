@@ -1,9 +1,22 @@
-"""The M0 tables: the household, its members, their login sessions, and join codes."""
+"""The tables: the household, its members, their login sessions and join codes (M0), and from M1
+the boards, columns, cards and checklists."""
 
 from datetime import datetime
 from secrets import token_hex
+from typing import Any
 
-from sqlalchemy import CheckConstraint, ForeignKey, Integer, String
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    CheckConstraint,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    false,
+    text,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from erelong.db import Base, UTCDateTime
@@ -12,6 +25,22 @@ from erelong.timeutil import utcnow
 
 ADULT = "adult"
 MEMBER = "member"
+
+# Who can see a board (ADR-010, M1): everyone in the household, only its owner, or the owner and the
+# members it is shared with.
+HOUSEHOLD = "household"
+PRIVATE = "private"
+SHARED = "shared"
+VISIBILITIES = (HOUSEHOLD, PRIVATE, SHARED)
+# A board's kind is its default view: columns of cards, or one checklist (v0.3 A2).
+KANBAN = "kanban"
+LISTS = "lists"
+BOARD_KINDS = (KANBAN, LISTS)
+TASK = "task"
+TRIP = "trip"
+CARD_TYPES = (TASK, TRIP)
+OPEN = "open"
+DONE = "done"
 
 
 def name_key(name: str) -> str:
@@ -72,3 +101,135 @@ class Invite(Base):
     code_hash: Mapped[str] = mapped_column(String(64), unique=True)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     expires_at: Mapped[datetime] = mapped_column(UTCDateTime)
+
+
+class Board(Base):
+    __tablename__ = "board"
+    __table_args__ = (
+        CheckConstraint("kind IN ('kanban', 'lists')", name="kind"),
+        CheckConstraint("visibility IN ('household', 'private', 'shared')", name="visibility"),
+    )
+
+    id: Mapped[str] = mapped_column(String(26), primary_key=True, default=new_id)
+    household_id: Mapped[str] = mapped_column(ForeignKey("household.id"), index=True)
+    # Never empty: when a member is removed their boards are handed on or deleted (access.py).
+    owner_id: Mapped[str] = mapped_column(ForeignKey("member.id"))
+    name: Mapped[str] = mapped_column(String(100))
+    kind: Mapped[str] = mapped_column(String(10), default=KANBAN)
+    visibility: Mapped[str] = mapped_column(String(10), default=HOUSEHOLD)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+
+class BoardShare(Base):
+    """A member a 'shared' board is shared with. The owner is not listed (always sees it)."""
+
+    __tablename__ = "board_share"
+
+    board_id: Mapped[str] = mapped_column(
+        ForeignKey("board.id", ondelete="CASCADE"), primary_key=True
+    )
+    member_id: Mapped[str] = mapped_column(
+        ForeignKey("member.id", ondelete="CASCADE"), primary_key=True, index=True
+    )
+
+
+class BoardPref(Base):
+    """One member's own settings for one board: which view they use, and 'hide for me'."""
+
+    __tablename__ = "board_pref"
+    __table_args__ = (CheckConstraint("view IN ('cards', 'checklist')", name="view"),)
+
+    board_id: Mapped[str] = mapped_column(
+        ForeignKey("board.id", ondelete="CASCADE"), primary_key=True
+    )
+    member_id: Mapped[str] = mapped_column(
+        ForeignKey("member.id", ondelete="CASCADE"), primary_key=True
+    )
+    # None means the board's own kind decides.
+    view: Mapped[str | None] = mapped_column(String(10), default=None)
+    hidden: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+
+
+class BoardColumn(Base):
+    __tablename__ = "board_column"
+    __table_args__ = (
+        # At most one 'done' column per board: moving a card into it ticks the card (v0.3 A2).
+        Index(
+            "uq_board_column_done",
+            "board_id",
+            unique=True,
+            sqlite_where=text("is_done"),
+            postgresql_where=text("is_done"),
+        ),
+    )
+
+    id: Mapped[str] = mapped_column(String(26), primary_key=True, default=new_id)
+    board_id: Mapped[str] = mapped_column(ForeignKey("board.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(100))
+    position: Mapped[int] = mapped_column(Integer)
+    is_done: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+
+
+class Card(Base):
+    __tablename__ = "card"
+    __table_args__ = (
+        CheckConstraint("type IN ('task', 'trip')", name="type"),
+        CheckConstraint("status IN ('open', 'done')", name="status"),
+        Index("ix_card_board_id_status", "board_id", "status"),
+    )
+
+    id: Mapped[str] = mapped_column(String(26), primary_key=True, default=new_id)
+    board_id: Mapped[str] = mapped_column(ForeignKey("board.id", ondelete="CASCADE"))
+    column_id: Mapped[str] = mapped_column(ForeignKey("board_column.id"), index=True)
+    type: Mapped[str] = mapped_column(String(10), default=TASK)
+    # Title and description in one replaceable envelope, so ciphertext can replace it later
+    # (spec v0.2 section 5.1, 5.5).
+    content: Mapped[dict[str, Any]] = mapped_column(JSON)
+    content_version: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
+    position: Mapped[int] = mapped_column(Integer)
+    due_at: Mapped[datetime | None] = mapped_column(UTCDateTime, default=None)
+    # Stored and returned by the API, shown by no screen (ADR-009).
+    labels: Mapped[list[str]] = mapped_column(JSON, default=list)
+    status: Mapped[str] = mapped_column(String(10), default=OPEN)
+    done_at: Mapped[datetime | None] = mapped_column(UTCDateTime, default=None)
+    created_by: Mapped[str | None] = mapped_column(
+        ForeignKey("member.id", ondelete="SET NULL"), default=None
+    )
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
+
+
+class CardAssignee(Base):
+    __tablename__ = "card_assignee"
+
+    card_id: Mapped[str] = mapped_column(
+        ForeignKey("card.id", ondelete="CASCADE"), primary_key=True
+    )
+    member_id: Mapped[str] = mapped_column(
+        ForeignKey("member.id", ondelete="CASCADE"), primary_key=True, index=True
+    )
+
+
+class CardHide(Base):
+    """'Hide for me': the card is tucked away on this member's screens only."""
+
+    __tablename__ = "card_hide"
+
+    card_id: Mapped[str] = mapped_column(
+        ForeignKey("card.id", ondelete="CASCADE"), primary_key=True
+    )
+    member_id: Mapped[str] = mapped_column(
+        ForeignKey("member.id", ondelete="CASCADE"), primary_key=True
+    )
+
+
+class ChecklistItem(Base):
+    __tablename__ = "checklist_item"
+
+    id: Mapped[str] = mapped_column(String(26), primary_key=True, default=new_id)
+    card_id: Mapped[str] = mapped_column(ForeignKey("card.id", ondelete="CASCADE"), index=True)
+    text: Mapped[str] = mapped_column(Text)
+    checked: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    checked_at: Mapped[datetime | None] = mapped_column(UTCDateTime, default=None)
+    position: Mapped[int] = mapped_column(Integer)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)

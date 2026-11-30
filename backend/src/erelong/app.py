@@ -12,7 +12,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
 from erelong import __version__
-from erelong.api import household, live, misc, session, setup
+from erelong.api import boards, cards, checklists, household, live, misc, session, setup, today
 from erelong.config import Settings
 from erelong.db import make_engine
 from erelong.events import EventBus
@@ -80,6 +80,10 @@ def create_app(
     app.include_router(setup.router)
     app.include_router(session.router)
     app.include_router(household.router)
+    app.include_router(boards.router)
+    app.include_router(cards.router)
+    app.include_router(checklists.router)
+    app.include_router(today.router)
     app.include_router(live.router)
     if settings.web_dir is not None and settings.web_dir.is_dir():
         app.mount("/", WebApp(settings.web_dir), name="web")
