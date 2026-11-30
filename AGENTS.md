@@ -6,7 +6,7 @@ Read this first, every session. Every agent reads this file; `CLAUDE.md` points 
 A self-hosted, ADHD-friendly kanban planner for households, with weighted nudges instead of nagging.
 
 ## Doctrine
-Weigh every option against these eight principles; the one that serves them best wins (ADR-004).
+Weigh every option against these ten principles; the one that serves them best wins (ADR-004, ADR-011).
 - P1 Visible, but limited: work stays on screen; a Today view shows only what matters now.
 - P2 Signal, don't nag.
 - P3 Everything goes both ways: anyone can nudge anyone.
@@ -15,6 +15,9 @@ Weigh every option against these eight principles; the one that serves them best
 - P6 Plans become actions: goals carry if-then plans.
 - P7 Match certainty to time: detail for this week, broad themes for next year.
 - P8 API-first: the project's own clients use only the public API.
+- P9 No AI on family data, ever: no AI features, opt-in or not; no family data to an AI service, through the app
+  or any integration; build and test only with made-up data.
+- P10 It mustn't feel like an AI app: plain, calm wording; no sparkles or "smart" labels; a look of its own.
 
 ## Where things live
 - `STATUS.md` — where we are right now. Short. Update it at the end of each session.

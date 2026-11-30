@@ -1,10 +1,12 @@
 ---
-status: proposed
-status-note: drafted 2026-11-30 from the user's answers; awaiting ratification
+status: accepted
+status-note: ratified by Chris Wells on 2026-11-30
+ratified-by: Chris Wells
+ratified-on: "2026-11-30"
 owner: Chris Wells
 kind: design
-built: not started
-proof: queued in this session, after ratification, for the Doctrine of `AGENTS.md`
+built: landed
+proof: "`AGENTS.md`"
 supersedes: nothing
 amends: ADR-004 §Decision (the list of principles)
 consulted: the family, in interviews (v0.3 spec)
@@ -64,3 +66,5 @@ Drivers:
 
 - 2026-11-30: drafted by makeadr (light route) from Chris Wells's ruling on v0.3 open question C3 and the napkin
   bbq Q5.
+- 2026-11-30: ratified by Chris Wells. Earlier values: `status: proposed`; `status-note: drafted 2026-11-30 from the user's answers; awaiting ratification`.
+- 2026-11-30: built in `AGENTS.md`. Earlier values: `built: not started`; `proof: queued in this session, after ratification, for the Doctrine of `AGENTS.md``.

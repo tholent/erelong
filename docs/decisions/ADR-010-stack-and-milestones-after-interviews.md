@@ -1,6 +1,8 @@
 ---
-status: proposed
-status-note: drafted 2026-11-30 from the user's answers; awaiting ratification
+status: accepted
+status-note: ratified by Chris Wells on 2026-11-30
+ratified-by: Chris Wells
+ratified-on: "2026-11-30"
 owner: Chris Wells
 kind: architecture
 built: not started
@@ -68,3 +70,4 @@ Drivers:
 
 - 2026-11-30: drafted by makeadr (light route) from Chris Wells's answers to the napkin bbq Q4 and Q8–Q11, its
   stack review R1–R3, and v0.3 rulings C6 and C7.
+- 2026-11-30: ratified by Chris Wells. Earlier values: `status: proposed`; `status-note: drafted 2026-11-30 from the user's answers; awaiting ratification`.
