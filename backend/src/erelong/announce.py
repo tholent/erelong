@@ -16,6 +16,9 @@ from erelong.models import Board
 def board_event(
     request: Request, db: Session, board: Board, type: str, **ids: str | bool | None
 ) -> None:
+    # Who may see it is read as it is now, not as the request first found it: someone may have been
+    # taken off the board while this request ran.
+    db.refresh(board)
     data = {"board_id": board.id, **{key: value for key, value in ids.items() if value is not None}}
     request.app.state.bus.publish(type, data, audience=access.audience(db, board))
 

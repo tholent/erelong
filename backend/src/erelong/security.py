@@ -89,8 +89,8 @@ FIRST_SETUP_MESSAGE = (
 )
 NEW_SETUP_MESSAGE = (
     "erelong printed a NEW setup code because ERELONG_NEW_SETUP_CODE is set. Whoever holds it can "
-    "set a new password for an adult, once. Remove ERELONG_NEW_SETUP_CODE after use, or every "
-    "restart prints another. The new setup code is: {code}"
+    "set a new password for an adult, once, within the hour. Remove ERELONG_NEW_SETUP_CODE after "
+    "use, or every restart prints another. The new setup code is: {code}"
 )
 
 
@@ -104,32 +104,71 @@ class SetupCode:
     """
 
     def __init__(
-        self, emit: Callable[[str], None] | None = None, message: str = FIRST_SETUP_MESSAGE
+        self,
+        emit: Callable[[str], None] | None = None,
+        message: str = FIRST_SETUP_MESSAGE,
+        lifetime: float | None = None,
+        clock: Callable[[], float] = time.monotonic,
     ) -> None:
         self._emit = emit or self._print
         self._message = message
+        # None: it lasts until used (the first setup code). A number of seconds: it runs out, so a
+        # code left in an old log is no use.
+        self._lifetime = lifetime
+        self._clock = clock
+        self._expires: float | None = None
+        self._lock = threading.Lock()
         self._code: str | None = None
 
     def _print(self, code: str) -> None:
         # Printed, not logged: it must reach `docker compose logs` whatever the logging setup.
         print(self._message.format(code=code), file=sys.stderr, flush=True)
 
+    def _live(self) -> str | None:
+        if self._code is None or (self._expires is not None and self._clock() >= self._expires):
+            return None
+        return self._code
+
     @property
     def active(self) -> bool:
-        return self._code is not None
+        with self._lock:
+            return self._live() is not None
 
     def issue(self) -> None:
-        self._code = _make_code(3, 4)
+        with self._lock:
+            self._code = _make_code(3, 4)
+            self._expires = None if self._lifetime is None else self._clock() + self._lifetime
         self._emit(self._code)
 
     def retire(self) -> None:
-        self._code = None
+        with self._lock:
+            self._code = None
 
     def check(self, attempt: str) -> bool:
-        """True if the code is right."""
-        if self._code is None:
-            return False
-        return hmac.compare_digest(normalize_code(attempt), normalize_code(self._code))
+        """True if the code is right (and has not run out)."""
+        with self._lock:
+            code = self._live()
+            return code is not None and hmac.compare_digest(
+                normalize_code(attempt), normalize_code(code)
+            )
+
+    def claim(self, attempt: str) -> str | None:
+        """Takes the code if the attempt is right, in one step: of two requests with the same code,
+        one gets it and the other finds it gone. Hand the result to ``reinstate`` if the work it
+        was taken for fails before anything is done."""
+        with self._lock:
+            code = self._live()
+            if code is None or not hmac.compare_digest(
+                normalize_code(attempt), normalize_code(code)
+            ):
+                return None
+            self._code = None
+            return code
+
+    def reinstate(self, code: str) -> None:
+        with self._lock:
+            if self._code is None:
+                self._code = code
 
 
 class Throttle:

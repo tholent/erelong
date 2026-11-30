@@ -95,10 +95,22 @@ def recover(body: RecoverIn, request: Request, db: Db) -> None:
     if adult is None or adult.role != ADULT or adult.password_hash is None:
         # The code is not spent: a typo in the name should not cost the owner a restart.
         raise Problem(422, "not-an-adult", "That name is not an adult who has joined.")
-    adult.password_hash = hash_password(body.new_password)
+    # Taken in one step, so two requests sent together cannot both spend it.
+    taken = code.claim(body.code)
+    if taken is None:
+        raise Problem(
+            403,
+            "wrong-setup-code",
+            "That setup code is not right.",
+            "Look in the server's log for the code it printed.",
+        )
+    try:
+        adult.password_hash = hash_password(body.new_password)
+    except Problem:  # the server was busy: the code is still good
+        code.reinstate(taken)
+        raise
     db.execute(delete(AuthSession).where(AuthSession.member_id == adult.id))
     db.commit()
-    code.retire()
     request.app.state.bus.close(adult.id)
     # Wrong tries made before this must not keep them out of the sign-in they now need.
     request.app.state.pair_throttle.reset(f"{adult.name_key}|{client_key(request)}")

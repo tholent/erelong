@@ -2,7 +2,7 @@ from fastapi import APIRouter, Request, Response
 from sqlalchemy import delete, select
 
 from erelong.api.schemas import HouseholdOut, LoginIn, MemberOut, MeOut, PasswordChangeIn
-from erelong.auth import COOKIE, CurrentMember, Db, end_session, start_session
+from erelong.auth import COOKIE, CurrentMember, Db, end_session, start_session, swap_password
 from erelong.models import AuthSession, Household, Member, name_key
 from erelong.problems import Problem
 from erelong.security import (
@@ -57,6 +57,9 @@ def login(body: LoginIn, request: Request, response: Response, db: Db) -> MeOut:
         known = verify_password(body.password, member.password_hash if member else None)
     if not known or not member:
         raise BAD_LOGIN
+    # A reset made while the password was being checked must not leave this sign-in standing.
+    if not swap_password(db, member, member.password_hash, member.password_hash or ""):
+        raise BAD_LOGIN
     release([by_name, by_address])
     pair[0].reset(pair[1])
     start_session(db, member, request, response)
@@ -89,12 +92,15 @@ def change_password(
     wait = reserve(limit)
     if wait:
         raise wait_problem(wait)
+    checked = member.password_hash
     with refund_if_busy(limit):
-        right = verify_password(body.current_password, member.password_hash)
+        right = verify_password(body.current_password, checked)
     if not right:
         raise Problem(403, "wrong-password", "That is not your current password.")
     release(limit)
-    member.password_hash = hash_password(body.new_password)
+    if not swap_password(db, member, checked, hash_password(body.new_password)):
+        # An adult set a new password while this was being checked; theirs stands.
+        raise Problem(409, "password-changed", "Your password was changed. Please sign in again.")
     # Every other login ends; this one carries on.
     current = token_hash(request.cookies[COOKIE])
     db.execute(

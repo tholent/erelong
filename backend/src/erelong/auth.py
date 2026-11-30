@@ -4,7 +4,7 @@ from datetime import timedelta
 from typing import Annotated
 
 from fastapi import Depends, Request, Response
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
 from erelong.config import Settings
@@ -55,6 +55,20 @@ def start_session(db: Session, member: Member, request: Request, response: Respo
         samesite="lax",
         path="/",
     )
+
+
+def swap_password(db: Session, member: Member, old_hash: str | None, new_hash: str) -> bool:
+    """Sets the password only if it is still the one the caller checked. A try that passed its
+    check before an adult's reset therefore cannot undo the reset, and a sign-in that checked the
+    old password cannot start a session after it. Pass the same hash twice to ask "still
+    unchanged?"; the write also holds the row until the commit, so a reset cannot slip in."""
+    result = db.execute(
+        update(Member)
+        .where(Member.id == member.id, Member.password_hash == old_hash)
+        .values(password_hash=new_hash)
+    )
+    changed: int = result.rowcount  # type: ignore[attr-defined]
+    return changed == 1
 
 
 def end_session(db: Session, token: str | None, response: Response) -> None:

@@ -72,7 +72,7 @@ def create_app(
     app.state.setup_code = SetupCode()
     # Made only when ERELONG_NEW_SETUP_CODE is set and a household exists; until then it is empty,
     # and every guess at it fails exactly as a wrong code does.
-    app.state.recovery_code = SetupCode(message=NEW_SETUP_MESSAGE)
+    app.state.recovery_code = SetupCode(message=NEW_SETUP_MESSAGE, lifetime=60 * 60)
     # In 15 minutes (one server process): 10 wrong tries for one name from one address, 1000 for one
     # name from anywhere (so a stranger cannot keep a member out), 20 from one address in all.
     window = 15 * 60
