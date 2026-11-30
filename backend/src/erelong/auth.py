@@ -36,9 +36,14 @@ def start_session(db: Session, member: Member, request: Request, response: Respo
     settings: Settings = request.app.state.settings
     token = new_token()
     lifetime = timedelta(days=settings.session_days)
+    # Rounded up to midnight UTC, so the expiry does not tell when the person signed in.
+    midnight = (utcnow() + lifetime).replace(hour=0, minute=0, second=0, microsecond=0)
+    db.execute(delete(AuthSession).where(AuthSession.expires_at <= utcnow()))  # old logins go
     db.add(
         AuthSession(
-            member_id=member.id, token_hash=token_hash(token), expires_at=utcnow() + lifetime
+            member_id=member.id,
+            token_hash=token_hash(token),
+            expires_at=midnight + timedelta(days=1),
         )
     )
     response.set_cookie(

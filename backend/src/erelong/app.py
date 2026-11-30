@@ -8,6 +8,8 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from sqlalchemy import exists, select
 from sqlalchemy.orm import Session
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
 from erelong import __version__
 from erelong.api import household, live, misc, session, setup
@@ -15,7 +17,7 @@ from erelong.config import Settings
 from erelong.db import make_engine
 from erelong.events import EventBus
 from erelong.features import KNOWN, Features
-from erelong.middleware import SecurityMiddleware
+from erelong.middleware import ProxyWarning, SecurityMiddleware
 from erelong.migrate import upgrade
 from erelong.models import Household
 from erelong.problems import install_problem_handlers
@@ -58,11 +60,21 @@ def create_app(
     app.state.features = features
     app.state.bus = EventBus()
     app.state.setup_code = SetupCode()
-    # In 15 minutes: 10 wrong tries per name, 20 per address (one server process).
-    app.state.login_throttle = Throttle(limit=10, window=15 * 60)
-    app.state.address_throttle = Throttle(limit=20, window=15 * 60)
+    # In 15 minutes (one server process): 10 wrong tries for one name from one address, 100 for one
+    # name from anywhere (so a stranger cannot keep a member out), 20 from one address in all.
+    window = 15 * 60
+    app.state.pair_throttle = Throttle(limit=10, window=window)
+    app.state.name_throttle = Throttle(limit=100, window=window)
+    app.state.address_throttle = Throttle(limit=20, window=window)
+    app.state.password_throttle = Throttle(limit=10, window=window)
 
+    # The last one added is the outermost: the warning sees the visitor as the network does, then
+    # the forwarded address and scheme are applied (from trusted proxies only), then the checks.
     app.add_middleware(SecurityMiddleware, trusted_origins=settings.trusted_origins)
+    if settings.allowed_hosts:
+        app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.allowed_hosts)
+    app.add_middleware(ProxyHeadersMiddleware, trusted_hosts=settings.trusted_proxies)
+    app.add_middleware(ProxyWarning, trusted=settings.trusted_proxies)
     install_problem_handlers(app)
     app.include_router(misc.router)
     app.include_router(setup.router)

@@ -3,6 +3,7 @@
 from collections.abc import Callable
 
 import pytest
+from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -60,21 +61,24 @@ def test_once_set_up_the_page_refuses_everyone_even_with_the_old_code(household:
         assert response.json()["type"].endswith("/setup-done")
 
 
-def test_after_five_wrong_tries_the_code_is_replaced_and_the_old_one_is_dead(
-    server: Server,
-) -> None:
-    first = server.code
-    for _ in range(5):
+def test_wrong_guesses_cost_the_guesser_not_the_owner(server: Server) -> None:
+    """A stranger's tries must not use up the owner's code (the review's finding 5)."""
+    for _ in range(20):
         assert (
             server.client.post("/api/v1/setup", json={**BODY, "code": "AAAA-AAAA-AAAA"}).status_code
             == 403
         )
-    assert len(server.codes) == 2
-    assert server.code != first
-    assert server.client.post("/api/v1/setup", json={**BODY, "code": first}).status_code == 403
-    assert (
-        server.client.post("/api/v1/setup", json={**BODY, "code": server.code}).status_code == 201
-    )
+    blocked = server.client.post("/api/v1/setup", json={**BODY, "code": server.code})
+    assert blocked.status_code == 429  # that address has to wait, even with the right code
+    assert len(server.codes) == 1  # no new code was printed, and the old one is still good
+    assert server.app.state.setup_code.check(server.code)
+
+
+def test_a_different_address_still_gets_in_with_the_right_code(server: Server) -> None:
+    for _ in range(20):
+        server.client.post("/api/v1/setup", json={**BODY, "code": "AAAA-AAAA-AAAA"})
+    other = TestClient(server.app, base_url="http://testserver", client=("203.0.113.9", 5000))
+    assert other.post("/api/v1/setup", json={**BODY, "code": server.code}).status_code == 201
 
 
 def test_a_restart_before_setup_prints_a_fresh_code_and_after_setup_prints_none(

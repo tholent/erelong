@@ -5,8 +5,6 @@ import sys
 
 import uvicorn
 
-from erelong.config import Settings
-
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="erelong")
@@ -16,15 +14,13 @@ def main(argv: list[str] | None = None) -> int:
     serve.add_argument("--port", type=int, default=8000)
     args = parser.parse_args(argv)
     if args.command == "serve":
-        # One process, on purpose: live updates assume it (ADR-010). Forwarded headers are
-        # believed only from ERELONG_TRUSTED_PROXIES.
+        # One process, on purpose: live updates assume it (ADR-010).
         uvicorn.run(
             "erelong.app:create_app",
             factory=True,
             host=args.host,
             port=args.port,
-            proxy_headers=True,
-            forwarded_allow_ips=Settings().trusted_proxies,
+            proxy_headers=False,  # the app applies them itself, from ERELONG_TRUSTED_PROXIES
             log_level="info",
         )
     return 0

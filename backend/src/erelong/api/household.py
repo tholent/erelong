@@ -20,10 +20,11 @@ from erelong.config import Settings
 from erelong.models import MEMBER, AuthSession, Household, Invite, Member, name_key
 from erelong.problems import Problem
 from erelong.security import (
-    Throttle,
     hash_password,
     new_join_code,
     normalize_code,
+    release,
+    reserve,
     token_hash,
 )
 from erelong.timeutil import utcnow
@@ -108,7 +109,7 @@ def promote(member_id: str, body: PromoteIn, _adult: CurrentAdult, db: Db) -> Me
 
 
 @router.delete("/members/{member_id}", status_code=204)
-def remove_member(member_id: str, _adult: CurrentAdult, db: Db) -> None:
+def remove_member(member_id: str, request: Request, _adult: CurrentAdult, db: Db) -> None:
     member = _get_member(db, member_id)
     if member.role != MEMBER:
         raise Problem(409, "cannot-remove-adult", "An adult cannot be removed.")
@@ -116,28 +117,27 @@ def remove_member(member_id: str, _adult: CurrentAdult, db: Db) -> None:
     db.execute(delete(Invite).where(Invite.member_id == member.id))
     db.delete(member)
     db.commit()
+    request.app.state.bus.close(member_id)
 
 
 @router.post("/join")
 def join(body: JoinIn, request: Request, response: Response, db: Db) -> MeOut:
     """Use a join code: choose a password and be signed in."""
-    throttle: Throttle = request.app.state.address_throttle
-    key = client_key(request)
-    wait = throttle.retry_after(key)
+    limit = [(request.app.state.address_throttle, f"join|{client_key(request)}")]
+    wait = reserve(limit)
     if wait:
         raise wait_problem(wait)
     invite = db.scalar(select(Invite).where(Invite.code_hash == _join_hash(body.code)))
     if invite is None or invite.expires_at <= utcnow():
-        throttle.fail(key)
         raise Problem(403, "bad-join-code", "That join code is not right, or it has run out.")
     # Deleting the invite is what spends it: of two requests with the same code, one finds it gone.
     spent = db.execute(delete(Invite).where(Invite.id == invite.id))
     member = db.get_one(Member, invite.member_id)
     if spent.rowcount != 1 or member.password_hash is not None:  # type: ignore[attr-defined]
         db.rollback()
-        throttle.fail(key)
         raise Problem(403, "bad-join-code", "That join code is not right, or it has run out.")
     member.password_hash = hash_password(body.password)
+    release(limit)
     start_session(db, member, request, response)
     db.commit()
     row = db.get_one(Household, member.household_id)

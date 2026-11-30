@@ -49,14 +49,14 @@ class Member(Base):
 
 
 class AuthSession(Base):
-    """A login. Only a hash of the cookie's token is stored. No last-seen time is kept (P2)."""
+    """A login. Only a hash of the cookie's token is stored. It keeps no sign-in time and no
+    last-seen time (P2); the expiry is rounded to a whole day so it does not give the time away."""
 
     __tablename__ = "auth_session"
 
     id: Mapped[str] = mapped_column(String(26), primary_key=True, default=new_id)
     member_id: Mapped[str] = mapped_column(ForeignKey("member.id", ondelete="CASCADE"), index=True)
     token_hash: Mapped[str] = mapped_column(String(64), unique=True)
-    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     expires_at: Mapped[datetime] = mapped_column(UTCDateTime)
 
 

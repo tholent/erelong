@@ -10,9 +10,14 @@ import httpx
 import pytest
 import uvicorn
 from fastapi.testclient import TestClient
+from sqlalchemy import delete
+from sqlalchemy.orm import Session
 
 from erelong.api import live
-from tests.conftest import Server, add_member, join, new_client
+from erelong.events import EVERYONE
+from erelong.models import AuthSession
+from erelong.security import token_hash
+from tests.conftest import PASSWORD, Server, add_member, join, new_client
 
 
 @contextmanager
@@ -62,7 +67,7 @@ def test_it_opens_with_ready_and_carries_published_events(household: Server) -> 
     me = household.client.get("/api/v1/auth/me").json()["member"]["id"]
     with running(household) as base, listening(base, household.client) as stream:
         assert next(stream) == ("ready", {"member_id": me})
-        household.app.state.bus.publish("test.ping", {"n": 1})
+        household.app.state.bus.publish("test.ping", {"n": 1}, audience=EVERYONE)
         assert next(stream) == ("test.ping", {"n": 1})
 
 
@@ -77,7 +82,7 @@ def test_an_event_goes_only_to_the_people_it_names(household: Server) -> None:
     ):
         assert next(robins)[0] == next(quinns)[0] == "ready"
         household.app.state.bus.publish("test.private", {}, audience=[robin])
-        household.app.state.bus.publish("test.everyone", {})
+        household.app.state.bus.publish("test.everyone", {}, audience=EVERYONE)
         assert next(robins)[0] == "test.private"
         assert next(robins)[0] == "test.everyone"
         assert next(quinns)[0] == "test.everyone"  # Quinn never heard the private one
@@ -104,3 +109,74 @@ def test_the_stream_ends_when_the_login_does(
         assert next(stream)[0] == "ready"
         assert household.client.post("/api/v1/auth/logout").status_code == 204
         assert list(stream) == []  # the server closed it
+
+
+def test_a_busy_household_does_not_keep_a_dead_login_streaming(
+    household: Server, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The login is rechecked on a clock, so a steady flow of events cannot hide that it ended."""
+    monkeypatch.setattr(live, "RECHECK_SECONDS", 0.3)
+    bus = household.app.state.bus
+    other = new_client(household)
+    other.post("/api/v1/auth/login", json={"name": "Robin", "password": PASSWORD})
+    with running(household) as base, listening(base, other) as stream:
+        assert next(stream)[0] == "ready"
+        # Another place signs the same login out behind the stream's back: no bus call, so only
+        # the clock can notice.
+        with Session(household.app.state.engine) as db:
+            db.execute(
+                delete(AuthSession).where(
+                    AuthSession.token_hash == token_hash(other.cookies["erelong_session"])
+                )
+            )
+            db.commit()
+        stop = threading.Event()
+
+        def chatter() -> None:
+            while not stop.is_set():
+                bus.publish("test.noise", {}, audience=EVERYONE)
+                stop.wait(0.05)
+
+        thread = threading.Thread(target=chatter, daemon=True)
+        thread.start()
+        try:
+            for heard, _ in enumerate(stream):
+                assert heard < 100, "the stream never closed"
+        finally:
+            stop.set()
+            thread.join(2)
+
+
+def test_removing_someone_closes_their_stream_at_once(household: Server) -> None:
+    member, code = add_member(household, "Quinn")
+    quinn = join(household, code)
+    with running(household) as base, listening(base, quinn) as stream:
+        assert next(stream)[0] == "ready"
+        assert household.client.delete(f"/api/v1/members/{member['id']}").status_code == 204
+        assert list(stream) == []
+
+
+def test_a_password_change_closes_the_other_logins_streams_but_not_this_ones(
+    household: Server,
+) -> None:
+    other = new_client(household)
+    other.post("/api/v1/auth/login", json={"name": "Robin", "password": PASSWORD})
+    with (
+        running(household) as base,
+        listening(base, household.client) as mine,
+        listening(base, other) as theirs,
+    ):
+        assert next(mine)[0] == next(theirs)[0] == "ready"
+        done = household.client.post(
+            "/api/v1/auth/password",
+            json={"current_password": PASSWORD, "new_password": "another long password"},
+        )
+        assert done.status_code == 204
+        assert list(theirs) == []
+        household.app.state.bus.publish("test.still-here", {}, audience=EVERYONE)
+        assert next(mine)[0] == "test.still-here"
+
+
+def test_publishing_must_say_who_may_hear_it(household: Server) -> None:
+    with pytest.raises(TypeError):
+        household.app.state.bus.publish("test.oops", {})

@@ -5,7 +5,7 @@ from erelong.api.schemas import HouseholdOut, LoginIn, MemberOut, MeOut, Passwor
 from erelong.auth import COOKIE, CurrentMember, Db, end_session, start_session
 from erelong.models import AuthSession, Household, Member, name_key
 from erelong.problems import Problem
-from erelong.security import Throttle, hash_password, token_hash, verify_password
+from erelong.security import hash_password, release, reserve, token_hash, verify_password
 
 router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
 
@@ -34,20 +34,22 @@ def wait_problem(seconds: int) -> Problem:
 
 @router.post("/login")
 def login(body: LoginIn, request: Request, response: Response, db: Db) -> MeOut:
-    by_name: Throttle = request.app.state.login_throttle
-    by_address: Throttle = request.app.state.address_throttle
+    state = request.app.state
     name, address = name_key(body.name), client_key(request)
-    wait = max(by_name.retry_after(name), by_address.retry_after(address))
+    pair = (state.pair_throttle, f"{name}|{address}")
+    by_name = (state.name_throttle, name)
+    by_address = (state.address_throttle, address)
+    # The try is counted before the slow password check, so a burst of simultaneous tries cannot all
+    # get past the limit; a good login takes its count back.
+    wait = reserve([pair, by_name, by_address])
     if wait:
         raise wait_problem(wait)
-    member = db.scalar(select(Member).where(Member.name_key == name_key(body.name)))
+    member = db.scalar(select(Member).where(Member.name_key == name))
     # A name with no account, or a member who has not joined yet, still costs one password check.
-    ok = verify_password(body.password, member.password_hash if member else None)
-    if not ok or member is None:
-        by_name.fail(name)
-        by_address.fail(address)
+    if not verify_password(body.password, member.password_hash if member else None) or not member:
         raise BAD_LOGIN
-    by_name.reset(name)
+    release([by_name, by_address])
+    pair[0].reset(pair[1])
     start_session(db, member, request, response)
     db.commit()
     return _me(db, member)
@@ -55,8 +57,14 @@ def login(body: LoginIn, request: Request, response: Response, db: Db) -> MeOut:
 
 @router.post("/logout", status_code=204)
 def logout(request: Request, response: Response, db: Db) -> None:
-    end_session(db, request.cookies.get(COOKIE), response)
+    token = request.cookies.get(COOKIE)
+    owner = db.scalar(
+        select(AuthSession.member_id).where(AuthSession.token_hash == token_hash(token or ""))
+    )
+    end_session(db, token, response)
     db.commit()
+    if token and owner:
+        request.app.state.bus.close(owner, only_token=token_hash(token))
 
 
 @router.get("/me")
@@ -68,15 +76,13 @@ def me(member: CurrentMember, db: Db) -> MeOut:
 def change_password(
     body: PasswordChangeIn, request: Request, member: CurrentMember, db: Db
 ) -> None:
-    throttle: Throttle = request.app.state.login_throttle
-    key = f"password:{member.id}"
-    wait = throttle.retry_after(key)
+    limit = [(request.app.state.password_throttle, member.id)]
+    wait = reserve(limit)
     if wait:
         raise wait_problem(wait)
     if not verify_password(body.current_password, member.password_hash):
-        throttle.fail(key)
         raise Problem(403, "wrong-password", "That is not your current password.")
-    throttle.reset(key)
+    release(limit)
     member.password_hash = hash_password(body.new_password)
     # Every other login ends; this one carries on.
     current = token_hash(request.cookies[COOKIE])
@@ -86,3 +92,4 @@ def change_password(
         )
     )
     db.commit()
+    request.app.state.bus.close(member.id, keep_token=current)

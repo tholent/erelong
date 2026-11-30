@@ -1,0 +1,22 @@
+# erelong: one container, one volume. Start it with:  docker compose up
+# The first time, the server prints a setup code in its log: docker compose logs erelong
+services:
+  erelong:
+    image: ghcr.io/tholent/erelong:${ERELONG_VERSION:-v0.1.0}
+    build:
+      context: .
+      args:
+        GIT_COMMIT: ${GIT_COMMIT:-unknown}
+    ports:
+      - "${ERELONG_PORT:-8000}:8000"
+    volumes:
+      - erelong-data:/data
+    environment:
+      # Put erelong behind an HTTPS reverse proxy before the family uses it for real. Name the
+      # proxy's address here so its forwarded headers are believed; see docs/home-server.md.
+      ERELONG_TRUSTED_PROXIES: ${ERELONG_TRUSTED_PROXIES:-127.0.0.1}
+      ERELONG_COOKIE_SECURE: ${ERELONG_COOKIE_SECURE:-auto}
+    restart: unless-stopped
+
+volumes:
+  erelong-data:

@@ -1,0 +1,14 @@
+# The build sends only what it needs. napkins/ is private and must never reach an image (ADR-003).
+*
+!backend/pyproject.toml
+!backend/uv.lock
+!backend/src/
+!web/package.json
+!web/package-lock.json
+!web/.npmrc
+!web/vite.config.ts
+!web/tsconfig.json
+!web/src/
+!web/static/
+**/__pycache__
+**/*.pyc

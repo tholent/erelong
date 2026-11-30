@@ -25,12 +25,15 @@ class Settings(BaseSettings):
     # Addresses of reverse proxies whose X-Forwarded-For / -Proto headers are believed. Anyone else
     # who sends them is ignored, so a visitor cannot pretend to be another address.
     trusted_proxies: str = "127.0.0.1"
+    # Host names this server answers to (for example erelong.home.example). Empty means any, which
+    # is fine on a home network; name them if the server can be reached from outside it.
+    allowed_hosts: list[str] = []
     # Extra origins (scheme://host[:port]) allowed to make changing requests, for odd proxy setups.
     trusted_origins: list[str] = []
     # Names of feature switches that are on. Every other switch is off.
     features: list[str] = []
 
-    @field_validator("trusted_origins", "features", mode="before")
+    @field_validator("trusted_origins", "features", "allowed_hosts", mode="before")
     @classmethod
     def _split_commas(cls, value: object) -> object:
         if isinstance(value, str):

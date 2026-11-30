@@ -8,7 +8,7 @@ hear them, and the stream never sends an event to anyone outside it.
 import asyncio
 import contextlib
 import json
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -27,10 +27,22 @@ class Event:
         return json.dumps(self.data, separators=(",", ":"))
 
 
+class _Everyone:
+    """Marks an event meant for the whole household. Naming it is a choice, never a default."""
+
+    def __repr__(self) -> str:
+        return "EVERYONE"
+
+
+EVERYONE = _Everyone()
+
+
 class Subscription:
-    def __init__(self, member_id: str) -> None:
+    def __init__(self, member_id: str, token_hash: str) -> None:
         self.member_id = member_id
-        self.queue: asyncio.Queue[Event] = asyncio.Queue(maxsize=256)
+        self.token_hash = token_hash  # which login opened it, so that login's end can close it
+        # None is the signal to close: the login ended or the member was removed.
+        self.queue: asyncio.Queue[Event | None] = asyncio.Queue(maxsize=256)
         self.dropped = False
 
 
@@ -46,8 +58,8 @@ class EventBus:
     def subscriber_count(self) -> int:
         return len(self._subscriptions)
 
-    def subscribe(self, member_id: str) -> Subscription:
-        subscription = Subscription(member_id)
+    def subscribe(self, member_id: str, token_hash: str) -> Subscription:
+        subscription = Subscription(member_id, token_hash)
         self._subscriptions.add(subscription)
         return subscription
 
@@ -55,10 +67,23 @@ class EventBus:
         self._subscriptions.discard(subscription)
 
     def publish(
-        self, type: str, data: dict[str, Any] | None = None, audience: Iterable[str] | None = None
+        self, type: str, data: dict[str, Any] | None, *, audience: Iterable[str] | _Everyone
     ) -> None:
-        """Safe to call from a route's worker thread or from the event loop."""
-        event = Event(type, data or {}, None if audience is None else frozenset(audience))
+        """Safe to call from a route's worker thread or from the event loop. Who may hear it must be
+        said: ``audience=EVERYONE`` or the member ids, so a private event cannot go out to all by
+        leaving something off."""
+        event = Event(
+            type, data or {}, None if isinstance(audience, _Everyone) else frozenset(audience)
+        )
+        self._run(self._deliver, event)
+
+    def close(
+        self, member_id: str, *, only_token: str | None = None, keep_token: str | None = None
+    ) -> None:
+        """End a member's open streams now: all of them, or only one login's, or all but one."""
+        self._run(self._close, member_id, only_token, keep_token)
+
+    def _run(self, function: Callable[..., None], *args: Any) -> None:
         loop = self._loop
         if loop is None:
             return
@@ -67,10 +92,28 @@ class EventBus:
         except RuntimeError:
             running = None
         if running is loop:
-            self._deliver(event)
+            function(*args)
         else:
             with contextlib.suppress(RuntimeError):  # the loop closed during shutdown
-                loop.call_soon_threadsafe(self._deliver, event)
+                loop.call_soon_threadsafe(function, *args)
+
+    def _close(self, member_id: str, only_token: str | None, keep_token: str | None) -> None:
+        for subscription in list(self._subscriptions):
+            if subscription.member_id != member_id:
+                continue
+            if only_token is not None and subscription.token_hash != only_token:
+                continue
+            if keep_token is not None and subscription.token_hash == keep_token:
+                continue
+            self._subscriptions.discard(subscription)
+            subscription.dropped = True
+            # Make room if the queue is full, so the close signal always gets in.
+            while True:
+                try:
+                    subscription.queue.put_nowait(None)
+                    break
+                except asyncio.QueueFull:
+                    subscription.queue.get_nowait()
 
     def _deliver(self, event: Event) -> None:
         for subscription in list(self._subscriptions):
