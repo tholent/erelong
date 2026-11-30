@@ -16,6 +16,8 @@ revisit-when: the v0.3 napkin, written from the family interviews, changes the d
 
 ## Decision
 
+> 2026-11-30: ADR-011 adds P9 and P10 to this list; follow it once ratified.
+
 Every option on erelong is weighed against these eight principles, and the one that serves them best wins:
 
 - **P1 Visible, but limited.** Work stays on screen, and a Today view shows only what matters now.
@@ -64,3 +66,5 @@ Drivers:
 - 2026-11-27: drafted by makeadr (light route) from Chris Wells's answer to bbq Q8.
 - 2026-11-27: ratified by Chris Wells. Earlier values: `status: proposed`; `status-note: drafted 2026-11-27 from the user's answers; awaiting ratification`.
 - 2026-11-27: built in `AGENTS.md`. Earlier values: `built: not started`; `proof: queued in this session, after ratification, for the Doctrine section of `AGENTS.md``.
+- 2026-11-30: ADR-011 drafted, amending this ADR's Decision with P9 and P10 after the revisit-when was met (the
+  v0.3 spec changes the design principles).

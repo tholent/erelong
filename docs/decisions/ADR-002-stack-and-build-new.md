@@ -16,6 +16,9 @@ revisit-when: the v0.3 napkin, written from the family interviews, changes the s
 
 ## Decision
 
+> 2026-11-30: ADR-010 amends this Decision (current versions, the home server instead of a Pi, and the M0 and M1
+> scope); follow it once ratified.
+
 erelong is a new codebase, not a fork of an existing kanban app. The backend is Python 3.12+, FastAPI and
 Pydantic v2, with SQLAlchemy 2 and Alembic migrations; SQLite (WAL mode) is the default database and PostgreSQL is
 optional through `DATABASE_URL`. The client is a SvelteKit PWA on the static adapter that uses only the public
@@ -72,3 +75,5 @@ Drivers:
 
 - 2026-11-27: drafted by makeadr (light route) from Chris Wells's answers to bbq Q3 and Q4.
 - 2026-11-27: ratified by Chris Wells. Earlier values: `status: proposed`; `status-note: drafted 2026-11-27 from the user's answers; awaiting ratification`.
+- 2026-11-30: ADR-010 drafted, amending this ADR's Decision after the revisit-when was met (the v0.3 spec changes
+  the milestone plan).
