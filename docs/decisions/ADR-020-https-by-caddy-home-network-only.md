@@ -13,9 +13,10 @@ revisit-when: the VPN is put in place
 
 ## Decision
 
-The family's copy sits behind Caddy, with a real certificate for a name on Chris Wells's own domain. Caddy gets
-the certificate by a DNS challenge, so nothing is opened to the internet: the name works on the home network only.
-erelong's allowed host names default to that name (the Q19 debt fix). A VPN comes later and is not part of M1.
+The family's copy sits behind Caddy, run from the image `ghcr.io/tholent/caddyjack`, with a real certificate for a
+name on Chris Wells's own domain. The certificate is obtained through an internal process, so nothing is opened to
+the internet: the name works on the home network only. erelong's allowed host names default to that name (the Q19
+debt fix). A VPN comes later and is not part of M1.
 
 ## Context
 
@@ -24,7 +25,10 @@ erelong's allowed host names default to that name (the Q19 debt fix). A VPN come
   ADR-003).
 - The rebinding gap (STATUS, Known debt) closes once allowed host names are set.
 - Chris Wells ruled it in the M1 bbq (`docs/bbq/2026-11-30-m1.md`, Q13 and Q16): "Home network only, but a vpn
-  will be in place later."
+  will be in place later." He named the image and how the certificate is got on 2026-11-30: "the cert is obtained
+  through an internal process. the correct image for caddy is here: ghcr.io/tholent/caddyjack".
+- `docker manifest inspect ghcr.io/tholent/caddyjack:latest` returned a manifest on 2026-11-30; its source was not
+  readable from this session.
 
 Drivers:
 - no app to install on every family phone
@@ -34,7 +38,7 @@ Drivers:
 
 ### Caddy on your own domain, home only (chosen: no phone app, nothing exposed)
 - Good: a real certificate every phone trusts; no open port.
-- Bad: needs a domain and a DNS provider Caddy can drive; works only at home until the VPN.
+- Bad: works only at home until the VPN.
 
 ### Tailscale (overruled)
 - Good: HTTPS with no domain, and it works away from home.
@@ -47,13 +51,17 @@ Drivers:
 ## Consequences
 
 - Away from home, the app works only from what the phone has kept (ADR-019) until the VPN exists.
-- Chris Wells sets up Caddy on the home server himself (ADR-016).
+- Chris Wells sets up Caddy on the home server himself (ADR-016); stage 4's guide names the image and leaves the
+  certificate to its internal process.
 
 ## Asks left open
 
-1. Which DNS provider runs the domain? Caddy needs that provider's module for the DNS challenge, and stage 4's
-   guide names it.
+1. Ratify as written?
 
 ## History
 
 - 2026-11-30: drafted by makeadr (light route) from Chris Wells's answers to the M1 bbq Q13 and Q16.
+- 2026-11-30: before ratification, Chris Wells answered the ask. The Decision, Context and Alternatives were
+  updated from his words. Earlier values: "Caddy gets the certificate by a DNS challenge"; the chosen option's Bad
+  "needs a domain and a DNS provider Caddy can drive; works only at home until the VPN"; ask "1. Which DNS provider
+  runs the domain? Caddy needs that provider's module for the DNS challenge, and stage 4's guide names it."

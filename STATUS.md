@@ -22,7 +22,7 @@ The project's live state. Update it when work lands. Every claim cites at least 
 - M1 is planned (`docs/bbq/2026-11-30-m1.md`): four stages, API first, led by Sonnet 5.5 at high effort. Stage 1
   starts from `docs/arcs/m1/m1-PROMPT-2026-11-30.md`; the board is `docs/arcs/m1/README.md`.
 - ADR-016 to ADR-023, drafted from the M1 bbq, wait for Chris Wells to ratify
-  (`docs/decisions/INDEX.md`); ADR-018 and ADR-020 each carry an open ask. Q18's look sheet becomes an ADR once
+  (`docs/decisions/INDEX.md`); ADR-018 still needs its flag's name. Q18's look sheet becomes an ADR once
   ruled at stage 2 (`docs/bbq/2026-11-30-m1.md`, ADR candidates).
 - Chris Wells makes `napkins/private-words.txt`, then runs `cd backend && uv run pre-commit install` to switch the
   privacy hook on; its missing-list rule is ruled (`docs/decisions/ADR-015-privacy-guard-before-commit.md`, Amendment).
