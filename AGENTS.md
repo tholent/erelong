@@ -26,6 +26,7 @@ Weigh every option against these ten principles; the one that serves them best w
 - `docs/glossary.md` — erelong's own terms, filed one at a time on Chris Wells's yes.
 - `docs/bbq/` — question records (bbq). Family interview records never go here: they stay in `napkins/`,
   which is out of git (ADR-003).
+- `docs/arcs/<milestone>/` — a multi-session arc: its `README.md` board and each next lead's `<milestone>-PROMPT-<date>.md`.
 
 ## Ground rules
 - The repository is the only shared memory between sessions, agents and accounts.

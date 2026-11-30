@@ -19,7 +19,10 @@ The project's live state. Update it when work lands. Every claim cites at least 
 
 ## Next
 
-- A fresh bbq plans M1 (`docs/bbq/2026-11-30-napkin-v0.3-m0.md`, Q6).
+- M1 is planned (`docs/bbq/2026-11-30-m1.md`): four stages, API first, led by Sonnet 5.5 at high effort. Stage 1
+  starts from `docs/arcs/m1/m1-PROMPT-2026-11-30.md`; the board is `docs/arcs/m1/README.md`.
+- Nine ADR candidates from the M1 bbq wait for Chris Wells to pick which become ADRs (`docs/bbq/2026-11-30-m1.md`,
+  ADR candidates).
 - Chris Wells makes `napkins/private-words.txt`, then runs `cd backend && uv run pre-commit install` to switch the
   privacy hook on; its missing-list rule is ruled (`docs/decisions/ADR-015-privacy-guard-before-commit.md`, Amendment).
 - Tags: v0.1.0 when M1 is complete, v0.2.0 at M2, and so on; M0 is not tagged
@@ -43,6 +46,7 @@ The project's live state. Update it when work lands. Every claim cites at least 
 
 ## Log
 
+- 2026-11-30: M1 bbq (20 questions) planned M1 as an arc of four stages; board and first prompt in `docs/arcs/m1/`.
 - 2026-11-30: Chris Wells ratified the ADR-012 amendment and ruled the pre-release version `0.0.0` until M1 is finished
   (`docs/decisions/ADR-013-publish-image-on-version-tags.md`, Amendment); the build now reports `0.0.0`.
 - 2026-11-30: M0 marked complete by Chris Wells after his run on gibson; ADR-010, 012, 013, 014 and 015 amended
