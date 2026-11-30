@@ -1,6 +1,6 @@
 # STATUS — erelong
 
-_Last updated: 2026-11-27_
+_Last updated: 2026-11-30_
 
 The project's live state. Update it when work lands. Every claim cites at least one file that exists.
 
@@ -8,25 +8,29 @@ The project's live state. Update it when work lands. Every claim cites at least 
 
 - Design settled, nothing built: the stack and the build order are ruled in ADR-002
   (`docs/decisions/ADR-002-stack-and-build-new.md`), and the doctrine P1–P8 in ADR-004 (`AGENTS.md`, Doctrine).
-- No build starts before the family interviews (`docs/bbq/2026-11-27-napkin-design-spec.md`, Q5).
+- The family interviews are done and the v0.3 napkin is the spec; M0 is planned, and waits on a final stack review
+  (`docs/bbq/2026-11-30-napkin-v0.3-m0.md`, Q3, Q16, Q17).
 - Work goes straight on main until v1.0.0 (`docs/decisions/ADR-005-work-on-main-below-v1.md`).
 - The design spec lives in `napkins/`, out of git, since this repository is public (`.gitignore`,
   `docs/decisions/ADR-003-napkins-out-of-git.md`).
 
 ## Next
 
-- Chris Wells runs a free-form bbq with each family member on Trello keep/drop, what each wants it for, and nudges
-  and notifications. The records go to `napkins/interviews/` (`docs/bbq/2026-11-27-napkin-design-spec.md`, Q9–Q11, Q15).
-- Fold the interviews into a v0.3 napkin, then run `napkin` on it to plan M0 (`docs/bbq/2026-11-27-napkin-design-spec.md`, Kickoff).
+- The stack review, then the ADR candidates with `makeadr`, then the M0 prompt (`docs/bbq/2026-11-30-napkin-v0.3-m0.md`,
+  Q17, Kickoff).
+- M0, led by Sonnet 5.5 at high effort, M0 only (`docs/bbq/2026-11-30-napkin-v0.3-m0.md`, Q2, Q6).
 
 ## Known debt
 
-- Docker is not installed on the dev machine, and M0 needs it (measured 2026-11-27; `docs/decisions/ADR-002-stack-and-build-new.md`, Consequences).
+- Docker is not installed on the dev machine, and M0 needs it; Chris Wells installs it (measured 2026-11-30;
+  `docs/bbq/2026-11-30-napkin-v0.3-m0.md`, Q7).
 - The two hardware craft rules were removed by hand inside the project-prep block, so a later project-prep run
   could put them back; check `AGENTS.md` after one (`docs/decisions/ADR-001-pitmaster-conventions.md`, Amendment).
 
 ## Log
 
+- 2026-11-30: family interviews folded into the v0.3 napkin, its open questions ruled; napkin bbq on it plans M0
+  (`docs/bbq/2026-11-30-napkin-v0.3-m0.md`).
 - 2026-11-27: napkin bbq on the v0.2 design spec (`docs/bbq/2026-11-27-napkin-design-spec.md`); PR #1 merged;
   ADR-002 to ADR-005 drafted and ratified; ADR-001 amended (glossary added, `docs/glossary.md`; hardware craft rules off).
 - 2026-11-27: prepared with project-prep; ADR-001 drafted with makeadr and ratified.
