@@ -1,0 +1,144 @@
+from datetime import timedelta
+
+from fastapi import APIRouter, Request, Response
+from sqlalchemy import delete, select
+from sqlalchemy.exc import IntegrityError
+
+from erelong.api.schemas import (
+    HouseholdOut,
+    JoinCodeOut,
+    JoinIn,
+    MemberOut,
+    MeOut,
+    NewMemberIn,
+    NewMemberOut,
+    PromoteIn,
+)
+from erelong.api.session import client_key, wait_problem
+from erelong.auth import CurrentAdult, CurrentMember, Db, start_session
+from erelong.config import Settings
+from erelong.models import MEMBER, AuthSession, Household, Invite, Member, name_key
+from erelong.problems import Problem
+from erelong.security import (
+    Throttle,
+    hash_password,
+    new_join_code,
+    normalize_code,
+    token_hash,
+)
+from erelong.timeutil import utcnow
+
+router = APIRouter(prefix="/api/v1", tags=["household"])
+
+
+def _join_hash(code: str) -> str:
+    return token_hash(normalize_code(code))
+
+
+def _issue_join_code(db: Db, request: Request, member: Member) -> JoinCodeOut:
+    settings: Settings = request.app.state.settings
+    code = new_join_code()
+    expires = utcnow() + timedelta(days=settings.invite_days)
+    db.execute(delete(Invite).where(Invite.member_id == member.id))
+    db.add(Invite(member_id=member.id, code_hash=_join_hash(code), expires_at=expires))
+    return JoinCodeOut(join_code=code, join_code_expires_at=expires)
+
+
+def _get_member(db: Db, member_id: str) -> Member:
+    member = db.get(Member, member_id)
+    if member is None:
+        raise Problem(404, "not-found", "No such member.")
+    return member
+
+
+@router.get("/household")
+def household(member: CurrentMember, db: Db) -> HouseholdOut:
+    row = db.get_one(Household, member.household_id)
+    return HouseholdOut(id=row.id, name=row.name)
+
+
+@router.get("/members")
+def members(_member: CurrentMember, db: Db) -> list[MemberOut]:
+    rows = db.scalars(select(Member).order_by(Member.created_at, Member.id))
+    return [MemberOut.of(row) for row in rows]
+
+
+@router.post("/members", status_code=201)
+def add_member(body: NewMemberIn, request: Request, adult: CurrentAdult, db: Db) -> NewMemberOut:
+    """An adult adds someone. They get a join code to pass on; the new person picks their own
+    password, so no adult ever knows it."""
+    member = Member(
+        household_id=adult.household_id,
+        name=body.name,
+        name_key=name_key(body.name),
+        role=body.role,
+        tz=body.tz,
+    )
+    db.add(member)
+    try:
+        db.flush()
+    except IntegrityError as exc:
+        db.rollback()
+        raise Problem(409, "name-taken", "Someone in the household already has that name.") from exc
+    issued = _issue_join_code(db, request, member)
+    db.commit()
+    return NewMemberOut(member=MemberOut.of(member), **issued.model_dump())
+
+
+@router.post("/members/{member_id}/join-code")
+def new_join_code_for(
+    member_id: str, request: Request, _adult: CurrentAdult, db: Db
+) -> JoinCodeOut:
+    """A fresh join code for someone who has not joined yet. People who have a password are
+    never reset from here: an adult could then sign in as them."""
+    member = _get_member(db, member_id)
+    if member.password_hash is not None:
+        raise Problem(409, "already-joined", "That person has already joined.")
+    issued = _issue_join_code(db, request, member)
+    db.commit()
+    return issued
+
+
+@router.patch("/members/{member_id}")
+def promote(member_id: str, body: PromoteIn, _adult: CurrentAdult, db: Db) -> MemberOut:
+    member = _get_member(db, member_id)
+    member.role = body.role
+    db.commit()
+    return MemberOut.of(member)
+
+
+@router.delete("/members/{member_id}", status_code=204)
+def remove_member(member_id: str, _adult: CurrentAdult, db: Db) -> None:
+    member = _get_member(db, member_id)
+    if member.role != MEMBER:
+        raise Problem(409, "cannot-remove-adult", "An adult cannot be removed.")
+    db.execute(delete(AuthSession).where(AuthSession.member_id == member.id))
+    db.execute(delete(Invite).where(Invite.member_id == member.id))
+    db.delete(member)
+    db.commit()
+
+
+@router.post("/join")
+def join(body: JoinIn, request: Request, response: Response, db: Db) -> MeOut:
+    """Use a join code: choose a password and be signed in."""
+    throttle: Throttle = request.app.state.address_throttle
+    key = client_key(request)
+    wait = throttle.retry_after(key)
+    if wait:
+        raise wait_problem(wait)
+    invite = db.scalar(select(Invite).where(Invite.code_hash == _join_hash(body.code)))
+    if invite is None or invite.expires_at <= utcnow():
+        throttle.fail(key)
+        raise Problem(403, "bad-join-code", "That join code is not right, or it has run out.")
+    # Deleting the invite is what spends it: of two requests with the same code, one finds it gone.
+    spent = db.execute(delete(Invite).where(Invite.id == invite.id))
+    member = db.get_one(Member, invite.member_id)
+    if spent.rowcount != 1 or member.password_hash is not None:  # type: ignore[attr-defined]
+        db.rollback()
+        throttle.fail(key)
+        raise Problem(403, "bad-join-code", "That join code is not right, or it has run out.")
+    member.password_hash = hash_password(body.password)
+    start_session(db, member, request, response)
+    db.commit()
+    row = db.get_one(Household, member.household_id)
+    return MeOut(member=MemberOut.of(member), household=HouseholdOut(id=row.id, name=row.name))

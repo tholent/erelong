@@ -1,0 +1,58 @@
+"""ADR-014: a switched-off feature is refused by its endpoints and reported off to the web app."""
+
+import pytest
+from fastapi import Depends
+
+from erelong.app import create_app
+from erelong.config import Settings
+from erelong.features import Features, UnknownFeatureError, require_feature
+from tests.conftest import Server
+
+
+def test_no_switches_exist_in_m0(household: Server) -> None:
+    assert household.client.get("/api/v1/features").json() == {"features": {}}
+
+
+def test_the_login_page_and_setup_are_not_behind_a_switch(server: Server) -> None:
+    assert server.client.get("/api/v1/features").status_code == 200  # open to a signed-out browser
+    assert server.client.get("/api/v1/setup/status").status_code == 200
+
+
+def test_a_switched_off_feature_is_reported_off_and_refused(make_server) -> None:  # type: ignore[no-untyped-def]
+    server = make_server(extra_features={"gift-lists": "gift lists"})
+
+    def gift_lists() -> list[str]:
+        return []
+
+    server.app.get("/api/v1/gift-lists", dependencies=[Depends(require_feature("gift-lists"))])(
+        gift_lists
+    )
+
+    assert server.client.get("/api/v1/features").json() == {"features": {"gift-lists": False}}
+    response = server.client.get("/api/v1/gift-lists")
+    assert response.status_code == 404
+    assert response.json()["type"].endswith("/feature-off")
+
+
+def test_a_switched_on_feature_is_reported_on_and_answers(make_server) -> None:  # type: ignore[no-untyped-def]
+    server = make_server(extra_features={"gift-lists": "gift lists"}, features="gift-lists")
+
+    def gift_lists() -> list[str]:
+        return ["a"]
+
+    server.app.get("/api/v1/gift-lists", dependencies=[Depends(require_feature("gift-lists"))])(
+        gift_lists
+    )
+
+    assert server.client.get("/api/v1/features").json() == {"features": {"gift-lists": True}}
+    assert server.client.get("/api/v1/gift-lists").json() == ["a"]
+
+
+def test_a_misspelt_switch_stops_the_server_from_starting(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    with pytest.raises(UnknownFeatureError, match="giftlists"):
+        create_app(Settings(data_dir=tmp_path, features="giftlists"))
+
+
+def test_asking_about_a_switch_that_does_not_exist_is_an_error_not_off() -> None:
+    with pytest.raises(UnknownFeatureError):
+        Features({}, []).is_on("nope")

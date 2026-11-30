@@ -1,0 +1,59 @@
+[project]
+name = "erelong"
+version = "0.1.0"
+description = "A self-hosted, ADHD-friendly kanban planner for households."
+authors = [{ name = "Chris Wells", email = "chris@rhza.org" }]
+license = "Apache-2.0"
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi>=0.165,<0.200",
+    "uvicorn[standard]>=0.40",
+    "pydantic>=2.14,<3",
+    "pydantic-settings>=2.10",
+    "sqlalchemy>=2.1,<2.2",
+    "alembic>=1.20,<2",
+    "pwdlib[argon2]>=0.4",
+    "python-ulid>=3",
+    "psycopg[binary]>=3.2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9",
+    "pytest-cov",
+    "hypothesis",
+    "httpx",
+    "ruff>=0.17",
+    "mypy>=2.4",
+    "pre-commit>=4.7",
+]
+
+[project.scripts]
+erelong = "erelong.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106"]
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+filterwarnings = [
+    # Starlette's test client asks for a newer http library; httpx is what is installed and pinned.
+    "ignore:Using `httpx` with `starlette.testclient` is deprecated",
+]
+addopts = "-ra"
