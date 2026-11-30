@@ -1,0 +1,174 @@
+/* erelong's own look: warm paper, dark ink, one deep green. Plain and calm (P10). */
+:root {
+	--paper: #f4efe6;
+	--card: #fffdf8;
+	--ink: #2b2a27;
+	--muted: #66615a;
+	--line: #d9d1c2;
+	--accent: #2f5d50;
+	--accent-ink: #ffffff;
+	--danger: #9a3b2e;
+	--ok: #2f5d50;
+	--focus: #b4691f;
+	--radius: 10px;
+	--serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+	--sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+	color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--paper: #1b1a18;
+		--card: #25231f;
+		--ink: #ece6d8;
+		--muted: #a59e8f;
+		--line: #3b382f;
+		--accent: #6fae9a;
+		--accent-ink: #12211c;
+		--danger: #e08b7b;
+		--ok: #6fae9a;
+		--focus: #e0a15a;
+	}
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	-webkit-text-size-adjust: 100%;
+}
+
+body {
+	margin: 0;
+	background: var(--paper);
+	color: var(--ink);
+	font-family: var(--sans);
+	font-size: 1.0625rem;
+	line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+	font-family: var(--serif);
+	font-weight: 600;
+	line-height: 1.25;
+	margin: 0 0 0.5rem;
+}
+
+h1 {
+	font-size: 1.75rem;
+}
+
+h2 {
+	font-size: 1.3rem;
+}
+
+p {
+	margin: 0 0 0.75rem;
+}
+
+a {
+	color: var(--accent);
+	text-underline-offset: 0.15em;
+}
+
+:focus-visible {
+	outline: 3px solid var(--focus);
+	outline-offset: 2px;
+}
+
+label {
+	display: block;
+	font-weight: 600;
+	margin-bottom: 0.25rem;
+}
+
+.hint {
+	color: var(--muted);
+	font-size: 0.95rem;
+	font-weight: 400;
+}
+
+input[type='text'],
+input[type='password'],
+input:not([type]),
+select {
+	width: 100%;
+	min-height: 2.75rem;
+	padding: 0.5rem 0.75rem;
+	border: 1.5px solid var(--line);
+	border-radius: var(--radius);
+	background: var(--card);
+	color: var(--ink);
+	font: inherit;
+}
+
+button,
+.button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 2.75rem;
+	padding: 0.5rem 1.1rem;
+	border: 1.5px solid var(--accent);
+	border-radius: var(--radius);
+	background: var(--accent);
+	color: var(--accent-ink);
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+	text-decoration: none;
+}
+
+button.quiet,
+.button.quiet {
+	background: transparent;
+	color: var(--accent);
+}
+
+button.danger {
+	background: transparent;
+	border-color: var(--danger);
+	color: var(--danger);
+}
+
+button:disabled {
+	opacity: 0.55;
+	cursor: not-allowed;
+}
+
+.field {
+	margin-bottom: 1rem;
+}
+
+.error {
+	color: var(--danger);
+	font-weight: 600;
+}
+
+.notice {
+	padding: 0.75rem 1rem;
+	border: 1.5px solid var(--line);
+	border-radius: var(--radius);
+	background: var(--card);
+}
+
+.row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	align-items: center;
+}
+
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}
