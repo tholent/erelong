@@ -5,9 +5,8 @@ ratified-by: Chris Wells
 ratified-on: "2026-11-30"
 owner: Chris Wells
 kind: process
-built: partial
+built: landed
 proof: "backend/tests/test_privacy_guard.py::test_a_listed_word_stops_the_commit_and_names_the_place_not_the_word"
-owed: "switching the hook on: Chris Wells makes napkins/private-words.txt, then runs `cd backend && uv run pre-commit install`"
 supersedes: nothing
 amends: nothing
 ---
@@ -81,3 +80,4 @@ Touches: the Amendment of 2026-11-30 (where the list lives). The napkins folder 
 Amendment of 2026-12-01), so the list is now `docs/napkins/private-words.txt`; the rules for a missing list are the
 same, read against `docs/napkins/`. Defaulted, with a veto: the hook still stops a staged file under the old
 `napkins/` path too. veto: name otherwise.
+- 2026-12-01: built is now landed: Chris Wells made the word list and installed the hook. Earlier value: `owed: "switching the hook on: Chris Wells makes napkins/private-words.txt, then runs `cd backend && uv run pre-commit install`"`; `built: partial`.

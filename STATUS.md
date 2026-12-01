@@ -28,8 +28,6 @@ The project's live state. Update it when work lands. Every claim cites at least 
   `docs/arcs/m1/m1-PROMPT-2026-12-01.md`.
 - ADR-016 to ADR-023, from the M1 bbq, are ratified (`docs/decisions/INDEX.md`); stage 1 follows them. Q18's look sheet becomes an ADR once
   ruled at stage 2 (`docs/bbq/2026-11-30-m1.md`, ADR candidates).
-- Chris Wells fills in `docs/napkins/private-words.txt` (a commented placeholder is there; names go in by him, not an agent), then runs `cd backend && uv run pre-commit install` to switch the
-  privacy hook on; its missing-list rule is ruled (`docs/decisions/ADR-015-privacy-guard-before-commit.md`, Amendment).
 - Tags: v0.1.0 when M1 is complete, v0.2.0 at M2, and so on; M0 is not tagged
   (`docs/decisions/ADR-013-publish-image-on-version-tags.md`, Amendment).
 
@@ -37,7 +35,6 @@ The project's live state. Update it when work lands. Every claim cites at least 
 
 - Give the usage meter reading at the start and end of stage 3 (`docs/budget-calibration.md`; the stage 2 row's meter says about 5 points against 1.6 by the formula, so K may need changing).
 - Veto or accept the defaults the lead chose (`docs/arcs/m1/README.md`, "Stage 1 notes").
-- The privacy hook still needs the word list and `pre-commit install` (above, Next).
 
 ## Known debt
 
@@ -57,6 +54,7 @@ The project's live state. Update it when work lands. Every claim cites at least 
 
 ## Log
 
+- 2026-12-01: Chris Wells filled in the private word list (6 entries, counted without reading it) and installed the privacy hook (`.git/hooks/pre-commit` exists; `docs/decisions/ADR-015-privacy-guard-before-commit.md`).
 - 2026-12-01: Chris Wells moved the napkins folder to `docs/napkins/` (ADR-003 and ADR-015, Amendments); privacy hook, `.gitignore`, `AGENTS.md` updated; word list placeholder made, names left to him.
 - 2026-12-01: Chris Wells approved the stage 2 screens ("look approved"), ratified ADR-024 and gave the meter reading (20%); stage 2 is complete (`docs/arcs/m1/README.md`).
 - 2026-12-01: M1 stage 2 built and pushed (`0242dbc`): `scripts/check` pytest 349, web 234, no FAIL; seed script `backend/scripts/demo_seed.py`; ADR-024 built partial; stage 3 prompt written.
