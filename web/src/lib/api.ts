@@ -215,7 +215,8 @@ export const ENDPOINTS = [
 	['post', '/api/v1/cards/{card_id}/items'],
 	['patch', '/api/v1/cards/{card_id}/items/{item_id}'],
 	['delete', '/api/v1/cards/{card_id}/items/{item_id}'],
-	['put', '/api/v1/cards/{card_id}/items/{item_id}/checked']
+	['put', '/api/v1/cards/{card_id}/items/{item_id}/checked'],
+	['post', '/api/v1/cards/{card_id}/next-trip']
 ] as const;
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
@@ -317,6 +318,9 @@ export const api = {
 		request<CardDetail>('PUT', `/api/v1/cards/${id}/done`, { done }),
 	hideCard: (id: string, hidden: boolean) =>
 		request<Card>('PUT', `/api/v1/cards/${id}/hidden`, { hidden }),
+	/** A new trip card that starts with the items not ticked on this one (409 if this is not a trip). */
+	nextTrip: (cardId: string, title: string) =>
+		request<CardDetail>('POST', `/api/v1/cards/${cardId}/next-trip`, { title }),
 	doneList: (boardId: string, options: { limit?: number; cursor?: string; includeHidden?: boolean } = {}) => {
 		const query = new URLSearchParams();
 		if (options.limit !== undefined) query.set('limit', String(options.limit));

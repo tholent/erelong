@@ -349,6 +349,50 @@ describe('the board', () => {
 		expect(within(doing).getByLabelText(/Title of the new card/)).toHaveValue('');
 	});
 
+	it('offers "Add a trip" only with trips on, and adds a card of the trip type', async () => {
+		app.features = { boards: true, cards: true, trips: true };
+		const sentBodies = boardServer({ open: [], done: [] });
+		render(BoardView, { id: 'b1' });
+		const to = await screen.findByRole('region', { name: 'To do' });
+		await userEvent.click(within(to).getByRole('button', { name: /Add a trip/ }));
+		await userEvent.type(within(to).getByLabelText(/Title of the new trip/), 'Saturday shop{Enter}');
+		await waitFor(() => expect(sentBodies).toEqual([{ title: 'Saturday shop', column_id: 'c1', type: 'trip' }]));
+	});
+
+	it('does not offer "Add a trip" when only cards is on', async () => {
+		boardServer({ open: [], done: [] });
+		render(BoardView, { id: 'b1' });
+		await screen.findByRole('region', { name: 'To do' });
+		expect(screen.queryByRole('button', { name: /Add a trip/ })).toBeNull();
+	});
+
+	it('marks a trip on the board and says how much is ticked, in words', async () => {
+		app.features = { boards: true, cards: true, trips: true };
+		boardServer({
+			open: [
+				card('k1', 'Saturday shop', { type: 'trip', items_total: 10, items_checked: 3 }),
+				card('k2', 'Return the ladder', { items_total: 2, items_checked: 1 })
+			],
+			done: []
+		});
+		render(BoardView, { id: 'b1' });
+		const shop = (await screen.findByRole('link', { name: 'Saturday shop' })).closest('li')!;
+		expect(within(shop).getByText('Trip')).toBeInTheDocument();
+		expect(within(shop).getByText('3 of 10 ticked')).toBeInTheDocument();
+		expect(screen.getByRole('link', { name: 'Saturday shop' })).toHaveAttribute('href', '/boards/b1/cards/k1');
+		const task = screen.getByRole('link', { name: 'Return the ladder' }).closest('li')!;
+		expect(within(task).queryByText('Trip')).toBeNull();
+		expect(within(task).getByText('1 of 2')).toBeInTheDocument();
+	});
+
+	it('shows a trip like any card while trips is off', async () => {
+		boardServer({ open: [card('k1', 'Saturday shop', { type: 'trip', items_total: 10, items_checked: 3 })], done: [] });
+		render(BoardView, { id: 'b1' });
+		const shop = (await screen.findByRole('link', { name: 'Saturday shop' })).closest('li')!;
+		expect(within(shop).queryByText('Trip')).toBeNull();
+		expect(within(shop).getByText('3 of 10')).toBeInTheDocument();
+	});
+
 	it('does not offer to add a card, or ask for any, while cards is off', async () => {
 		app.features = { boards: true };
 		boardServer({ open: [], done: [] });

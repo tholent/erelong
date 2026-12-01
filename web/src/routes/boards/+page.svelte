@@ -13,6 +13,7 @@
 	import Feature from '#lib/Feature.svelte';
 	import { isOn } from '#lib/features.ts';
 	import { liveRefetch } from '#lib/liveRefetch.ts';
+	import { read } from '#lib/offline/index.ts';
 
 	let boards = $state<Board[]>([]);
 	let members = $state<Member[]>([]);
@@ -34,7 +35,7 @@
 
 	async function load() {
 		try {
-			[boards, members] = await Promise.all([api.boards(true), api.members()]);
+			[boards, members] = await Promise.all([read('boards', () => api.boards(true)), read('members', () => api.members())]);
 			error = '';
 		} catch (problem) {
 			error = describe(problem);

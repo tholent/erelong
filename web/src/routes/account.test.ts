@@ -107,3 +107,41 @@ describe('how erelong looks, on the account page', () => {
 		await waitFor(() => expect(app.me?.appearance.look).toBe('stone'));
 	});
 });
+
+describe('on your phone, on the account page', () => {
+	it('is not there while the install switch is off', () => {
+		render(Account);
+		expect(screen.queryByRole('heading', { name: 'On your phone' })).toBeNull();
+	});
+
+	it('gives the steps for each phone and the reason for a secure address', () => {
+		app.features = { install: true };
+		render(Account);
+		const section = screen.getByRole('heading', { name: 'On your phone' }).closest('section')!;
+		expect(section).toHaveTextContent('iPhone: tap Share, then Add to Home Screen.');
+		expect(section).toHaveTextContent('Android: open the browser menu, then tap Install app.');
+		expect(section).toHaveTextContent('Your phone only allows this on a secure address');
+		expect(screen.queryByRole('button', { name: 'Install erelong' })).toBeNull();
+	});
+
+	it('offers the install button only once the browser has said it can, and asks the browser when pressed', async () => {
+		app.features = { install: true };
+		render(Account);
+		const prompt = vi.fn(async () => ({ outcome: 'accepted' }));
+		const event = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), { prompt });
+		window.dispatchEvent(event);
+		expect(event.defaultPrevented).toBe(true);
+		await userEvent.click(await screen.findByRole('button', { name: 'Install erelong' }));
+		expect(prompt).toHaveBeenCalledOnce();
+		expect(screen.queryByRole('button', { name: 'Install erelong' })).toBeNull();
+	});
+
+	it('takes the button away when the app has been installed', async () => {
+		app.features = { install: true };
+		render(Account);
+		window.dispatchEvent(Object.assign(new Event('beforeinstallprompt'), { prompt: vi.fn() }));
+		await screen.findByRole('button', { name: 'Install erelong' });
+		window.dispatchEvent(new Event('appinstalled'));
+		await waitFor(() => expect(screen.queryByRole('button', { name: 'Install erelong' })).toBeNull());
+	});
+});

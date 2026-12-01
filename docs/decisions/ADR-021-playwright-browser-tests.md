@@ -5,8 +5,9 @@ ratified-by: Chris Wells
 ratified-on: "2026-11-30"
 owner: Chris Wells
 kind: process
-built: not started
-proof: "queued for M1 stage 3 (`docs/arcs/m1/README.md`)"
+built: partial
+proof: "e2e/tests/live-update.spec.ts; e2e/tests/offline.spec.ts"
+owed: "the CI job `e2e` has not run on GitHub yet"
 supersedes: nothing
 amends: nothing
 ---
@@ -50,3 +51,10 @@ Drivers:
 
 - 2026-11-30: drafted by makeadr (light route) from Chris Wells's answer to the M1 bbq Q15.
 - 2026-11-30: ratified by Chris Wells ("Ratify all eight", ADR-016 to ADR-023). Earlier values: `status: proposed`; `status-note: drafted 2026-11-30 from the user's answers; awaiting ratification`. The section "Asks left open" ("1. Ratify as written?") was removed, answered by this ratification.
+
+## Amendment — 2026-12-01, M1 stage 3
+
+Touches: header only. The four journeys are built in `e2e/` (sign in; make a board and cards; tick in two browsers
+and see it within 2 seconds; go offline, tick, come back) and `scripts/e2e` runs them against the local server or a
+built image; `scripts/check` gained an `e2e` result (`pass:4`, or `skip` where no browser is usable). They passed
+here in both modes on 2026-12-01. The CI job `e2e` in `.github/workflows/ci.yml` is written but has not run on GitHub.

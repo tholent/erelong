@@ -2,6 +2,7 @@
 	import type { Card, Column } from '#lib/api.ts';
 	import Avatar from '#lib/Avatar.svelte';
 	import { app } from '#lib/app.svelte.ts';
+	import { isOn } from '#lib/features.ts';
 	import { dueChip } from './helpers.ts';
 	import { swipe } from './swipe.ts';
 
@@ -45,7 +46,11 @@
 
 	const finished = $derived(card.status === 'done');
 	const chip = $derived(dueChip(card.due_at, finished, app.me?.member.tz ?? 'UTC'));
-	const hasMeta = $derived(chip !== null || card.items_total > 0 || card.assignee_ids.length > 0);
+	// With the `trips` switch off, a trip is shown like any card.
+	const trip = $derived(card.type === 'trip' && isOn(app.features, 'trips'));
+	const hasMeta = $derived(
+		trip || chip !== null || card.items_total > 0 || card.assignee_ids.length > 0
+	);
 	let menu = $state<HTMLElement>();
 	let more = $state<HTMLElement>();
 
@@ -117,8 +122,11 @@
 		{/if}
 		{#if hasMeta}
 			<div class="meta">
+				{#if trip}<span class="chip trip">Trip</span>{/if}
 				{#if chip}<span class="chip {chip.tone}">{chip.text}</span>{/if}
-				{#if card.items_total > 0}<span>{card.items_checked} of {card.items_total}</span>{/if}
+				{#if trip}
+					{#if card.items_total > 0}<span>{card.items_checked} of {card.items_total} ticked</span>{/if}
+				{:else if card.items_total > 0}<span>{card.items_checked} of {card.items_total}</span>{/if}
 				{#each card.assignee_ids as id (id)}
 					{@const who = people(id)}
 					<Avatar name={who.name} color={who.color} />
@@ -241,6 +249,12 @@
 		background: var(--well);
 		color: var(--ink);
 		font-size: 0.85rem;
+	}
+
+	.chip.trip {
+		background: var(--done-bg);
+		color: var(--ink);
+		font-weight: 600;
 	}
 
 	.chip.soon {

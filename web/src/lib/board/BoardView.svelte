@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { describe, type BoardView, type Card, type Column } from '#lib/api.ts';
+	import { describe, type BoardView, type Card, type CardType, type Column } from '#lib/api.ts';
 	import { app } from '#lib/app.svelte.ts';
 	import { isOn } from '#lib/features.ts';
 	import { liveRefetch } from '#lib/liveRefetch.ts';
@@ -11,6 +11,8 @@
 	let { id }: { id: string } = $props();
 
 	const cardsOn = isOn(app.features, 'cards');
+	// A trip is a grocery run; it can be added only when `trips` is on too.
+	const tripsOn = cardsOn && isOn(app.features, 'trips');
 	// svelte-ignore state_referenced_locally
 	const model = new BoardModel(id, cardsOn);
 
@@ -21,6 +23,8 @@
 	let tab = $state('');
 	let menuFor = $state<string | null>(null);
 	let adding = $state<string | null>(null);
+	// What the open "Add" field makes.
+	let kind = $state<CardType>('task');
 	let titles = $state<Record<string, string>>({});
 	let addError = $state('');
 	let dragging = $state<string | null>(null);
@@ -80,7 +84,7 @@
 		if (!title) return;
 		addError = '';
 		try {
-			await model.addCard(column, title);
+			await model.addCard(column, title, kind === 'trip' ? 'trip' : undefined);
 			titles[key] = '';
 		} catch (problem) {
 			addError = describe(problem);
@@ -89,6 +93,11 @@
 
 	function stopAdding(event: KeyboardEvent) {
 		if (event.key === 'Escape') adding = null;
+	}
+
+	function startAdding(key: string, type: CardType) {
+		kind = type;
+		adding = key;
 	}
 
 	// Open the "Add a card" field with the cursor in it.
@@ -363,13 +372,13 @@
 	{#if adding === key}
 		<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 		<form class="adder" onsubmit={(event) => addCard(event, column)} onkeydown={stopAdding}>
-			<label class="sr-only" for={`add-${key || 'list'}`}>Title of the new card{column ? ` in ${column.name}` : ''}</label>
+			<label class="sr-only" for={`add-${key || 'list'}`}>Title of the new {kind === 'trip' ? 'trip' : 'card'}{column ? ` in ${column.name}` : ''}</label>
 			<input
 				id={`add-${key || 'list'}`}
 				type="text"
 				required
 				maxlength="200"
-				placeholder="Title"
+				placeholder={kind === 'trip' ? 'Name of the trip' : 'Title'}
 				autocomplete="off"
 				use:focusFirst
 				bind:value={titles[key]}
@@ -381,9 +390,16 @@
 			{#if addError}<p class="error" role="alert">{addError}</p>{/if}
 		</form>
 	{:else}
-		<button class="quiet addcard" onclick={() => (adding = key)}>
-			+ Add a card<span class="sr-only">{column ? ` to ${column.name}` : ''}</span>
-		</button>
+		<div class="addrow">
+			<button class="quiet addcard" onclick={() => startAdding(key, 'task')}>
+				+ Add a card<span class="sr-only">{column ? ` to ${column.name}` : ''}</span>
+			</button>
+			{#if tripsOn}
+				<button class="quiet addcard" onclick={() => startAdding(key, 'trip')}>
+					+ Add a trip<span class="sr-only">{column ? ` to ${column.name}` : ''}</span>
+				</button>
+			{/if}
+		</div>
 	{/if}
 {/snippet}
 
@@ -528,13 +544,19 @@
 		list-style: none;
 	}
 
-	.addcard,
+	.addrow,
 	.adder {
 		margin-top: var(--s2);
 	}
 
+	.addrow {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--s1);
+	}
+
 	.addcard {
-		width: 100%;
+		flex: 1 1 auto;
 		justify-content: flex-start;
 	}
 

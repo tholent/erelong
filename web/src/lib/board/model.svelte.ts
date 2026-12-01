@@ -5,9 +5,11 @@ import {
 	type BoardDetail,
 	type BoardView,
 	type Card,
+	type CardType,
 	type Column,
 	type Member
 } from '#lib/api.ts';
+import { read } from '#lib/offline/index.ts';
 import { finishedLine, inColumn, moveLocally } from './helpers.ts';
 
 /** How many finished cards the board asks for; the full list is a page of its own (stage 4). */
@@ -64,11 +66,11 @@ export class BoardModel {
 		const turn = ++this.turn;
 		try {
 			const [board, members, open, finished] = await Promise.all([
-				api.board(this.id),
-				api.members(),
-				this.withCards ? api.cards(this.id) : Promise.resolve([] as Card[]),
+				read(`board:${this.id}`, () => api.board(this.id)),
+				read('members', () => api.members()),
+				this.withCards ? read(`board:${this.id}:cards`, () => api.cards(this.id)) : Promise.resolve([] as Card[]),
 				this.withCards
-					? api.doneList(this.id, { limit: DONE_SHOWN })
+					? read(`board:${this.id}:done`, () => api.doneList(this.id, { limit: DONE_SHOWN }))
 					: Promise.resolve({ cards: [] as Card[], next_cursor: null })
 			]);
 			if (turn !== this.turn) return; // a newer answer is on its way, or already here
@@ -141,8 +143,8 @@ export class BoardModel {
 	}
 
 	/** A new card at the bottom of a column (left out, the first open one); throws if the server says no. */
-	async addCard(column: Column | undefined, title: string): Promise<void> {
-		await api.addCard(this.id, { title, column_id: column?.id });
+	async addCard(column: Column | undefined, title: string, type?: CardType): Promise<void> {
+		await api.addCard(this.id, { title, column_id: column?.id, type });
 		await this.load();
 	}
 

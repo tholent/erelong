@@ -10,7 +10,7 @@ prompt here as `m1-PROMPT-<date>.md`.
 |---|---|---|---|---|
 | 1 | The whole M1 API with tests: boards (three visibilities), columns, cards (task, trip), checklists, assignees, due dates, labels stored, hide for me, done list, Today's order (Q9), live-update events; allowed hosts from the domain, adult password reset (Q19); `backup` command (Q14) | visibility on every endpoint and the event stream; password reset | the API's shape on `/docs` | **built and reviewed; API shape approved by Chris Wells 2026-12-01; F2 and the defaults still open** (switches off; see Stage 1 notes) |
 | 2 | Look sheet first (Q18), ruled before screens; then boards, columns, cards, checklists, live updates on screen | — | look sheet; then the screens | **built (`0242dbc`); look sheet and screens approved by Chris Wells 2026-12-01; ADR-024 ratified** (switches off; see Stage 2 notes) |
-| 3 | Trip view, offline ticks (Q8), phone install, Playwright journeys in CI (Q15) | — | trip view and install on a phone | not started |
+| 3 | Trip view, offline ticks (Q8), phone install, Playwright journeys in CI (Q15) | — | trip view and install on a phone | **built, checked here, not yet committed (privacy guard stopped the commit, see Stage 3 notes); waiting for Chris Wells's look** (switches off) |
 | 4 | Today, cards-or-checklist per person, hide for me, done list, sharing label and "who sees what" page; Caddy guide in `docs/home-server.md` (Q13, Q16) | sharing pages, offline cache | everything, before the walkthrough | not started |
 | — | Walkthrough and grocery run, on the home server (Q11) | — | Chris Wells runs it | not started |
 
@@ -119,6 +119,44 @@ All switched off: `ERELONG_FEATURES` takes the new `appearance` (nothing needed)
 read the setup code in its log; in another terminal `uv run python scripts/demo_seed.py --code <that code>`; open
 `http://gibson:8000`, sign in as Robin with the password the script prints. Try it on a phone too.
 
+## Stage 3 notes (2026-12-01, lead Sonnet 5.5 at high effort)
+
+Four Sonnet 5.5 builders at high effort (trip view; install and service worker; Playwright and CI; offline), no Opus
+review, as planned. `scripts/check` before the stage: pytest 350 (the prompt expected 349), web 234. After:
+`CHECK ruff=pass format=pass mypy=pass pytest=pass:352 web-check=pass web-test=pass:340 build=pass e2e=pass:4`.
+Three new switches, all off: `trips` (the trip view and "Add a trip"), `offline` (saved copy and waiting ticks) and
+`install` (manifest, icons, home-screen steps on the account page). The service worker is registered when `install` or
+`offline` is on. `trips` and `offline` need `cards`.
+
+- **Trip view** (`web/src/lib/trip/TripView.svelte`): rows 3.5rem tall, ticked items drop to "In the basket (n)", an
+  add field and "Start the next trip" at the bottom (carries the unticked items; `POST /cards/{id}/next-trip`).
+  The tile shows a "Trip" chip and "n of m ticked". "Add a trip" sits beside "Add a card". Demo seed has "Saturday shop".
+- **Offline** (`web/src/lib/offline/`): the app keeps a small copy in IndexedDB (10 boards, 30 cards, one member), reads
+  through it only when there is no signal, and queues ticks (one per item, the state it sets). A banner says "No
+  signal. You can still tick items on a trip." and "n waiting to send". Only ticks wait; every other change says it
+  cannot reach the server.
+- **Install** (`web/src/service-worker.ts`, `web/src/lib/sw-rules.ts`, `web/static/manifest.webmanifest`,
+  `web/static/icons/`): the worker caches only the app's own files and never touches `/api`; no `skipWaiting`, so an
+  update takes effect after every erelong window is closed. SvelteKit 3 has no `$service-worker` (tool-traps).
+- **Browser tests** (`e2e/`, `scripts/e2e`, CI job `e2e`): four journeys passed here against the local server
+  and a built image. The CI job is written, not run on GitHub.
+
+**Decisions the builders and lead made (veto any):** only ticks queue offline; a stored copy is never used for a 401 or
+404; an expired login keeps the waiting ticks for the same member and a different member clears everything; the trip page
+still shows the full checklist (with its own add field) under "More about this trip"; the banner repeats nowhere on
+the card page (the count is in the banner only); the CI `publish` job does not wait for `e2e`.
+
+**Important for the phone:** a service worker and home-screen install need an https address or `localhost`. On plain
+`http://gibson:8000` a phone gets neither, and offline start does not work. Stage 4's Caddy guide fixes it for real; to
+try it sooner, open the app through an https tunnel or Chrome's "treat insecure origin as secure" flag for that one host.
+The saved copy (IndexedDB) and the tick queue do work on plain http while the page stays open.
+
+**Not tried:** a real phone; the slow-network fallback of the worker (4 seconds); a worker update; the banner in a
+real browser with no signal beyond what the e2e journey shows; PostgreSQL (still SQLite only).
+
+**Left for stage 4's Opus review:** the saved copy on the phone (what it holds, when it is cleared, the kept queue after
+an expired login), the service worker's rules, and the shared-phone case.
+
 ## Log
 
 - 2026-11-30: board made by the M1 bbq.
@@ -130,3 +168,4 @@ read the setup code in its log; in another terminal `uv run python scripts/demo_
 - 2026-12-01: Chris Wells: "look approved". The look is ADR-024 (light route), proposed, awaiting his ratification. The swipe question stayed unanswered; the lead's reading stands.
 - 2026-12-01: stage 2 built: person colour and appearance API, the look in code, board list, board and card page, all switched off; waiting for Chris Wells's look at the screens.
 - 2026-12-01: Chris Wells looked at the stage 2 screens: "look approved"; ratified ADR-024 ("ratified"). The builders' defaults were not vetoed, so they stand. Meter reading "current meter is 20%" (recorded in `docs/budget-calibration.md`). Stage 2 is complete; the switches stay off until he turns them on for the walkthrough.
+- 2026-12-01: stage 3 started (lead Sonnet 5.5 at high effort; `scripts/check` matched HEAD: pytest 350, web 234). Built by four workers; all switched off; waiting on a privacy-guard question before the commit.

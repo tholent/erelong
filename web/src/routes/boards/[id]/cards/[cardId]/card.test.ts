@@ -7,6 +7,9 @@ import { LiveChannel } from '#lib/live.ts';
 import { DEFAULT_APPEARANCE } from '#lib/look.ts';
 import CardPage from './+page.svelte';
 
+const goto = vi.hoisted(() => vi.fn());
+vi.mock('$app/navigation', () => ({ goto }));
+
 const robin: Member = { id: 'm1', name: 'Robin', role: 'adult', tz: 'UTC', color: 'teal', pending: false };
 const quinn: Member = { id: 'm2', name: 'Quinn', role: 'member', tz: 'UTC', color: 'plum', pending: false };
 const sam: Member = { id: 'm3', name: 'Sam', role: 'member', tz: 'UTC', color: 'clay', pending: true };
@@ -153,6 +156,11 @@ class FakeServer {
 			card.items.push(added);
 			return json(201, added);
 		}
+		if (method === 'POST' && path === '/api/v1/cards/c1/next-trip') {
+			if (card.type !== 'trip') return problem(409, 'Only a trip card can start a next trip.');
+			const left = card.items.filter((it) => !it.checked).map((it, position) => ({ ...it, id: `n${position}`, card_id: 'c9', position }));
+			return json(201, { ...card, id: 'c9', title: body?.title, items: left, items_total: left.length, items_checked: 0 });
+		}
 		const one = /^\/api\/v1\/cards\/c1\/items\/(\w+)(\/checked)?$/.exec(path);
 		const found = one && card.items.find((it) => it.id === one[1]);
 		if (found && one) {
@@ -201,6 +209,7 @@ async function open() {
 }
 
 beforeEach(() => {
+	goto.mockReset();
 	server = new FakeServer();
 	vi.stubGlobal('fetch', vi.fn(server.handle));
 	signIn();
@@ -571,5 +580,114 @@ describe('when something changes elsewhere', () => {
 		expect(await screen.findByRole('heading', { name: 'This card is no longer available' })).toBeInTheDocument();
 		expect(screen.getByRole('link', { name: 'Back to your boards' })).toBeInTheDocument();
 		expect(screen.queryByText('Pack the tent')).toBeNull();
+	});
+});
+
+describe('a trip card', () => {
+	const shop = (checked: string[] = ['Milk']) => {
+		server.card.type = 'trip';
+		server.card.title = 'Saturday shop';
+		server.card.items = ['Milk', 'Eggs', 'Bread'].map((text, at) => item(`t${at}`, text, checked.includes(text), at));
+	};
+	const trips = { boards: true, cards: true, trips: true };
+	const trip = () => screen.getByRole('region', { name: 'Trip list' });
+
+	it('shows the shop view, with what is left first and what is in the basket after', async () => {
+		shop();
+		app.features = trips;
+		await open();
+		const view = within(trip());
+		expect(view.getByText('1 of 3')).toBeInTheDocument();
+		const left = view.getAllByRole('list')[0];
+		expect(within(left).getAllByRole('checkbox').map((one) => one.getAttribute('aria-label'))).toEqual(['Eggs', 'Bread']);
+		expect(view.getByRole('heading', { name: 'In the basket (1)' })).toBeInTheDocument();
+		expect(view.getByRole('checkbox', { name: 'Milk' })).toBeChecked();
+		expect(screen.getByRole('heading', { name: 'More about this trip' })).toBeInTheDocument();
+		expect(screen.getByLabelText('Move to column')).toBeInTheDocument();
+		expect(screen.getByRole('link', { name: /Weekend jobs/ })).toHaveAttribute('href', '/boards/b1');
+	});
+
+	it('does not show it for a task, or with the trips switch off', async () => {
+		app.features = trips;
+		await open();
+		expect(screen.queryByRole('region', { name: 'Trip list' })).toBeNull();
+		expect(screen.queryByText('More about this trip')).toBeNull();
+	});
+
+	it('keeps the ordinary page for a trip while the switch is off', async () => {
+		shop();
+		await open();
+		expect(screen.queryByRole('region', { name: 'Trip list' })).toBeNull();
+		expect(screen.getByRole('heading', { name: 'Checklist' })).toBeInTheDocument();
+		expect(screen.getByLabelText('Description')).toBeInTheDocument();
+	});
+
+	it('ticks with the state it sets, and the ticked item moves into the basket', async () => {
+		shop();
+		app.features = trips;
+		await open();
+		await userEvent.click(within(trip()).getByRole('checkbox', { name: 'Eggs' }));
+		await waitFor(() => expect(server.last('PUT', '/api/v1/cards/c1/items/t1/checked')?.body).toEqual({ checked: true }));
+		expect(within(trip()).getByRole('heading', { name: 'In the basket (2)' })).toBeInTheDocument();
+		expect(within(trip()).getByText('2 of 3')).toBeInTheDocument();
+		// A tick on something in the basket puts it back on the list.
+		await userEvent.click(within(trip()).getByRole('checkbox', { name: 'Milk' }));
+		await waitFor(() => expect(server.last('PUT', '/api/v1/cards/c1/items/t0/checked')?.body).toEqual({ checked: false }));
+		expect(within(trip()).getByRole('heading', { name: 'In the basket (1)' })).toBeInTheDocument();
+	});
+
+	it('says, quietly, when the last item is ticked', async () => {
+		shop(['Milk', 'Eggs']);
+		app.features = trips;
+		await open();
+		expect(within(trip()).queryByText('Everything is ticked.')).toBeNull();
+		await userEvent.click(within(trip()).getByRole('checkbox', { name: 'Bread' }));
+		expect(await within(trip()).findByText('Everything is ticked.')).toHaveAttribute('role', 'status');
+	});
+
+	it('adds an item from the field at the bottom', async () => {
+		shop();
+		app.features = trips;
+		await open();
+		await userEvent.type(within(trip()).getByLabelText('Add an item'), 'Rice{Enter}');
+		await waitFor(() => expect(server.last('POST', '/api/v1/cards/c1/items')?.body).toMatchObject({ text: 'Rice' }));
+		expect(await within(trip()).findByRole('checkbox', { name: 'Rice' })).not.toBeChecked();
+	});
+
+	it('starts the next trip with the title asked for, then goes to it', async () => {
+		shop();
+		app.features = trips;
+		await open();
+		await userEvent.click(within(trip()).getByRole('button', { name: 'Start the next trip' }));
+		const field = within(trip()).getByLabelText('Title of the next trip');
+		expect(field).toHaveValue('Next trip');
+		expect(within(trip()).getByText('2 items that are not ticked come with you.')).toBeInTheDocument();
+		await userEvent.clear(field);
+		await userEvent.type(field, 'Sunday top-up');
+		await userEvent.click(within(trip()).getByRole('button', { name: 'Start the next trip' }));
+		await waitFor(() => expect(server.last('POST', '/api/v1/cards/c1/next-trip')?.body).toEqual({ title: 'Sunday top-up' }));
+		await waitFor(() => expect(goto).toHaveBeenCalledWith('/boards/b1/cards/c9'));
+	});
+
+	it('says plainly when nothing is left over', async () => {
+		shop(['Milk', 'Eggs', 'Bread']);
+		app.features = trips;
+		await open();
+		await userEvent.click(within(trip()).getByRole('button', { name: 'Start the next trip' }));
+		expect(within(trip()).getByText('Nothing left over; the next trip starts empty.')).toBeInTheDocument();
+		await userEvent.click(within(trip()).getByRole('button', { name: 'Not now' }));
+		expect(within(trip()).queryByLabelText('Title of the next trip')).toBeNull();
+		expect(goto).not.toHaveBeenCalled();
+	});
+
+	it('stays on the page and says why when the server refuses', async () => {
+		shop();
+		app.features = trips;
+		await open();
+		await userEvent.click(within(trip()).getByRole('button', { name: 'Start the next trip' }));
+		server.refuseNext = problem(409, 'Only a trip card can start a next trip.');
+		await userEvent.click(within(trip()).getByRole('button', { name: 'Start the next trip' }));
+		expect(await screen.findByRole('alert')).toHaveTextContent('Only a trip card can start a next trip.');
+		expect(goto).not.toHaveBeenCalled();
 	});
 });

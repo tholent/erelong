@@ -6,7 +6,9 @@
 	import { page } from '$app/state';
 	import { app } from '#lib/app.svelte.ts';
 	import Feature from '#lib/Feature.svelte';
+	import Banner from '#lib/offline/Banner.svelte';
 	import { showLook } from '#lib/appearance.ts';
+	import { manifestLink, syncServiceWorker } from '#lib/install.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -27,6 +29,12 @@
 		return showLook(app.look);
 	});
 
+	// Register (or remove) the service worker to match the switches. An empty list means the
+	// features have not loaded (no signal): leave things as they are, or the offline copy would go.
+	$effect(() => {
+		if (Object.keys(app.features).length > 0) void syncServiceWorker(app.features);
+	});
+
 	// Send people where they belong: setup before anyone exists, the login page before signing in.
 	$effect(() => {
 		const path = page.url.pathname;
@@ -40,6 +48,10 @@
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
+	{#if manifestLink(app.features)}
+		<link rel="manifest" href="/manifest.webmanifest" />
+		<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+	{/if}
 	<title>erelong</title>
 </svelte:head>
 
@@ -52,6 +64,7 @@
 			</Feature>
 		{/if}
 	</header>
+	<Banner />
 	{#if app.phase === 'loading'}
 		<p class="hint">Loading…</p>
 	{:else if app.phase === 'unreachable'}

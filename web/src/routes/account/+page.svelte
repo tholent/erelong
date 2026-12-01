@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { api, describe } from '#lib/api.ts';
 	import { app } from '#lib/app.svelte.ts';
 	import Avatar from '#lib/Avatar.svelte';
@@ -49,6 +50,32 @@
 
 	const saveLook = () => save(() => app.chooseLook({ look, accent, mode }));
 	const saveColor = () => save(() => app.chooseColor(color));
+
+	// On your phone: Android browsers offer a one-tap install by firing this event; iPhone never does.
+	interface InstallPrompt extends Event {
+		prompt(): Promise<unknown>;
+	}
+	let installPrompt = $state<InstallPrompt | null>(null);
+
+	onMount(() => {
+		const keep = (event: Event) => {
+			event.preventDefault();
+			installPrompt = event as InstallPrompt;
+		};
+		const gone = () => (installPrompt = null);
+		window.addEventListener('beforeinstallprompt', keep);
+		window.addEventListener('appinstalled', gone);
+		return () => {
+			window.removeEventListener('beforeinstallprompt', keep);
+			window.removeEventListener('appinstalled', gone);
+		};
+	});
+
+	async function install() {
+		const asked = installPrompt;
+		installPrompt = null;
+		await asked?.prompt();
+	}
 
 	async function submit(event: SubmitEvent) {
 		event.preventDefault();
@@ -136,6 +163,21 @@
 	</section>
 </Feature>
 
+<Feature name="install">
+	<section aria-labelledby="phone-heading">
+		<h2 id="phone-heading">On your phone</h2>
+		<p>Put erelong on your home screen so it opens like any other app.</p>
+		<ul class="steps">
+			<li><strong>iPhone:</strong> tap Share, then Add to Home Screen.</li>
+			<li><strong>Android:</strong> open the browser menu, then tap Install app.</li>
+		</ul>
+		{#if installPrompt}
+			<button type="button" onclick={install}>Install erelong</button>
+		{/if}
+		<p class="hint">Your phone only allows this on a secure address, one that starts with https. The same goes for using erelong with no signal.</p>
+	</section>
+</Feature>
+
 <h2>Change your password</h2>
 <p>Any other place you are signed in will be signed out.</p>
 <form onsubmit={submit}>
@@ -169,6 +211,10 @@
 <style>
 	section {
 		margin-bottom: var(--s6);
+	}
+
+	.steps {
+		padding-left: var(--s5);
 	}
 
 	.choosers {

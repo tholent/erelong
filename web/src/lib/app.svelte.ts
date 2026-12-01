@@ -3,6 +3,7 @@ import { chooseAppearance, rememberMode as keepMode, storedMode } from '#lib/app
 import { isOn, type Features } from '#lib/features.ts';
 import type { Appearance, PersonColor } from '#lib/look.ts';
 import { LiveChannel } from '#lib/live.ts';
+import * as offline from '#lib/offline/index.ts';
 
 export type Phase = 'loading' | 'needs-setup' | 'signed-out' | 'signed-in' | 'unreachable';
 
@@ -13,6 +14,12 @@ class AppState {
 	features = $state<Features>({});
 	live = $state<'connecting' | 'open' | 'closed'>('closed');
 	channel: LiveChannel | null = null;
+	/** With the `offline` switch on: whether the server can be reached, ticks waiting to be sent, and ticks it refused. */
+	signal = $state<'ok' | 'none'>('ok');
+	waiting = $state(0);
+	unsent = $state(0);
+	/** True when the app started from what the phone kept, with no signal; the first live answer sets it right. */
+	fromSaved = false;
 
 	/** The look to show now: your own when the switch is on and you are signed in, else the default. */
 	get look(): Appearance {
@@ -56,6 +63,9 @@ class AppState {
 		try {
 			const [status, features] = await Promise.all([api.setupStatus(), api.features()]);
 			this.features = features.features;
+			this.fromSaved = false;
+			// Nothing is kept on the phone unless the switch is on; an old store goes.
+			if (!isOn(this.features, 'offline')) void offline.removeDatabase();
 			if (status.needs_setup) {
 				this.me = null;
 				this.phase = 'needs-setup';
@@ -65,24 +75,61 @@ class AppState {
 				this.signIn(await api.me());
 			} catch (error) {
 				if (!(error instanceof ApiError) || error.status !== 401) throw error;
-				this.signOutLocally();
+				this.signOutLocally(true);
 			}
-		} catch {
+		} catch (error) {
+			if (offline.isNoSignal(error) && (await this.startFromSaved())) return;
 			this.phase = 'unreachable';
 		}
+	}
+
+	/** With no signal: start as the last signed-in member, from what the phone kept. False when it kept nothing. */
+	private async startFromSaved(): Promise<boolean> {
+		const saved = await offline.savedSession();
+		if (!saved || !isOn(saved.features, 'offline')) return false;
+		this.features = saved.features;
+		this.fromSaved = true;
+		this.signal = 'none';
+		this.me = saved.me;
+		this.phase = 'signed-in';
+		this.openChannel();
+		this.keepOffline();
+		return true;
 	}
 
 	signIn(me: Me): void {
 		this.me = me;
 		this.phase = 'signed-in';
 		this.openChannel();
+		if (isOn(this.features, 'offline')) {
+			void offline.remember(me, $state.snapshot(this.features));
+			this.keepOffline();
+		}
 	}
 
-	signOutLocally(): void {
+	/** Starts sending ticks that wait, now and when the signal returns. */
+	private keepOffline(): void {
+		offline.startSync();
+	}
+
+	/**
+	 * Forgets who is signed in. `loginEnded` is for the server ending the login: what the phone
+	 * kept of the household goes, but ticks still waiting stay for the same member. Signing out
+	 * on purpose deletes everything.
+	 */
+	signOutLocally(loginEnded = false): void {
 		this.channel?.stop();
 		this.channel = null;
 		this.me = null;
 		this.phase = 'signed-out';
+		offline.stopSync();
+		void (loginEnded ? offline.forgetCopies() : offline.clearAll());
+	}
+
+	/** Removes everything kept on this phone: copies and waiting ticks. The phone stays this member's. */
+	async clearOfflineData(): Promise<void> {
+		await offline.clearAll();
+		if (this.me) await offline.adopt(this.me.member.id);
 	}
 
 	async signOut(): Promise<void> {
@@ -97,19 +144,37 @@ class AppState {
 		if (this.channel) return;
 		this.channel = new LiveChannel((state) => {
 			this.live = state;
+			if (state === 'open') this.reconnected();
 			// A closed stream usually means the login ended: look, and fall back to the login page.
 			if (state === 'closed' && this.phase === 'signed-in') void this.recheck();
 		});
 		this.channel.start();
 	}
 
+	/** The live channel is open: there is a signal. Settle what the phone held, and send ticks that wait. */
+	private reconnected(): void {
+		if (!isOn(this.features, 'offline')) return;
+		this.signal = 'ok';
+		if (this.fromSaved) void this.load();
+		void offline.drain();
+	}
+
 	private async recheck(): Promise<void> {
 		try {
 			await api.me();
 		} catch (error) {
-			if (error instanceof ApiError && error.status === 401) this.signOutLocally();
+			if (error instanceof ApiError && error.status === 401) this.signOutLocally(true);
 		}
 	}
 }
 
 export const app = new AppState();
+
+// The offline layer asks the app whether its switch is on, and tells the app what it learns.
+offline.configure(() => isOn(app.features, 'offline'));
+offline.onStatus((now) => {
+	app.signal = now.signal;
+	app.waiting = now.waiting;
+	app.unsent = now.unsent;
+});
+offline.onSignedOut(() => app.signOutLocally(true));

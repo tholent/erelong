@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Runs every check M0 has and prints ONE structured line at the end, so a session can read the result
-# without reading prose:  CHECK ruff=pass mypy=pass pytest=pass:92 web-check=pass web-test=pass:41 build=pass
+# without reading prose:  CHECK ruff=pass mypy=pass pytest=pass:92 web-check=pass web-test=pass:41 build=pass e2e=pass:3
+# e2e runs the browser journeys (ADR-021) against web/build; it says e2e=skip, and why, when this machine
+# has no Playwright or no browser.
 set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"
 result=()
@@ -21,5 +23,16 @@ run pytest backend uv run pytest tests -q
 run web-check web npm run check
 run web-test web npm test
 run build web npm run build
+
+if why=$("$root/scripts/e2e" --can-run 2>&1) && [ "$why" = yes ]; then
+	if out=$("$root/scripts/e2e" --local 2>&1); then
+		passed=$(printf '%s\n' "$out" | tail -1 | grep -Eo 'passed=[0-9]+' | cut -d= -f2)
+		result+=("e2e=pass:${passed:-0}")
+	else
+		result+=("e2e=FAIL"); printf '%s\n' "$out" | tail -40 >&2
+	fi
+else
+	result+=("e2e=skip"); echo "e2e skipped: ${why#no: }" >&2
+fi
 echo "CHECK ${result[*]}"
 case "${result[*]}" in *FAIL*) exit 1 ;; esac

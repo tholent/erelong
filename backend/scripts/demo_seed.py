@@ -5,7 +5,7 @@ against the family's real server).
     uv run python scripts/demo_seed.py --code ... --base http://gibson:8000
 
 It uses only the public API. Start the server first with
-``ERELONG_FEATURES=boards,cards,appearance``; the setup code is in the server's log. Sign in
+``ERELONG_FEATURES=boards,cards,appearance,trips``; the setup code is in the server's log. Sign in
 afterwards as Robin, with the password printed at the end.
 """
 
@@ -108,9 +108,36 @@ def seed(client: Client, code: str) -> str:
     card("Paint the gate", "Doing", now + timedelta(days=9), ("Sam",))
     card("Fix the porch light", "Done")
     card("Buy compost", "Done", None, ("Robin",))
-    client.call(
+    groceries = client.call(
         "POST", "/api/v1/boards", {"name": "Groceries", "kind": "lists", "visibility": "household"}
     )
+    # A trip card (needs the `trips` switch to show as a shop list); two items start ticked.
+    saturday = client.call(
+        "POST",
+        f"/api/v1/boards/{groceries['id']}/cards",
+        {
+            "title": "Saturday shop",
+            "type": "trip",
+            "items": [
+                "Milk",
+                "Brown bread",
+                "Eggs",
+                "Bananas",
+                "Cheddar",
+                "Pasta",
+                "Tinned tomatoes",
+                "Washing-up liquid",
+                "Porridge oats",
+                "Apples",
+            ],
+        },
+    )
+    for found in saturday["items"][:2]:
+        client.call(
+            "PUT",
+            f"/api/v1/cards/{saturday['id']}/items/{found['id']}/checked",
+            {"checked": True},
+        )
     client.call(
         "POST", "/api/v1/boards", {"name": "My own list", "kind": "kanban", "visibility": "private"}
     )

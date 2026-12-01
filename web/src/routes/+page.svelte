@@ -3,6 +3,8 @@
 	import { api, browserTimezone, describe, type Member, type Role } from '#lib/api.ts';
 	import { app } from '#lib/app.svelte.ts';
 	import Feature from '#lib/Feature.svelte';
+	import { isOn } from '#lib/features.ts';
+	import { read } from '#lib/offline/index.ts';
 
 	let members = $state<Member[]>([]);
 	let error = $state('');
@@ -11,6 +13,9 @@
 	let busy = $state(false);
 	let sharing = $state<{ name: string; code: string } | null>(null);
 	let removing = $state<string | null>(null);
+	// Leaving this phone's ticks behind is asked about first: 'out' signs out, 'wipe' removes saved data.
+	let leaving = $state<'out' | 'wipe' | null>(null);
+	let wiped = $state(false);
 
 	const me = $derived(app.me?.member);
 	const isAdult = $derived(me?.role === 'adult');
@@ -20,7 +25,7 @@
 
 	async function refresh() {
 		try {
-			members = await api.members();
+			members = await read('members', () => api.members());
 		} catch (problem) {
 			error = describe(problem);
 		}
@@ -70,6 +75,21 @@
 			if (sharing?.name === member.name) sharing = null;
 			await refresh();
 		});
+
+	const lost = $derived(
+		app.waiting === 1 ? '1 tick has not' : `${app.waiting} ticks have not`
+	);
+
+	function signOut() {
+		if (app.waiting > 0) leaving = 'out';
+		else void app.signOut();
+	}
+
+	async function wipe() {
+		leaving = null;
+		await app.clearOfflineData();
+		wiped = true;
+	}
 
 	async function copy(text: string) {
 		try {
@@ -160,10 +180,38 @@
 	</section>
 {/if}
 
+{#if leaving}
+	<section class="notice" aria-labelledby="leave-heading">
+		<h2 id="leave-heading">Ticks not sent yet</h2>
+		<p>
+			{lost} reached the server yet.
+			{leaving === 'out' ? 'Sign out and lose them?' : 'Remove them and the saved data?'}
+		</p>
+		<div class="row">
+			{#if leaving === 'out'}
+				<button class="danger" onclick={() => app.signOut()}>Sign out</button>
+				<button class="quiet" onclick={() => (leaving = null)}>Stay signed in</button>
+			{:else}
+				<button class="danger" onclick={wipe}>Remove</button>
+				<button class="quiet" onclick={() => (leaving = null)}>Keep them</button>
+			{/if}
+		</div>
+	</section>
+{/if}
+
 <footer>
 	<a class="button quiet" href="/account">Your account</a>
-	<button class="quiet" onclick={() => app.signOut()}>Sign out</button>
+	{#if isOn(app.features, 'offline')}
+		<button
+			class="quiet"
+			onclick={() => (app.waiting > 0 ? (leaving = 'wipe') : wipe())}
+		>
+			Remove saved data from this phone
+		</button>
+	{/if}
+	<button class="quiet" onclick={signOut}>Sign out</button>
 </footer>
+{#if wiped}<p class="hint" role="status">Saved data removed from this phone.</p>{/if}
 
 <style>
 	section {

@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# Runs the browser journeys (ADR-021) and prints ONE structured last line:
+#   E2E passed=3 failed=0 skipped=1
+#
+#   scripts/e2e --local            the server runs from backend/ against web/build (build the web app first)
+#   scripts/e2e --image <tag>      the server is `docker run` of that image (CI builds erelong:ci)
+#   scripts/e2e --can-run          prints "yes", or "no: <why>", and exits; runs nothing
+#
+# Browser: E2E_CHROMIUM=/path/to/chromium uses that one; otherwise Playwright's own, which CI installs
+# with `npx playwright install --with-deps chromium`; failing both, a chromium found on the PATH. E2E_PORT_START=8103 picks ports from there up.
+# Extra words after the mode go to Playwright (for example `-g "sign in"`).
+set -u
+root="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$root/e2e" || exit 2
+
+# No E2E_CHROMIUM and no Playwright browser: use a Chromium the machine already has, if any.
+if [ -z "${E2E_CHROMIUM:-}" ] && ! ls -d "${PLAYWRIGHT_BROWSERS_PATH:-$HOME/.cache/ms-playwright}"/chromium-* >/dev/null 2>&1; then
+	for name in chromium chromium-browser google-chrome; do
+		if found=$(command -v "$name"); then export E2E_CHROMIUM=$found; break; fi
+	done
+fi
+
+can_run() {
+	[ -x node_modules/.bin/playwright ] || { echo "no: run 'npm ci' in e2e/ first"; return 1; }
+	if [ -n "${E2E_CHROMIUM:-}" ]; then
+		[ -x "$E2E_CHROMIUM" ] || { echo "no: E2E_CHROMIUM=$E2E_CHROMIUM is not an executable"; return 1; }
+	else
+		# Playwright keeps its browsers in one folder; its chromium-<build> folder is the sign one is installed.
+		local cache="${PLAYWRIGHT_BROWSERS_PATH:-$HOME/.cache/ms-playwright}"
+		ls -d "$cache"/chromium-* >/dev/null 2>&1 || { echo "no: no Playwright browser in $cache and E2E_CHROMIUM is not set"; return 1; }
+	fi
+	case "$mode" in
+	local)
+		[ -f "$root/web/build/index.html" ] || { echo "no: web/build is missing (npm run build in web/)"; return 1; }
+		command -v uv >/dev/null || { echo "no: uv is not installed"; return 1; }
+		;;
+	image) [ -n "$tag" ] || { echo "no: --image needs a tag"; return 1; } ;;
+	esac
+	echo yes
+}
+
+mode="" tag="" check_only=0
+case "${1:-}" in
+--local) mode=local; shift ;;
+--image) mode=image; tag="${2:-}"; shift 2 || true ;;
+--can-run) mode=local; check_only=1; shift ;;
+*) echo "usage: scripts/e2e --local | --image <tag> | --can-run [playwright args]" >&2; exit 2 ;;
+esac
+
+if [ "$check_only" = 1 ]; then
+	can_run
+	exit $?
+fi
+verdict=$(can_run) || { echo "$verdict" >&2; echo "E2E passed=0 failed=1 skipped=0"; exit 1; }
+
+run_dir=$(mktemp -d "${TMPDIR:-/tmp}/erelong-e2e.XXXXXX")
+# Whatever happens, no server is left running.
+trap '"$root/e2e/server.sh" stop-all "$run_dir"; rm -rf "$run_dir"' EXIT
+export E2E_MODE=$mode E2E_IMAGE=$tag E2E_RUN_DIR=$run_dir E2E_JSON="$run_dir/results.json"
+rm -rf test-results playwright-report
+
+./node_modules/.bin/playwright test "$@"
+status=$?
+
+# The counts come from Playwright's own JSON report, not from reading its prose.
+if [ -f "$E2E_JSON" ]; then
+	line=$(node -e '
+		const s = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).stats;
+		console.log(`E2E passed=${s.expected} failed=${s.unexpected + s.flaky} skipped=${s.skipped}`);
+	' "$E2E_JSON")
+else
+	line="E2E passed=0 failed=1 skipped=0"
+	status=1
+fi
+echo "$line"
+exit $status

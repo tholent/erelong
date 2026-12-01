@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
 	import { untrack } from 'svelte';
 	import {
 		api,
@@ -13,21 +14,26 @@
 	import { app } from '#lib/app.svelte.ts';
 	import { isOn } from '#lib/features.ts';
 	import { liveRefetch } from '#lib/liveRefetch.ts';
+	import * as offline from '#lib/offline/index.ts';
 	import Assignees from '#lib/card/Assignees.svelte';
 	import Checklist from '#lib/card/Checklist.svelte';
 	import DueField from '#lib/card/DueField.svelte';
 	import { isZone } from '#lib/card/due.ts';
 	import InPlace from '#lib/card/InPlace.svelte';
+	import TripView from '#lib/trip/TripView.svelte';
 
 	// SvelteKit also passes `data`; this page needs only the address.
 	let { params }: { params: { id: string; cardId: string } } = $props();
 
 	const enabled = $derived(isOn(app.features, 'boards') && isOn(app.features, 'cards'));
+	// A trip card gets the shop view when the `trips` switch is on; otherwise it is a plain card.
+	const tripsOn = $derived(isOn(app.features, 'trips'));
 	const zone = $derived(
 		app.me?.member.tz && isZone(app.me.member.tz) ? app.me.member.tz : browserTimezone()
 	);
 
 	let card = $state<CardDetail | null>(null);
+	const asTrip = $derived(tripsOn && card?.type === 'trip');
 	let board = $state<BoardDetail | null>(null);
 	let members = $state<Member[]>([]);
 	let loaded = $state(false);
@@ -62,8 +68,12 @@
 	/** Asks the API for the card, its board and the household. Never throws. */
 	async function load(id: string) {
 		try {
-			const fresh = await api.card(id);
-			const [theBoard, people] = await Promise.all([api.board(fresh.board_id), api.members()]);
+			// With no signal this is the copy kept on the phone, with the ticks still waiting laid over it.
+			const fresh = await offline.withWaiting(await offline.read(`card:${id}`, () => api.card(id)));
+			const [theBoard, people] = await Promise.all([
+				offline.read(`board:${fresh.board_id}`, () => api.board(fresh.board_id)),
+				offline.read('members', () => api.members())
+			]);
 			card = fresh;
 			board = theBoard;
 			members = people;
@@ -114,9 +124,15 @@
 			void queue(() => load(id));
 		});
 		const channel = app.channel;
-		return channel
+		// Ticks that were waiting have reached the server: look again.
+		const stopSending = offline.onDrained(() => void refresh());
+		const stopLive = channel
 			? liveRefetch(channel, ['card.', 'item.', 'checklist.', 'column.', 'board.'], refresh)
 			: undefined;
+		return () => {
+			stopSending();
+			stopLive?.();
+		};
 	});
 
 	const finished = $derived(card?.status === 'done');
@@ -228,7 +244,23 @@
 		if (!card) return;
 		const id = card.id;
 		item.checked = checked;
-		void run(async () => void (await api.checkItem(id, item.id, checked)));
+		// With no signal (and the `offline` switch on) the tick waits on the phone and is sent later.
+		void run(async () => void (await offline.tick(id, item.id, checked)));
+	}
+
+	/** Starts the next trip and goes to it. Waits for ticks still on their way, so what is carried over is right. */
+	async function startNextTrip(title: string): Promise<boolean> {
+		if (!card) return false;
+		const id = card.id;
+		error = '';
+		try {
+			const next = await queue(() => api.nextTrip(id, title));
+			await goto(`/boards/${next.board_id}/cards/${next.id}`);
+			return true;
+		} catch (problem) {
+			if (!lost(problem)) error = describe(problem);
+			return false;
+		}
 	}
 
 	function editItem(item: ChecklistItem, text: string) {
@@ -296,6 +328,18 @@
 	</div>
 	<p class="payoff" role="status" aria-live="polite">{payoff}</p>
 	{#if error}<p class="error" role="alert">{error}</p>{/if}
+	{#if app.waiting > 0}
+		<p class="hint saved" role="status">
+			Saved on this phone. It will be sent when you have a signal.
+		</p>
+	{/if}
+
+	{#if asTrip}
+		{#key card.id}
+			<TripView items={card.items} oncheck={checkItem} onadd={addItem} onnext={startNextTrip} />
+		{/key}
+		<h2 class="more">More about this trip</h2>
+	{/if}
 
 	<section>
 		<h2 id="desc-heading">Description</h2>
@@ -332,6 +376,7 @@
 		<DueField due={card.due_at} tz={zone} onchange={saveDue} />
 	</section>
 
+	<!-- On a trip this is the place to rename, remove or reorder items; the shop view above is for ticking. -->
 	<section aria-labelledby="checklist-heading">
 		<Checklist
 			items={card.items}
@@ -441,6 +486,11 @@
 		border-color: var(--accent);
 	}
 
+	.saved {
+		margin: var(--s2) 0 0;
+	}
+
+
 	.payoff {
 		min-height: 1.6rem;
 		margin: var(--s3) 0 0;
@@ -451,6 +501,12 @@
 
 	section {
 		margin-top: var(--s5);
+	}
+
+	.more {
+		margin: var(--s6) 0 0;
+		padding-top: var(--s4);
+		border-top: 1.5px solid var(--line);
 	}
 
 	h2 {

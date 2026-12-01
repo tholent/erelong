@@ -5,8 +5,9 @@ ratified-by: Chris Wells
 ratified-on: "2026-11-30"
 owner: Chris Wells
 kind: architecture
-built: not started
-proof: "queued for M1 stage 3 (`docs/arcs/m1/README.md`)"
+built: partial
+proof: "e2e/tests/offline.spec.ts; web/src/lib/offline/offline.test.ts"
+owed: "Today offline (stage 4); a look at it on a phone over https by Chris Wells; the stage 4 Opus review of the saved copy"
 supersedes: nothing
 amends: nothing
 ---
@@ -52,3 +53,15 @@ Drivers:
 
 - 2026-11-30: drafted by makeadr (light route) from Chris Wells's answer to the M1 bbq Q8 and its Defaulted list.
 - 2026-11-30: ratified by Chris Wells ("Ratify all eight", ADR-016 to ADR-023). Earlier values: `status: proposed`; `status-note: drafted 2026-11-30 from the user's answers; awaiting ratification`. The section "Asks left open" ("1. Ratify as written, with last-tick-wins? (veto: ask for a notice when two people's ticks crossed)") was removed, answered by this ratification.
+
+## Amendment — 2026-12-01, M1 stage 3
+
+Touches: header only. Built behind the `offline` switch (needs `cards`). The phone keeps a small copy of what the
+person has opened in its own IndexedDB (`web/src/lib/offline/store.ts`: 10 boards and 30 cards at most, only for the
+signed-in member), and a service worker keeps only the app's own files and never touches `/api`
+(`web/src/service-worker.ts`). A tick made with no signal waits, one per item with the state it sets, and is sent
+when the signal returns; a 404 drops it quietly (`web/src/lib/offline/queue.ts`, `sync.ts`). Detail the builders chose
+(veto any): an expired login keeps the waiting ticks for the same member, a different member signing in clears
+everything; a deliberate Sign out clears everything. Offline Today waits for stage 4, where Today is built.
+Browser proof: `e2e/tests/offline.spec.ts` passed in headless Chromium on 2026-12-01. A service worker needs an
+https address (or localhost), so on a phone it works only once Caddy is in place (ADR-020, stage 4).

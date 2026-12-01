@@ -1,11 +1,16 @@
 """Serves the built web app, falling back to its entry page for any path it has no file for."""
 
+import mimetypes
 from pathlib import Path
 
 from starlette.exceptions import HTTPException
 from starlette.responses import Response
 from starlette.staticfiles import StaticFiles
 from starlette.types import Scope
+
+# The phone reads the manifest by this type; not every system's table of types lists it.
+mimetypes.add_type("application/manifest+json", ".webmanifest")
+mimetypes.add_type("text/javascript", ".js")
 
 
 class WebApp(StaticFiles):
