@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Stops a commit that adds a word from the private list (ADR-015).
 
-The list is one word or phrase per line in napkins/private-words.txt, which is out of git (ADR-003),
+The list is one word or phrase per line in docs/napkins/private-words.txt, which is out of git (ADR-003),
 or in the file named by ERELONG_PRIVATE_WORDS. The check reads the staged change, and for each added
 line that contains a listed word (any case) it prints the file and line number, never the word or
-the list. It also stops any staged file under napkins/.
+the list. It also stops any staged file under docs/napkins/ (or the old napkins/).
 
-If the list file is missing: on a machine that has a napkins/ folder (Chris Wells's) the commit is
-stopped, because the list is expected there; with no napkins/ folder at all (an outside
+If the list file is missing: on a machine that has a docs/napkins/ folder (Chris Wells's) the commit is
+stopped, because the list is expected there; with no docs/napkins/ folder at all (an outside
 contributor's clone) it warns and lets the commit through.
 """
 
@@ -17,6 +17,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+# Where the napkins live (docs/napkins since 2026-12-01) and where they used to; a staged file under either is stopped.
+NAPKIN_FOLDERS = ("docs/napkins/", "napkins/")
 HUNK = re.compile(r"^@@ -\S+ \+(\d+)(?:,\d+)? @@")
 
 
@@ -61,18 +63,18 @@ def main() -> int:
     stopped = False
 
     for name in staged:
-        if name.startswith("napkins/"):
-            print(f"privacy-guard: {name} is under napkins/, which never goes in git (ADR-003).")
+        if name.startswith(NAPKIN_FOLDERS):
+            print(f"privacy-guard: {name} is under the napkins folder, which never goes in git (ADR-003).")
             stopped = True
 
     override = os.environ.get("ERELONG_PRIVATE_WORDS")
-    path = Path(override) if override else root / "napkins" / "private-words.txt"
+    path = Path(override) if override else root / "docs" / "napkins" / "private-words.txt"
     if not path.is_file():
-        if override or (root / "napkins").is_dir():
+        if override or (root / "docs" / "napkins").is_dir():
             print(f"privacy-guard: the private word list is missing ({path.name}); not committing.")
             print("Create it (one word or phrase per line) so the check can run, ADR-015.")
             return 1
-        print("privacy-guard: no private word list here (no napkins/ folder); check skipped.")
+        print("privacy-guard: no private word list here (no docs/napkins/ folder); check skipped.")
         return 1 if stopped else 0
 
     words = load_words(path)

@@ -60,3 +60,14 @@ Drivers:
   landed in commit 604925b, the same session.
 - 2026-11-27: ratified by Chris Wells. Earlier values: `status: proposed`; `status-note: drafted 2026-11-27 from the user's answers; awaiting ratification`.
 - 2026-11-27: three lines in Context and Alternatives reworded to say less about the household, under this ADR's own rule; the meaning is unchanged. Earlier wording is in commit 8463644.
+- 2026-12-01: amended by Chris Wells; see the Amendment below. The ruled text above is unchanged.
+
+## Amendment — 2026-12-01, Chris Wells
+
+Touches: **Decision** (where the folder is). Chris Wells, word for word: "let's move the napkins folder into the
+docs folder". The folder is now `docs/napkins/` (the design specs, `docs/napkins/interviews/`, and the private word
+list of ADR-015). Everything else in the decision holds: it is never committed, `.gitignore` lists it (now
+`docs/napkins/`, with the old `napkins/` line kept), and nothing personal from it enters the repository. Wherever an
+ADR or record says `napkins/`, it means this folder; those older records are history and are not rewritten. The
+privacy hook stops a staged file under either path (`scripts/privacy_guard.py`), and the Docker build never sends it
+(`.dockerignore` allows only named paths).

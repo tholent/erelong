@@ -28,7 +28,7 @@ The project's live state. Update it when work lands. Every claim cites at least 
   `docs/arcs/m1/m1-PROMPT-2026-12-01.md`.
 - ADR-016 to ADR-023, from the M1 bbq, are ratified (`docs/decisions/INDEX.md`); stage 1 follows them. Q18's look sheet becomes an ADR once
   ruled at stage 2 (`docs/bbq/2026-11-30-m1.md`, ADR candidates).
-- Chris Wells makes `napkins/private-words.txt`, then runs `cd backend && uv run pre-commit install` to switch the
+- Chris Wells fills in `docs/napkins/private-words.txt` (a commented placeholder is there; names go in by him, not an agent), then runs `cd backend && uv run pre-commit install` to switch the
   privacy hook on; its missing-list rule is ruled (`docs/decisions/ADR-015-privacy-guard-before-commit.md`, Amendment).
 - Tags: v0.1.0 when M1 is complete, v0.2.0 at M2, and so on; M0 is not tagged
   (`docs/decisions/ADR-013-publish-image-on-version-tags.md`, Amendment).
@@ -57,6 +57,7 @@ The project's live state. Update it when work lands. Every claim cites at least 
 
 ## Log
 
+- 2026-12-01: Chris Wells moved the napkins folder to `docs/napkins/` (ADR-003 and ADR-015, Amendments); privacy hook, `.gitignore`, `AGENTS.md` updated; word list placeholder made, names left to him.
 - 2026-12-01: Chris Wells approved the stage 2 screens ("look approved"), ratified ADR-024 and gave the meter reading (20%); stage 2 is complete (`docs/arcs/m1/README.md`).
 - 2026-12-01: M1 stage 2 built and pushed (`0242dbc`): `scripts/check` pytest 349, web 234, no FAIL; seed script `backend/scripts/demo_seed.py`; ADR-024 built partial; stage 3 prompt written.
 - 2026-12-01: Chris Wells: "look approved"; ADR-024 drafted with makeadr (proposed); stage 2 screens begin.

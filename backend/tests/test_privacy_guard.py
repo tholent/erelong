@@ -81,20 +81,21 @@ def test_only_added_lines_count_not_old_ones_or_removed_ones(
     assert run(repo, words).returncode == 0
 
 
+@pytest.mark.parametrize("folder", ["docs/napkins", "napkins"])
 def test_anything_under_napkins_is_stopped(
-    repo: Path, tmp_path_factory: pytest.TempPathFactory
+    repo: Path, tmp_path_factory: pytest.TempPathFactory, folder: str
 ) -> None:
     words = tmp_path_factory.mktemp("list") / "words.txt"
     words.write_text("zorblax\n")
-    (repo / "napkins").mkdir()
-    stage(repo, "napkins/spec.md", "harmless\n")
+    (repo / folder).mkdir(parents=True)
+    stage(repo, f"{folder}/spec.md", "harmless\n")
     result = run(repo, words)
     assert result.returncode == 1
-    assert "napkins/spec.md" in result.stdout
+    assert f"{folder}/spec.md" in result.stdout
 
 
 def test_a_missing_list_on_a_machine_with_napkins_stops_the_commit(repo: Path) -> None:
-    (repo / "napkins").mkdir()
+    (repo / "docs" / "napkins").mkdir(parents=True)
     stage(repo, "a.md", "text\n")
     assert run(repo, None).returncode == 1
 

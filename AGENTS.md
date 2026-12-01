@@ -24,7 +24,7 @@ Weigh every option against these ten principles; the one that serves them best w
 - `docs/decisions/` — decision records (ADRs), in ADR+; `INDEX.md` lists them.
 - `docs/rules/` — the lists some rules below keep: `task-homes.md`, `hot-files.md`, `tool-traps.md`.
 - `docs/glossary.md` — erelong's own terms, filed one at a time on Chris Wells's yes.
-- `docs/bbq/` — question records (bbq). Family interview records never go here: they stay in `napkins/`,
+- `docs/bbq/` — question records (bbq). Family interview records never go here: they stay in `docs/napkins/`,
   which is out of git (ADR-003).
 - `docs/arcs/<milestone>/` — a multi-session arc: its `README.md` board and each next lead's `<milestone>-PROMPT-<date>.md`.
 
@@ -35,7 +35,7 @@ Weigh every option against these ten principles; the one that serves them best w
   active decision; superseded ones are history only.
 - Work on a branch. Never push straight to the main branch without Chris Wells's approval.
   Until v1.0.0 (the M5 public release), that approval stands: work and push straight on main (ADR-005).
-- Nothing from `napkins/` is committed, and nothing personal from it enters this public repository (ADR-003).
+- Nothing from `docs/napkins/` is committed, and nothing personal from it enters this public repository (ADR-003).
 - Keep `docs/` tidy: no loose dated files at its top level.
 
 <!-- pitmaster rules: plan, run, check, records, plain, craft · catalogue 2026-10-23 · project-prep rewrites everything down to the end line -->

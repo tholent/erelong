@@ -74,3 +74,10 @@ veto: name another path.
 
 Header: `built` is `partial`. The check is written and tested, but is not yet installed in this clone's git hooks,
 because with no list yet it would stop every commit here.
+
+## Amendment — 2026-12-01, Chris Wells
+
+Touches: the Amendment of 2026-11-30 (where the list lives). The napkins folder moved to `docs/napkins/` (ADR-003,
+Amendment of 2026-12-01), so the list is now `docs/napkins/private-words.txt`; the rules for a missing list are the
+same, read against `docs/napkins/`. Defaulted, with a veto: the hook still stops a staged file under the old
+`napkins/` path too. veto: name otherwise.

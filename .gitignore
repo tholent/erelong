@@ -222,7 +222,9 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 # Napkins hold private household details; this repository is public (bbq Q6, 2026-11-27).
+# They moved from napkins/ to docs/napkins/ on 2026-12-01 (ADR-003, Amendment); both stay ignored.
 napkins/
+docs/napkins/
 
 # erelong
 data/
