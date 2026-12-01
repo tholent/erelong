@@ -24,7 +24,7 @@ The project's live state. Update it when work lands. Every claim cites at least 
   `docs/arcs/m1/m1-PROMPT-2026-11-30-b.md` (F2 is ruled: option a, ADR-018 as written).
 - M1 stage 2 is built and pushed, all switched off: the look (ADR-024), person colour and appearance API, board list,
   board and card page (`docs/arcs/m1/README.md`, *Stage 2 built*; `web/src/routes/boards/`; `backend/src/erelong/people.py`).
-  Switches: `ERELONG_FEATURES=boards,cards,appearance`. It waits for Chris Wells's look at the screens. Stage 3 starts from
+  Switches: `ERELONG_FEATURES=boards,cards,appearance`. Chris Wells looked and approved it (2026-12-01, "look approved") and ratified ADR-024. Stage 3 starts from
   `docs/arcs/m1/m1-PROMPT-2026-12-01.md`.
 - ADR-016 to ADR-023, from the M1 bbq, are ratified (`docs/decisions/INDEX.md`); stage 1 follows them. Q18's look sheet becomes an ADR once
   ruled at stage 2 (`docs/bbq/2026-11-30-m1.md`, ADR candidates).
@@ -35,9 +35,7 @@ The project's live state. Update it when work lands. Every claim cites at least 
 
 ## Waiting on Chris Wells
 
-- Look at stage 2's screens on gibson (how, in `docs/arcs/m1/README.md`, *Stage 2 built*) and ratify ADR-024, or list
-  changes; veto or accept the builders' defaults there.
-- Give the usage meter readings for stages 2 and 3 (`docs/budget-calibration.md`; two rows have none).
+- Give the usage meter reading at the start and end of stage 3 (`docs/budget-calibration.md`; the stage 2 row's meter says about 5 points against 1.6 by the formula, so K may need changing).
 - Veto or accept the defaults the lead chose (`docs/arcs/m1/README.md`, "Stage 1 notes").
 - The privacy hook still needs the word list and `pre-commit install` (above, Next).
 
@@ -59,6 +57,7 @@ The project's live state. Update it when work lands. Every claim cites at least 
 
 ## Log
 
+- 2026-12-01: Chris Wells approved the stage 2 screens ("look approved"), ratified ADR-024 and gave the meter reading (20%); stage 2 is complete (`docs/arcs/m1/README.md`).
 - 2026-12-01: M1 stage 2 built and pushed (`0242dbc`): `scripts/check` pytest 349, web 234, no FAIL; seed script `backend/scripts/demo_seed.py`; ADR-024 built partial; stage 3 prompt written.
 - 2026-12-01: Chris Wells: "look approved"; ADR-024 drafted with makeadr (proposed); stage 2 screens begin.
 - 2026-12-01: Chris Wells ruled on the first look sheet (quoted in `docs/arcs/m1/README.md`, Stage 2 notes): customizable per person, pictures drawn but built in stage 4, swipe menu, light/dark/auto; second draft made and checked.

@@ -1,6 +1,8 @@
 ---
-status: proposed
-status-note: drafted 2026-12-01 from Chris Wells's look-sheet rulings; awaiting ratification
+status: accepted
+status-note: ratified by Chris Wells on 2026-12-01
+ratified-by: Chris Wells
+ratified-on: "2026-12-01"
 owner: Chris Wells
 kind: design
 built: partial
@@ -92,3 +94,4 @@ Confirmed by: the contrast test above, for what a test can show; and Chris Wells
 
 - 2026-12-01: drafted by makeadr (light route) from Chris Wells's rulings on the look sheet. Status is proposed: "look approved" ruled the sheet; the ADR waits for his ratification.
 - 2026-12-01: built is now partial: tokens, contrast test, avatar, account section, board list, board and card page landed switched off (`0242dbc`). Earlier values: `built: not started`; `proof: "queued for M1 stage 2 (`docs/arcs/m1/README.md`)"`.
+- 2026-12-01: ratified by Chris Wells ("ratified", after looking at the stage 2 screens, who also wrote "look approved"). Earlier values: `status: proposed`; `status-note: drafted 2026-12-01 from Chris Wells's look-sheet rulings; awaiting ratification`.
