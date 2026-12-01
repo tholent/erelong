@@ -172,3 +172,4 @@ an expired login), the service worker's rules, and the shared-phone case.
 - 2026-12-01: stage 3 committed and pushed as `7ec6d8b` after the privacy guard passed on a retry; fresh clone: web check 0 errors, 340 tests, build ok. Meter 20% to 22% (Chris Wells).
 - 2026-12-01: Chris Wells asked why the trip page listed the items twice; ruled option 1: an "Edit list" mode inside the trip list (rename, move, remove), and no second checklist below. Built; `scripts/check` web 342, e2e 4.
 - 2026-12-01: Chris Wells: when dragging a card to a board the target drop zone should include a zone beneath the existing cards. Built: the whole column takes the drop (the space under the cards means last), and a held card makes each column at least 14rem tall (`web/src/lib/board/BoardView.svelte`; test in `web/src/routes/boards/boards.test.ts`). Not tried with a real mouse.
+- 2026-12-01: Chris Wells tried the column drop zone with a real mouse: "it works well". Closed.

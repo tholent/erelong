@@ -47,7 +47,7 @@ The project's live state. Update it when work lands. Every claim cites at least 
 - PostgreSQL has not been run against the M1 tables, migration 0003 or the races; tests ran on SQLite only
   (`backend/tests/test_database.py`, `backend/tests/test_migrations.py`).
 - Passkeys come before v1.0.0 (`docs/decisions/ADR-010-stack-and-milestones-after-interviews.md`).
-- No real mouse or finger drag, swipe or tick has been tried; stage 2 and 3 drove them with synthetic events and headless Chromium (`e2e/tests/`). The CI job `e2e` has not run on GitHub (`.github/workflows/ci.yml`).
+- A real mouse drag into the space under a column's cards was tried by Chris Wells and works (2026-12-01); no real finger drag, swipe or tick has been tried; stage 2 and 3 drove them with synthetic events and headless Chromium (`e2e/tests/`). The CI job `e2e` has not run on GitHub (`.github/workflows/ci.yml`).
 - Offline start and home-screen install were proved on localhost only; a phone needs https, which stage 4's Caddy guide brings (`docs/arcs/m1/README.md`, *Stage 3 notes*).
 - The two hardware craft rules were removed by hand inside the project-prep block, so a later project-prep run
   could put them back; check `AGENTS.md` after one (`docs/decisions/ADR-001-pitmaster-conventions.md`, Amendment).
