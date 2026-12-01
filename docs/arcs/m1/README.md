@@ -10,7 +10,7 @@ prompt here as `m1-PROMPT-<date>.md`.
 |---|---|---|---|---|
 | 1 | The whole M1 API with tests: boards (three visibilities), columns, cards (task, trip), checklists, assignees, due dates, labels stored, hide for me, done list, Today's order (Q9), live-update events; allowed hosts from the domain, adult password reset (Q19); `backup` command (Q14) | visibility on every endpoint and the event stream; password reset | the API's shape on `/docs` | **built and reviewed; API shape approved by Chris Wells 2026-12-01; F2 and the defaults still open** (switches off; see Stage 1 notes) |
 | 2 | Look sheet first (Q18), ruled before screens; then boards, columns, cards, checklists, live updates on screen | — | look sheet; then the screens | **built (`0242dbc`); look sheet and screens approved by Chris Wells 2026-12-01; ADR-024 ratified** (switches off; see Stage 2 notes) |
-| 3 | Trip view, offline ticks (Q8), phone install, Playwright journeys in CI (Q15) | — | trip view and install on a phone | **built, checked here, not yet committed (privacy guard stopped the commit, see Stage 3 notes); waiting for Chris Wells's look** (switches off) |
+| 3 | Trip view, offline ticks (Q8), phone install, Playwright journeys in CI (Q15) | — | trip view and install on a phone | **built and pushed (`7ec6d8b`); waiting for Chris Wells's look** (switches off) |
 | 4 | Today, cards-or-checklist per person, hide for me, done list, sharing label and "who sees what" page; Caddy guide in `docs/home-server.md` (Q13, Q16) | sharing pages, offline cache | everything, before the walkthrough | not started |
 | — | Walkthrough and grocery run, on the home server (Q11) | — | Chris Wells runs it | not started |
 
@@ -168,4 +168,5 @@ an expired login), the service worker's rules, and the shared-phone case.
 - 2026-12-01: Chris Wells: "look approved". The look is ADR-024 (light route), proposed, awaiting his ratification. The swipe question stayed unanswered; the lead's reading stands.
 - 2026-12-01: stage 2 built: person colour and appearance API, the look in code, board list, board and card page, all switched off; waiting for Chris Wells's look at the screens.
 - 2026-12-01: Chris Wells looked at the stage 2 screens: "look approved"; ratified ADR-024 ("ratified"). The builders' defaults were not vetoed, so they stand. Meter reading "current meter is 20%" (recorded in `docs/budget-calibration.md`). Stage 2 is complete; the switches stay off until he turns them on for the walkthrough.
-- 2026-12-01: stage 3 started (lead Sonnet 5.5 at high effort; `scripts/check` matched HEAD: pytest 350, web 234). Built by four workers; all switched off; waiting on a privacy-guard question before the commit.
+- 2026-12-01: stage 3 started (lead Sonnet 5.5 at high effort; `scripts/check` matched HEAD: pytest 350, web 234). Built by four workers; all switched off.
+- 2026-12-01: stage 3 committed and pushed as `7ec6d8b` after the privacy guard passed on a retry; fresh clone: web check 0 errors, 340 tests, build ok. Meter 20% to 22% (Chris Wells).
