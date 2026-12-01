@@ -5,6 +5,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { app } from '#lib/app.svelte.ts';
+	import { showLook } from '#lib/appearance.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -13,6 +14,13 @@
 
 	onMount(() => {
 		void app.load();
+	});
+
+	// Put the person's look on the page (and keep following the device when they chose auto).
+	// theme-init.js has already set light or dark before the first paint.
+	$effect(() => {
+		app.rememberMode();
+		return showLook(app.look);
 	});
 
 	// Send people where they belong: setup before anyone exists, the login page before signing in.

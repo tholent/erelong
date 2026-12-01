@@ -127,7 +127,7 @@ def join(server: Server, code: str, password: str = PASSWORD) -> TestClient:
 
 
 # The M1 switches, all on, for tests of the features themselves.
-ALL_FEATURES = "boards,cards,today,password-reset"
+ALL_FEATURES = "boards,cards,today,password-reset,appearance"
 
 
 @pytest.fixture

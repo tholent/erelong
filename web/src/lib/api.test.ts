@@ -59,6 +59,49 @@ suite('talking to the server', () => {
 	});
 });
 
+suite('the methods for boards, cards and looks', () => {
+	const sent = () => {
+		const [path, init] = vi.mocked(fetch).mock.calls.at(-1) ?? [];
+		return [init?.method, path, init?.body === undefined ? undefined : JSON.parse(init.body as string)];
+	};
+
+	it('sends each one to the path and the shape the server publishes', async () => {
+		reply(200, {});
+		await api.setAppearance({ look: 'stone', accent: 'plum', mode: 'dark' });
+		expect(sent()).toEqual(['PUT', '/api/v1/auth/me/appearance', { look: 'stone', accent: 'plum', mode: 'dark' }]);
+		await api.setColor('gold');
+		expect(sent()).toEqual(['PUT', '/api/v1/auth/me/color', { color: 'gold' }]);
+		await api.moveCard('c1', 'col2', 0);
+		expect(sent()).toEqual(['POST', '/api/v1/cards/c1/move', { column_id: 'col2', index: 0 }]);
+		await api.chooseView('b1', null);
+		expect(sent()).toEqual(['PUT', '/api/v1/boards/b1/view', { view: null }]);
+		await api.checkItem('c1', 'i1', true);
+		expect(sent()).toEqual(['PUT', '/api/v1/cards/c1/items/i1/checked', { checked: true }]);
+		await api.setDone('c1', false);
+		expect(sent()).toEqual(['PUT', '/api/v1/cards/c1/done', { done: false }]);
+		await api.addColumn('b1', 'Later');
+		expect(sent()).toEqual(['POST', '/api/v1/boards/b1/columns', { name: 'Later', is_done: false }]);
+	});
+
+	it('asks for hidden things and further pages only when told to', async () => {
+		reply(200, []);
+		await api.boards();
+		expect(sent()[1]).toBe('/api/v1/boards');
+		await api.boards(true);
+		expect(sent()[1]).toBe('/api/v1/boards?include_hidden=true');
+		await api.doneList('b1');
+		expect(sent()[1]).toBe('/api/v1/boards/b1/done');
+		await api.doneList('b1', { limit: 10, cursor: 'a b' });
+		expect(sent()[1]).toBe('/api/v1/boards/b1/done?limit=10&cursor=a+b');
+	});
+
+	it('reads a 204 from a delete as nothing', async () => {
+		reply(204, undefined);
+		await expect(api.deleteColumn('b1', 'col1')).resolves.toBeUndefined();
+		await expect(api.deleteItem('c1', 'i1')).resolves.toBeUndefined();
+	});
+});
+
 suite('what people are told', () => {
 	it('shows the server’s own plain sentence', () => {
 		expect(describe(new ApiError(403, 'wrong-setup-code', 'That setup code is not right.'))).toBe(

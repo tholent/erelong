@@ -1,35 +1,205 @@
-/* erelong's own look: warm paper, dark ink, one deep green. Plain and calm (P10). */
+/*
+ * erelong's look (ADR-024): warm paper, dark ink and one accent, each person's own choice of look,
+ * accent and light or dark. The colour rules between the markers are written from src/lib/look.ts
+ * (`npm run look`) and a test keeps the two the same; do not edit them by hand. With nothing
+ * chosen the page is paper and green and follows the device. Plain and calm (P10).
+ */
 :root {
-	--paper: #f4efe6;
-	--card: #fffdf8;
-	--ink: #2b2a27;
-	--muted: #66615a;
-	--line: #d9d1c2;
-	--accent: #2f5d50;
-	--accent-ink: #ffffff;
-	--danger: #9a3b2e;
-	--ok: #2f5d50;
-	--focus: #b4691f;
-	--radius: 10px;
 	--serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
 	--sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+	--s1: 0.25rem;
+	--s2: 0.5rem;
+	--s3: 0.75rem;
+	--s4: 1rem;
+	--s5: 1.5rem;
+	--s6: 2rem;
+	--s7: 3rem;
+	--radius: 10px; /* cards, buttons, fields */
+	--radius-s: 6px; /* chips */
+	--touch: 2.75rem; /* the smallest thing you press: 44px */
+	--done-mix: 12%;
+	--done-bg: color-mix(in srgb, var(--accent) var(--done-mix), var(--card));
+	--ok: var(--accent);
 	color-scheme: light dark;
 }
 
+[data-theme='light'] {
+	color-scheme: light;
+}
+
+[data-theme='dark'] {
+	color-scheme: dark;
+}
+
+/*GENERATED-START*/
+:root:not([data-theme]),
+[data-theme='light'] {
+	--paper: #f4efe6;
+	--well: #ebe4d6;
+	--card: #fffdf8;
+	--ink: #2b2a27;
+	--muted: #5f5a52;
+	--line: #cfc6b5;
+	--edge: #857d6e;
+	--accent: #2f5d50;
+	--accent-ink: #ffffff;
+	--soon: #7a4d0c;
+	--soon-bg: #f6e6c6;
+	--danger: #9a3b2e;
+	--danger-bg: #f6dcd5;
+	--focus: #b4691f;
+}
 @media (prefers-color-scheme: dark) {
-	:root {
+	:root:not([data-theme]) {
 		--paper: #1b1a18;
-		--card: #25231f;
+		--well: #211f1c;
+		--card: #2a2723;
 		--ink: #ece6d8;
-		--muted: #a59e8f;
-		--line: #3b382f;
+		--muted: #aaa395;
+		--line: #4a463b;
+		--edge: #847e70;
 		--accent: #6fae9a;
 		--accent-ink: #12211c;
-		--danger: #e08b7b;
-		--ok: #6fae9a;
+		--soon: #e6b36a;
+		--soon-bg: #3a2e17;
+		--danger: #e8998a;
+		--danger-bg: #40231e;
 		--focus: #e0a15a;
 	}
 }
+[data-theme='dark'] {
+	--paper: #1b1a18;
+	--well: #211f1c;
+	--card: #2a2723;
+	--ink: #ece6d8;
+	--muted: #aaa395;
+	--line: #4a463b;
+	--edge: #847e70;
+	--accent: #6fae9a;
+	--accent-ink: #12211c;
+	--soon: #e6b36a;
+	--soon-bg: #3a2e17;
+	--danger: #e8998a;
+	--danger-bg: #40231e;
+	--focus: #e0a15a;
+}
+[data-palette='stone'][data-theme='light'] {
+	--paper: #eef0f2;
+	--well: #e1e5e9;
+	--card: #fbfcfd;
+	--ink: #23272b;
+	--muted: #565d65;
+	--line: #c8cdd3;
+	--edge: #7b838c;
+}
+[data-palette='plain'][data-theme='light'] {
+	--paper: #ffffff;
+	--well: #f0f0f0;
+	--card: #ffffff;
+	--ink: #111111;
+	--muted: #545454;
+	--line: #cfcfcf;
+	--edge: #767676;
+}
+[data-accent='blue'][data-theme='light'] {
+	--accent: #2b5a8a;
+	--accent-ink: #ffffff;
+	--done-mix: 12%;
+}
+[data-accent='plum'][data-theme='light'] {
+	--accent: #7a3b6b;
+	--accent-ink: #ffffff;
+	--done-mix: 12%;
+}
+[data-accent='graphite'][data-theme='light'] {
+	--accent: #3d3d3d;
+	--accent-ink: #ffffff;
+	--done-mix: 10%;
+}
+[data-palette='stone'][data-theme='dark'] {
+	--paper: #17191b;
+	--well: #1d2023;
+	--card: #24282c;
+	--ink: #e6e9ec;
+	--muted: #a2a9b1;
+	--line: #3d434a;
+	--edge: #7d858e;
+}
+[data-palette='plain'][data-theme='dark'] {
+	--paper: #121212;
+	--well: #1b1b1b;
+	--card: #242424;
+	--ink: #f2f2f2;
+	--muted: #b0b0b0;
+	--line: #3f3f3f;
+	--edge: #7a7a7a;
+}
+[data-accent='blue'][data-theme='dark'] {
+	--accent: #86b4e0;
+	--accent-ink: #10202f;
+	--done-mix: 12%;
+}
+[data-accent='plum'][data-theme='dark'] {
+	--accent: #d49cc6;
+	--accent-ink: #2b1426;
+	--done-mix: 12%;
+}
+[data-accent='graphite'][data-theme='dark'] {
+	--accent: #d0d0d0;
+	--accent-ink: #161616;
+	--done-mix: 10%;
+}
+:root:not([data-theme]) .pc-teal { --pbg: #cfe6e0; --pfg: #1f4a40; }
+:root:not([data-theme]) .pc-blue { --pbg: #d3e2f3; --pfg: #1f4268; }
+:root:not([data-theme]) .pc-plum { --pbg: #e8d5e4; --pfg: #5c2a50; }
+:root:not([data-theme]) .pc-clay { --pbg: #f1dccf; --pfg: #6e3318; }
+:root:not([data-theme]) .pc-gold { --pbg: #efe3bd; --pfg: #5e4508; }
+:root:not([data-theme]) .pc-olive { --pbg: #dfe6c6; --pfg: #3f4a14; }
+:root:not([data-theme]) .pc-rose { --pbg: #f3d3d8; --pfg: #722a38; }
+:root:not([data-theme]) .pc-stone { --pbg: #dcdcd6; --pfg: #3a3a36; }
+:root:not([data-theme]) .a-green { background: #2f5d50; }
+:root:not([data-theme]) .a-blue { background: #2b5a8a; }
+:root:not([data-theme]) .a-plum { background: #7a3b6b; }
+:root:not([data-theme]) .a-graphite { background: #3d3d3d; }
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme]) .pc-teal { --pbg: #214a41; --pfg: #bfe6dc; }
+	:root:not([data-theme]) .pc-blue { --pbg: #223d5e; --pfg: #c7ddf5; }
+	:root:not([data-theme]) .pc-plum { --pbg: #4a2b43; --pfg: #efcde8; }
+	:root:not([data-theme]) .pc-clay { --pbg: #5a3320; --pfg: #f5d3bf; }
+	:root:not([data-theme]) .pc-gold { --pbg: #4d3d12; --pfg: #f2e2a8; }
+	:root:not([data-theme]) .pc-olive { --pbg: #3a4318; --pfg: #dbe5b0; }
+	:root:not([data-theme]) .pc-rose { --pbg: #5a2a33; --pfg: #f6c9d1; }
+	:root:not([data-theme]) .pc-stone { --pbg: #3b3b37; --pfg: #dedcd4; }
+	:root:not([data-theme]) .a-green { background: #6fae9a; }
+	:root:not([data-theme]) .a-blue { background: #86b4e0; }
+	:root:not([data-theme]) .a-plum { background: #d49cc6; }
+	:root:not([data-theme]) .a-graphite { background: #d0d0d0; }
+}
+[data-theme='light'] .pc-teal { --pbg: #cfe6e0; --pfg: #1f4a40; }
+[data-theme='light'] .pc-blue { --pbg: #d3e2f3; --pfg: #1f4268; }
+[data-theme='light'] .pc-plum { --pbg: #e8d5e4; --pfg: #5c2a50; }
+[data-theme='light'] .pc-clay { --pbg: #f1dccf; --pfg: #6e3318; }
+[data-theme='light'] .pc-gold { --pbg: #efe3bd; --pfg: #5e4508; }
+[data-theme='light'] .pc-olive { --pbg: #dfe6c6; --pfg: #3f4a14; }
+[data-theme='light'] .pc-rose { --pbg: #f3d3d8; --pfg: #722a38; }
+[data-theme='light'] .pc-stone { --pbg: #dcdcd6; --pfg: #3a3a36; }
+[data-theme='light'] .a-green { background: #2f5d50; }
+[data-theme='light'] .a-blue { background: #2b5a8a; }
+[data-theme='light'] .a-plum { background: #7a3b6b; }
+[data-theme='light'] .a-graphite { background: #3d3d3d; }
+[data-theme='dark'] .pc-teal { --pbg: #214a41; --pfg: #bfe6dc; }
+[data-theme='dark'] .pc-blue { --pbg: #223d5e; --pfg: #c7ddf5; }
+[data-theme='dark'] .pc-plum { --pbg: #4a2b43; --pfg: #efcde8; }
+[data-theme='dark'] .pc-clay { --pbg: #5a3320; --pfg: #f5d3bf; }
+[data-theme='dark'] .pc-gold { --pbg: #4d3d12; --pfg: #f2e2a8; }
+[data-theme='dark'] .pc-olive { --pbg: #3a4318; --pfg: #dbe5b0; }
+[data-theme='dark'] .pc-rose { --pbg: #5a2a33; --pfg: #f6c9d1; }
+[data-theme='dark'] .pc-stone { --pbg: #3b3b37; --pfg: #dedcd4; }
+[data-theme='dark'] .a-green { background: #6fae9a; }
+[data-theme='dark'] .a-blue { background: #86b4e0; }
+[data-theme='dark'] .a-plum { background: #d49cc6; }
+[data-theme='dark'] .a-graphite { background: #d0d0d0; }
+/*GENERATED-END*/
 
 *,
 *::before,
@@ -98,9 +268,9 @@ input[type='password'],
 input:not([type]),
 select {
 	width: 100%;
-	min-height: 2.75rem;
-	padding: 0.5rem 0.75rem;
-	border: 1.5px solid var(--line);
+	min-height: var(--touch);
+	padding: var(--s2) var(--s3);
+	border: 1.5px solid var(--edge);
 	border-radius: var(--radius);
 	background: var(--card);
 	color: var(--ink);
@@ -112,8 +282,8 @@ button,
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	min-height: 2.75rem;
-	padding: 0.5rem 1.1rem;
+	min-height: var(--touch);
+	padding: var(--s2) 1.1rem;
 	border: 1.5px solid var(--accent);
 	border-radius: var(--radius);
 	background: var(--accent);
@@ -151,7 +321,7 @@ button:disabled {
 }
 
 .notice {
-	padding: 0.75rem 1rem;
+	padding: var(--s3) var(--s4);
 	border: 1.5px solid var(--line);
 	border-radius: var(--radius);
 	background: var(--card);
@@ -171,4 +341,59 @@ button:disabled {
 	overflow: hidden;
 	clip: rect(0 0 0 0);
 	white-space: nowrap;
+}
+
+/* Radio buttons drawn as buttons: the input is invisible but covers its label, so the whole
+   thing is pressed, tabbed to and read out as a radio button. */
+.seg {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--s1);
+}
+
+.seg label {
+	margin: 0;
+	position: relative;
+	font-weight: 400;
+}
+
+.seg input {
+	position: absolute;
+	opacity: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	cursor: pointer;
+}
+
+.seg span {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--s2);
+	min-height: var(--touch);
+	padding: 0 var(--s4);
+	border: 1.5px solid var(--edge);
+	border-radius: var(--radius);
+	background: var(--card);
+	color: var(--ink);
+	font-weight: 600;
+}
+
+.seg input:checked + span {
+	background: var(--accent);
+	border-color: var(--accent);
+	color: var(--accent-ink);
+}
+
+.seg input:focus-visible + span {
+	outline: 3px solid var(--focus);
+	outline-offset: 2px;
+}
+
+.seg i {
+	width: 1.1rem;
+	height: 1.1rem;
+	border-radius: 50%;
+	border: 2px solid var(--card);
+	box-shadow: 0 0 0 1.5px var(--edge);
 }

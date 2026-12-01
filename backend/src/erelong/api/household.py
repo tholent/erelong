@@ -21,6 +21,7 @@ from erelong.auth import CurrentAdult, CurrentMember, Db, start_session
 from erelong.config import Settings
 from erelong.features import require_feature
 from erelong.models import MEMBER, AuthSession, Household, Invite, Member, name_key
+from erelong.people import next_colour
 from erelong.problems import Problem
 from erelong.security import (
     hash_password,
@@ -78,6 +79,7 @@ def add_member(body: NewMemberIn, request: Request, adult: CurrentAdult, db: Db)
         name_key=name_key(body.name),
         role=body.role,
         tz=body.tz,
+        color=next_colour(db, adult.household_id),
     )
     db.add(member)
     try:
@@ -183,4 +185,4 @@ def join(body: JoinIn, request: Request, response: Response, db: Db) -> MeOut:
     start_session(db, member, request, response)
     db.commit()
     row = db.get_one(Household, member.household_id)
-    return MeOut(member=MemberOut.of(member), household=HouseholdOut(id=row.id, name=row.name))
+    return MeOut.of(member, row)

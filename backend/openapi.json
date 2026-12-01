@@ -1,6 +1,46 @@
 {
   "components": {
     "schemas": {
+      "Appearance": {
+        "description": "One person's own look. Only they see it.",
+        "properties": {
+          "accent": {
+            "enum": [
+              "green",
+              "blue",
+              "plum",
+              "graphite"
+            ],
+            "title": "Accent",
+            "type": "string"
+          },
+          "look": {
+            "enum": [
+              "paper",
+              "stone",
+              "plain"
+            ],
+            "title": "Look",
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "light",
+              "dark",
+              "auto"
+            ],
+            "title": "Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "look",
+          "accent",
+          "mode"
+        ],
+        "title": "Appearance",
+        "type": "object"
+      },
       "BoardDetailOut": {
         "properties": {
           "columns": {
@@ -767,6 +807,29 @@
         "title": "ChecklistItemPatch",
         "type": "object"
       },
+      "ColorIn": {
+        "properties": {
+          "color": {
+            "enum": [
+              "teal",
+              "blue",
+              "plum",
+              "clay",
+              "gold",
+              "olive",
+              "rose",
+              "stone"
+            ],
+            "title": "Color",
+            "type": "string"
+          }
+        },
+        "required": [
+          "color"
+        ],
+        "title": "ColorIn",
+        "type": "object"
+      },
       "ColumnIn": {
         "properties": {
           "is_done": {
@@ -1039,6 +1102,9 @@
       },
       "MeOut": {
         "properties": {
+          "appearance": {
+            "$ref": "#/components/schemas/Appearance"
+          },
           "household": {
             "$ref": "#/components/schemas/HouseholdOut"
           },
@@ -1048,13 +1114,28 @@
         },
         "required": [
           "member",
-          "household"
+          "household",
+          "appearance"
         ],
         "title": "MeOut",
         "type": "object"
       },
       "MemberOut": {
         "properties": {
+          "color": {
+            "enum": [
+              "teal",
+              "blue",
+              "plum",
+              "clay",
+              "gold",
+              "olive",
+              "rose",
+              "stone"
+            ],
+            "title": "Color",
+            "type": "string"
+          },
           "id": {
             "title": "Id",
             "type": "string"
@@ -1085,6 +1166,7 @@
           "name",
           "role",
           "tz",
+          "color",
           "pending"
         ],
         "title": "MemberOut",
@@ -1665,6 +1747,90 @@
           }
         },
         "summary": "Me",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/me/appearance": {
+      "put": {
+        "description": "Your own look. It is stored per person and shown to no one else.",
+        "operationId": "set_appearance_api_v1_auth_me_appearance_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Appearance"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Appearance"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Appearance",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/me/color": {
+      "put": {
+        "description": "The colour beside your initial. Two people may choose the same one.",
+        "operationId": "set_color_api_v1_auth_me_color_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ColorIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Color",
         "tags": [
           "auth"
         ]

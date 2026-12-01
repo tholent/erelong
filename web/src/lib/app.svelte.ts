@@ -1,5 +1,7 @@
 import { api, ApiError, type Me } from '#lib/api.ts';
-import type { Features } from '#lib/features.ts';
+import { chooseAppearance, rememberMode as keepMode, storedMode } from '#lib/appearance.ts';
+import { isOn, type Features } from '#lib/features.ts';
+import type { Appearance, PersonColor } from '#lib/look.ts';
 import { LiveChannel } from '#lib/live.ts';
 
 export type Phase = 'loading' | 'needs-setup' | 'signed-out' | 'signed-in' | 'unreachable';
@@ -11,6 +13,44 @@ class AppState {
 	features = $state<Features>({});
 	live = $state<'connecting' | 'open' | 'closed'>('closed');
 	channel: LiveChannel | null = null;
+
+	/** The look to show now: your own when the switch is on and you are signed in, else the default. */
+	get look(): Appearance {
+		return chooseAppearance(isOn(this.features, 'appearance'), this.me?.appearance, storedMode());
+	}
+
+	/** Chooses your look. The page changes at once; if the server says no, it changes back and this throws. */
+	async chooseLook(next: Appearance): Promise<void> {
+		const me = this.me;
+		if (!me) return;
+		const before = me.appearance;
+		me.appearance = next;
+		try {
+			me.appearance = await api.setAppearance(next);
+		} catch (error) {
+			me.appearance = before;
+			throw error;
+		}
+	}
+
+	/** Chooses the colour beside your initial; the same rules as `chooseLook`. */
+	async chooseColor(color: PersonColor): Promise<void> {
+		const me = this.me;
+		if (!me) return;
+		const before = me.member.color;
+		me.member.color = color;
+		try {
+			me.member = await api.setColor(color);
+		} catch (error) {
+			me.member.color = before;
+			throw error;
+		}
+	}
+
+	/** Keeps the light/dark/auto choice on this device, so the sign-in page honours it. */
+	rememberMode(): void {
+		if (this.me && isOn(this.features, 'appearance')) keepMode(this.me.appearance.mode);
+	}
 
 	async load(): Promise<void> {
 		try {

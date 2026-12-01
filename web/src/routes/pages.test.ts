@@ -3,12 +3,13 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { app } from '#lib/app.svelte.ts';
 import type { Member } from '#lib/api.ts';
+import { DEFAULT_APPEARANCE } from '#lib/look.ts';
 import Home from './+page.svelte';
 import Login from './login/+page.svelte';
 
-const robin: Member = { id: 'm1', name: 'Robin', role: 'adult', tz: 'UTC', pending: false };
-const quinn: Member = { id: 'm2', name: 'Quinn', role: 'member', tz: 'UTC', pending: false };
-const sam: Member = { id: 'm3', name: 'Sam', role: 'member', tz: 'UTC', pending: true };
+const robin: Member = { id: 'm1', name: 'Robin', role: 'adult', tz: 'UTC', color: 'teal', pending: false };
+const quinn: Member = { id: 'm2', name: 'Quinn', role: 'member', tz: 'UTC', color: 'plum', pending: false };
+const sam: Member = { id: 'm3', name: 'Sam', role: 'member', tz: 'UTC', color: 'clay', pending: true };
 
 function serve(routes: Record<string, () => Response>) {
 	vi.stubGlobal(
@@ -63,7 +64,7 @@ describe('the login page', () => {
 
 describe('the household page', () => {
 	beforeEach(() => {
-		app.me = { member: robin, household: { id: 'h', name: 'The Test House' } };
+		app.me = { member: robin, household: { id: 'h', name: 'The Test House' }, appearance: DEFAULT_APPEARANCE };
 		app.phase = 'signed-in';
 	});
 
@@ -83,7 +84,7 @@ describe('the household page', () => {
 	});
 
 	it('shows a plain member no way to run the household', async () => {
-		app.me = { member: quinn, household: { id: 'h', name: 'The Test House' } };
+		app.me = { member: quinn, household: { id: 'h', name: 'The Test House' }, appearance: DEFAULT_APPEARANCE };
 		serve({ 'GET /api/v1/members': () => json(200, [robin, quinn]) });
 		render(Home);
 		await screen.findByText('Robin');

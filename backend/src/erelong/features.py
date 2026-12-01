@@ -16,6 +16,7 @@ KNOWN: dict[str, str] = {
     "cards": "cards, checklists, assignees, due dates, the done list and trip cards",
     "today": "the Today list",
     "password-reset": "an adult setting a new password for another member (ADR-018)",
+    "appearance": "each person's look and colour, ADR-024",
 }
 
 # A switch that only works when others are on. The server will not start with the first on and any

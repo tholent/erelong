@@ -3,8 +3,6 @@ from sqlalchemy import delete, exists, select
 from sqlalchemy.exc import IntegrityError
 
 from erelong.api.schemas import (
-    HouseholdOut,
-    MemberOut,
     MeOut,
     RecoverIn,
     SetupIn,
@@ -12,7 +10,7 @@ from erelong.api.schemas import (
 )
 from erelong.api.session import client_key, wait_problem
 from erelong.auth import Db, start_session
-from erelong.models import ADULT, AuthSession, Household, Member, name_key
+from erelong.models import ADULT, COLOURS, AuthSession, Household, Member, name_key
 from erelong.problems import Problem
 from erelong.security import SetupCode, hash_password, release, reserve
 
@@ -57,6 +55,7 @@ def setup(body: SetupIn, request: Request, response: Response, db: Db) -> MeOut:
         role=ADULT,
         password_hash=hash_password(body.password),
         tz=body.tz,
+        color=COLOURS[0],  # the first person in a new household
     )
     db.add_all([household, member])
     try:
@@ -67,9 +66,7 @@ def setup(body: SetupIn, request: Request, response: Response, db: Db) -> MeOut:
     start_session(db, member, request, response)
     db.commit()
     code.retire()
-    return MeOut(
-        member=MemberOut.of(member), household=HouseholdOut(id=household.id, name=household.name)
-    )
+    return MeOut.of(member, household)
 
 
 @router.post("/recover", status_code=204)

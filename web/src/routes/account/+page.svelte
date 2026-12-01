@@ -1,5 +1,19 @@
 <script lang="ts">
 	import { api, describe } from '#lib/api.ts';
+	import { app } from '#lib/app.svelte.ts';
+	import Avatar from '#lib/Avatar.svelte';
+	import Feature from '#lib/Feature.svelte';
+	import {
+		ACCENTS,
+		ACCENT_NAMES,
+		COLOR_NAMES,
+		DEFAULT_APPEARANCE,
+		LOOKS,
+		LOOK_NAMES,
+		MODES,
+		MODE_NAMES,
+		PERSON_COLORS
+	} from '#lib/look.ts';
 
 	let current = $state('');
 	let next = $state('');
@@ -7,6 +21,34 @@
 	let error = $state('');
 	let done = $state(false);
 	let busy = $state(false);
+
+	// How erelong looks: each change is saved at once, and the page re-skins before the server answers.
+	const mine = app.me?.appearance ?? DEFAULT_APPEARANCE;
+	let look = $state(mine.look);
+	let accent = $state(mine.accent);
+	let mode = $state(mine.mode);
+	let color = $state(app.me?.member.color ?? 'stone');
+	let lookError = $state('');
+	let looksSaved = $state(false);
+
+	async function save(change: () => Promise<void>) {
+		lookError = '';
+		looksSaved = false;
+		try {
+			await change();
+			looksSaved = true;
+		} catch (problem) {
+			lookError = describe(problem);
+			// the app has put the old choice back; so must the buttons
+			look = app.me?.appearance.look ?? look;
+			accent = app.me?.appearance.accent ?? accent;
+			mode = app.me?.appearance.mode ?? mode;
+			color = app.me?.member.color ?? color;
+		}
+	}
+
+	const saveLook = () => save(() => app.chooseLook({ look, accent, mode }));
+	const saveColor = () => save(() => app.chooseColor(color));
 
 	async function submit(event: SubmitEvent) {
 		event.preventDefault();
@@ -29,10 +71,72 @@
 	}
 </script>
 
-<svelte:head><title>Your password · erelong</title></svelte:head>
+<svelte:head><title>Your account · erelong</title></svelte:head>
 
 <p><a href="/">← Back</a></p>
-<h1>Change your password</h1>
+<h1>Your account</h1>
+
+<Feature name="appearance">
+	<section aria-labelledby="looks-heading">
+		<h2 id="looks-heading">How erelong looks</h2>
+		<p>These choices are yours alone. They follow you to any phone or computer you sign in on.</p>
+		<div class="choosers">
+			<fieldset>
+				<legend>Look</legend>
+				<div class="seg">
+					{#each LOOKS as value (value)}
+						<label>
+							<input type="radio" name="look" {value} bind:group={look} onchange={saveLook} />
+							<span>{LOOK_NAMES[value]}</span>
+						</label>
+					{/each}
+				</div>
+			</fieldset>
+			<fieldset>
+				<legend>Accent</legend>
+				<div class="seg">
+					{#each ACCENTS as value (value)}
+						<label>
+							<input type="radio" name="accent" {value} bind:group={accent} onchange={saveLook} />
+							<span><i class="a-{value}"></i>{ACCENT_NAMES[value]}</span>
+						</label>
+					{/each}
+				</div>
+			</fieldset>
+			<fieldset>
+				<legend>Light or dark</legend>
+				<div class="seg">
+					{#each MODES as value (value)}
+						<label>
+							<input type="radio" name="mode" {value} bind:group={mode} onchange={saveLook} />
+							<span>{MODE_NAMES[value]}</span>
+						</label>
+					{/each}
+				</div>
+				<p class="hint">Auto follows your device.</p>
+			</fieldset>
+			<fieldset>
+				<legend>Your colour</legend>
+				<div class="picks">
+					{#each PERSON_COLORS as value (value)}
+						<label>
+							<input type="radio" name="color" {value} bind:group={color} onchange={saveColor} />
+							<span class="pick">
+								<span aria-hidden="true"><Avatar name={app.me?.member.name ?? ''} color={value} size="2.5rem" /></span>
+								<span class="swatch-name">{COLOR_NAMES[value]}</span>
+							</span>
+						</label>
+					{/each}
+				</div>
+				<p class="hint">Shown beside your initial, to everyone in the household.</p>
+			</fieldset>
+		</div>
+		{#if lookError}<p class="error" role="alert">{lookError}</p>{/if}
+		{#if looksSaved}<p role="status">Saved.</p>{/if}
+	</section>
+</Feature>
+
+<h2>Change your password</h2>
 <p>Any other place you are signed in will be signed out.</p>
 <form onsubmit={submit}>
 	<div class="field">
@@ -61,3 +165,73 @@
 	{#if done}<p role="status">Your password is changed.</p>{/if}
 	<button type="submit" disabled={busy}>Change password</button>
 </form>
+
+<style>
+	section {
+		margin-bottom: var(--s6);
+	}
+
+	.choosers {
+		display: grid;
+		gap: var(--s4);
+		margin-bottom: var(--s4);
+	}
+
+	fieldset {
+		border: none;
+		margin: 0;
+		padding: 0;
+		min-width: 0;
+	}
+
+	legend {
+		font-weight: 600;
+		padding: 0;
+		margin-bottom: var(--s2);
+	}
+
+	.picks {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--s1);
+	}
+
+	.picks label {
+		position: relative;
+		margin: 0;
+		font-weight: 400;
+	}
+
+	.picks input {
+		position: absolute;
+		opacity: 0;
+		width: 100%;
+		height: 100%;
+		margin: 0;
+		cursor: pointer;
+	}
+
+	.pick {
+		display: grid;
+		justify-items: center;
+		gap: var(--s1);
+		min-width: var(--touch);
+		padding: var(--s2);
+		border: 1.5px solid transparent;
+		border-radius: var(--radius);
+		font-size: 0.85rem;
+		color: var(--muted);
+	}
+
+	.picks input:checked + .pick {
+		border-color: var(--edge);
+		background: var(--card);
+		color: var(--ink);
+		font-weight: 600;
+	}
+
+	.picks input:focus-visible + .pick {
+		outline: 3px solid var(--focus);
+		outline-offset: 2px;
+	}
+</style>

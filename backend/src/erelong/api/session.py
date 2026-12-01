@@ -1,8 +1,16 @@
-from fastapi import APIRouter, Request, Response
+from fastapi import APIRouter, Depends, Request, Response
 from sqlalchemy import delete, select
 
-from erelong.api.schemas import HouseholdOut, LoginIn, MemberOut, MeOut, PasswordChangeIn
+from erelong.api.schemas import (
+    Appearance,
+    ColorIn,
+    LoginIn,
+    MemberOut,
+    MeOut,
+    PasswordChangeIn,
+)
 from erelong.auth import COOKIE, CurrentMember, Db, end_session, start_session, swap_password
+from erelong.features import require_feature
 from erelong.models import AuthSession, Household, Member, name_key
 from erelong.problems import Problem
 from erelong.security import (
@@ -25,9 +33,7 @@ def client_key(request: Request) -> str:
 
 def _me(db: Db, member: Member) -> MeOut:
     household = db.get_one(Household, member.household_id)
-    return MeOut(
-        member=MemberOut.of(member), household=HouseholdOut(id=household.id, name=household.name)
-    )
+    return MeOut.of(member, household)
 
 
 def wait_problem(seconds: int) -> Problem:
@@ -82,6 +88,22 @@ def logout(request: Request, response: Response, db: Db) -> None:
 @router.get("/me")
 def me(member: CurrentMember, db: Db) -> MeOut:
     return _me(db, member)
+
+
+@router.put("/me/appearance", dependencies=[Depends(require_feature("appearance"))])
+def set_appearance(body: Appearance, member: CurrentMember, db: Db) -> Appearance:
+    """Your own look. It is stored per person and shown to no one else."""
+    member.look, member.accent, member.mode = body.look, body.accent, body.mode
+    db.commit()
+    return Appearance.of(member)
+
+
+@router.put("/me/color", dependencies=[Depends(require_feature("appearance"))])
+def set_color(body: ColorIn, member: CurrentMember, db: Db) -> MemberOut:
+    """The colour beside your initial. Two people may choose the same one."""
+    member.color = body.color
+    db.commit()
+    return MemberOut.of(member)
 
 
 @router.post("/password", status_code=204)

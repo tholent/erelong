@@ -42,6 +42,17 @@ CARD_TYPES = (TASK, TRIP)
 OPEN = "open"
 DONE = "done"
 
+# A person's colour, and their own look (ADR-024). COLOURS is the order colours are given out in.
+COLOURS = ("teal", "blue", "plum", "clay", "gold", "olive", "rose", "stone")
+LOOKS = ("paper", "stone", "plain")
+ACCENTS = ("green", "blue", "plum", "graphite")
+MODES = ("light", "dark", "auto")
+DEFAULT_LOOK, DEFAULT_ACCENT, DEFAULT_MODE = LOOKS[0], ACCENTS[0], MODES[2]
+
+
+def _one_of(column: str, values: tuple[str, ...]) -> str:
+    return f"{column} IN ({', '.join(repr(v) for v in values)})"
+
 
 def name_key(name: str) -> str:
     """Names are unique and looked up case-insensitively, with the spaces squeezed."""
@@ -63,7 +74,13 @@ class Household(Base):
 
 class Member(Base):
     __tablename__ = "member"
-    __table_args__ = (CheckConstraint("role IN ('adult', 'member')", name="role"),)
+    __table_args__ = (
+        CheckConstraint("role IN ('adult', 'member')", name="role"),
+        CheckConstraint(_one_of("color", COLOURS), name="color"),
+        CheckConstraint(_one_of("look", LOOKS), name="look"),
+        CheckConstraint(_one_of("accent", ACCENTS), name="accent"),
+        CheckConstraint(_one_of("mode", MODES), name="mode"),
+    )
 
     id: Mapped[str] = mapped_column(String(26), primary_key=True, default=new_id)
     household_id: Mapped[str] = mapped_column(ForeignKey("household.id"))
@@ -73,6 +90,15 @@ class Member(Base):
     # Empty until the person accepts their join code and picks a password.
     password_hash: Mapped[str | None] = mapped_column(String(255), default=None)
     tz: Mapped[str] = mapped_column(String(64), default="UTC")
+    # The colour shown beside the person's initial; everyone in the household sees it. It is given
+    # when the member is made (people.py) and the person can change it.
+    color: Mapped[str] = mapped_column(String(10), default=COLOURS[0], server_default=COLOURS[0])
+    # The person's own look: private to them, never sent in the member list (ADR-024).
+    look: Mapped[str] = mapped_column(String(10), default=DEFAULT_LOOK, server_default=DEFAULT_LOOK)
+    accent: Mapped[str] = mapped_column(
+        String(10), default=DEFAULT_ACCENT, server_default=DEFAULT_ACCENT
+    )
+    mode: Mapped[str] = mapped_column(String(10), default=DEFAULT_MODE, server_default=DEFAULT_MODE)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
 
     household: Mapped[Household] = relationship(back_populates="members")

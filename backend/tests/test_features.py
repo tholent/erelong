@@ -11,7 +11,13 @@ from tests.conftest import Server
 
 def test_every_m1_switch_starts_off(household: Server) -> None:
     assert household.client.get("/api/v1/features").json() == {
-        "features": {"boards": False, "cards": False, "password-reset": False, "today": False}
+        "features": {
+            "appearance": False,
+            "boards": False,
+            "cards": False,
+            "password-reset": False,
+            "today": False,
+        }
     }
 
 

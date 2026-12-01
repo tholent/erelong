@@ -4,7 +4,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import AfterValidator, BaseModel, Field, StringConstraints
 
-from erelong.models import Member
+from erelong.models import Household, Member
 from erelong.security import PASSWORD_MAX, PASSWORD_MIN
 
 
@@ -36,11 +36,36 @@ class HouseholdOut(BaseModel):
     name: str
 
 
+# The allowed values; erelong.models holds the same lists, and a test keeps the two alike.
+Colour = Literal["teal", "blue", "plum", "clay", "gold", "olive", "rose", "stone"]
+Look = Literal["paper", "stone", "plain"]
+Accent = Literal["green", "blue", "plum", "graphite"]
+Mode = Literal["light", "dark", "auto"]
+
+
+class Appearance(BaseModel):
+    """One person's own look. Only they see it."""
+
+    look: Look
+    accent: Accent
+    mode: Mode
+
+    @classmethod
+    def of(cls, member: Member) -> Appearance:
+        return cls(look=member.look, accent=member.accent, mode=member.mode)
+
+
+class ColorIn(BaseModel):
+    color: Colour
+
+
 class MemberOut(BaseModel):
     id: str
     name: str
     role: Literal["adult", "member"]
     tz: str
+    # Shown beside their initial; the whole household sees it.
+    color: Colour
     # True until the person has used their join code and chosen a password.
     pending: bool
 
@@ -51,6 +76,7 @@ class MemberOut(BaseModel):
             name=member.name,
             role=member.role,
             tz=member.tz,
+            color=member.color,
             pending=member.password_hash is None,
         )
 
@@ -58,6 +84,16 @@ class MemberOut(BaseModel):
 class MeOut(BaseModel):
     member: MemberOut
     household: HouseholdOut
+    # Private: only in your own /auth/me, never in the member list.
+    appearance: Appearance
+
+    @classmethod
+    def of(cls, member: Member, household: Household) -> MeOut:
+        return cls(
+            member=MemberOut.of(member),
+            household=HouseholdOut(id=household.id, name=household.name),
+            appearance=Appearance.of(member),
+        )
 
 
 class SetupStatus(BaseModel):

@@ -156,7 +156,7 @@
 {/if}
 
 <footer>
-	<a class="button quiet" href="/account">Change password</a>
+	<a class="button quiet" href="/account">Your account</a>
 	<button class="quiet" onclick={() => app.signOut()}>Sign out</button>
 </footer>
 

@@ -1,4 +1,5 @@
 /** The web app talks to the server only through the public API (P8). */
+import type { Accent, Appearance, Look, Mode, PersonColor } from '#lib/look.ts';
 
 export type Role = 'adult' | 'member';
 
@@ -7,6 +8,8 @@ export interface Member {
 	name: string;
 	role: Role;
 	tz: string;
+	/** The colour beside their initial; the whole household sees it. */
+	color: PersonColor;
 	/** True until the person has used their join code and chosen a password. */
 	pending: boolean;
 }
@@ -19,6 +22,135 @@ export interface Household {
 export interface Me {
 	member: Member;
 	household: Household;
+	/** Your own look: only you see it. */
+	appearance: Appearance;
+}
+
+export type { Accent, Appearance, Look, Mode, PersonColor };
+
+/** A household is `household`; a board only its owner and chosen people see is `shared`. */
+export type BoardKind = 'kanban' | 'lists';
+export type Visibility = 'household' | 'private' | 'shared';
+export type BoardView = 'cards' | 'checklist';
+
+export interface Person {
+	id: string;
+	name: string;
+}
+
+export interface Column {
+	id: string;
+	board_id: string;
+	name: string;
+	/** Left to right, from 0. */
+	position: number;
+	is_done: boolean;
+}
+
+export interface Board {
+	id: string;
+	name: string;
+	kind: BoardKind;
+	visibility: Visibility;
+	owner_id: string;
+	/** True when you own it: only the owner renames it or changes who sees it. */
+	mine: boolean;
+	/** The view you get: your own choice, else the one the board's kind gives. */
+	view: BoardView;
+	/** Your own "hide for me"; nobody else is told. */
+	hidden: boolean;
+	created_at: string;
+	/** Who can see the board (owner first, then the rest by name). */
+	sees: Person[];
+	/** The same in a few plain words, from your point of view: "Everyone", "Only me". */
+	label: string;
+}
+
+export interface BoardDetail extends Board {
+	/** In order, left to right. */
+	columns: Column[];
+}
+
+export interface NewBoard {
+	name: string;
+	kind?: BoardKind;
+	visibility?: Visibility;
+	/** Member ids; only for a shared board. */
+	shared_with?: string[];
+}
+
+export type BoardChanges = Partial<NewBoard>;
+
+export type CardType = 'task' | 'trip';
+
+export interface Card {
+	id: string;
+	board_id: string;
+	column_id: string;
+	type: CardType;
+	title: string;
+	description: string;
+	/** Within its column, from 0. */
+	position: number;
+	/** An ISO time in UTC, or null. */
+	due_at: string | null;
+	labels: string[];
+	status: 'open' | 'done';
+	done_at: string | null;
+	assignee_ids: string[];
+	/** Whether you have hidden it for yourself. */
+	hidden: boolean;
+	created_by: string | null;
+	created_at: string;
+	updated_at: string;
+	items_total: number;
+	items_checked: number;
+}
+
+export interface ChecklistItem {
+	id: string;
+	card_id: string;
+	text: string;
+	checked: boolean;
+	checked_at: string | null;
+	/** From 0. */
+	position: number;
+}
+
+export interface CardDetail extends Card {
+	/** In order. */
+	items: ChecklistItem[];
+}
+
+export interface NewCard {
+	title: string;
+	description?: string;
+	type?: CardType;
+	/** Left out, the card goes in the first open column. */
+	column_id?: string;
+	/** An ISO time with its offset. */
+	due_at?: string | null;
+	labels?: string[];
+	assignee_ids?: string[];
+	/** Checklist items to start with. */
+	items?: string[];
+}
+
+/** Only what is sent changes; `due_at: null` clears the date, nothing else may be null. */
+export interface CardChanges {
+	title?: string;
+	description?: string;
+	due_at?: string | null;
+	labels?: string[];
+	assignee_ids?: string[];
+	type?: CardType;
+}
+
+export interface DonePage {
+	/** Newest finished first. */
+	cards: Card[];
+	/** Pass it back as `cursor` for the next page; null on the last. */
+	next_cursor: string | null;
 }
 
 export interface NewMember {
@@ -54,13 +186,36 @@ export const ENDPOINTS = [
 	['post', '/api/v1/auth/logout'],
 	['get', '/api/v1/auth/me'],
 	['post', '/api/v1/auth/password'],
+	['put', '/api/v1/auth/me/appearance'],
+	['put', '/api/v1/auth/me/color'],
 	['get', '/api/v1/members'],
 	['post', '/api/v1/members'],
 	['post', '/api/v1/members/{member_id}/join-code'],
 	['patch', '/api/v1/members/{member_id}'],
 	['delete', '/api/v1/members/{member_id}'],
 	['post', '/api/v1/join'],
-	['get', '/api/v1/events/stream']
+	['get', '/api/v1/events/stream'],
+	['get', '/api/v1/boards'],
+	['post', '/api/v1/boards'],
+	['get', '/api/v1/boards/{board_id}'],
+	['patch', '/api/v1/boards/{board_id}'],
+	['put', '/api/v1/boards/{board_id}/hidden'],
+	['put', '/api/v1/boards/{board_id}/view'],
+	['post', '/api/v1/boards/{board_id}/columns'],
+	['patch', '/api/v1/boards/{board_id}/columns/{column_id}'],
+	['delete', '/api/v1/boards/{board_id}/columns/{column_id}'],
+	['get', '/api/v1/boards/{board_id}/cards'],
+	['post', '/api/v1/boards/{board_id}/cards'],
+	['get', '/api/v1/boards/{board_id}/done'],
+	['get', '/api/v1/cards/{card_id}'],
+	['patch', '/api/v1/cards/{card_id}'],
+	['post', '/api/v1/cards/{card_id}/move'],
+	['put', '/api/v1/cards/{card_id}/done'],
+	['put', '/api/v1/cards/{card_id}/hidden'],
+	['post', '/api/v1/cards/{card_id}/items'],
+	['patch', '/api/v1/cards/{card_id}/items/{item_id}'],
+	['delete', '/api/v1/cards/{card_id}/items/{item_id}'],
+	['put', '/api/v1/cards/{card_id}/items/{item_id}/checked']
 ] as const;
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
@@ -119,7 +274,68 @@ export const api = {
 	promote: (id: string) => request<Member>('PATCH', `/api/v1/members/${id}`, { role: 'adult' }),
 	remove: (id: string) => request<void>('DELETE', `/api/v1/members/${id}`),
 	join: (code: string, password: string) =>
-		request<Me>('POST', '/api/v1/join', { code, password })
+		request<Me>('POST', '/api/v1/join', { code, password }),
+
+	// Your own look and colour (the "appearance" switch).
+	setAppearance: (appearance: Appearance) =>
+		request<Appearance>('PUT', '/api/v1/auth/me/appearance', appearance),
+	setColor: (color: PersonColor) => request<Member>('PUT', '/api/v1/auth/me/color', { color }),
+
+	// Boards. Hidden boards are left out of the list unless asked for.
+	boards: (includeHidden = false) =>
+		request<Board[]>('GET', `/api/v1/boards${includeHidden ? '?include_hidden=true' : ''}`),
+	addBoard: (board: NewBoard) => request<BoardDetail>('POST', '/api/v1/boards', board),
+	board: (id: string) => request<BoardDetail>('GET', `/api/v1/boards/${id}`),
+	changeBoard: (id: string, changes: BoardChanges) =>
+		request<Board>('PATCH', `/api/v1/boards/${id}`, changes),
+	hideBoard: (id: string, hidden: boolean) =>
+		request<Board>('PUT', `/api/v1/boards/${id}/hidden`, { hidden }),
+	/** `null` goes back to the view the board's kind gives. */
+	chooseView: (id: string, view: BoardView | null) =>
+		request<Board>('PUT', `/api/v1/boards/${id}/view`, { view }),
+
+	// Columns. A column holding cards cannot be deleted; whether it is the done column is fixed when made.
+	addColumn: (boardId: string, name: string, isDone = false) =>
+		request<Column>('POST', `/api/v1/boards/${boardId}/columns`, { name, is_done: isDone }),
+	changeColumn: (boardId: string, columnId: string, changes: { name?: string; position?: number }) =>
+		request<Column>('PATCH', `/api/v1/boards/${boardId}/columns/${columnId}`, changes),
+	deleteColumn: (boardId: string, columnId: string) =>
+		request<void>('DELETE', `/api/v1/boards/${boardId}/columns/${columnId}`),
+
+	// Cards. The list holds the open ones, in column order then position.
+	cards: (boardId: string, includeHidden = false) =>
+		request<Card[]>('GET', `/api/v1/boards/${boardId}/cards${includeHidden ? '?include_hidden=true' : ''}`),
+	addCard: (boardId: string, card: NewCard) =>
+		request<CardDetail>('POST', `/api/v1/boards/${boardId}/cards`, card),
+	card: (id: string) => request<CardDetail>('GET', `/api/v1/cards/${id}`),
+	changeCard: (id: string, changes: CardChanges) =>
+		request<CardDetail>('PATCH', `/api/v1/cards/${id}`, changes),
+	/** `index` is the place in the column, from 0; left out, the end. */
+	moveCard: (id: string, columnId: string, index?: number) =>
+		request<CardDetail>('POST', `/api/v1/cards/${id}/move`, { column_id: columnId, index }),
+	setDone: (id: string, done: boolean) =>
+		request<CardDetail>('PUT', `/api/v1/cards/${id}/done`, { done }),
+	hideCard: (id: string, hidden: boolean) =>
+		request<Card>('PUT', `/api/v1/cards/${id}/hidden`, { hidden }),
+	doneList: (boardId: string, options: { limit?: number; cursor?: string; includeHidden?: boolean } = {}) => {
+		const query = new URLSearchParams();
+		if (options.limit !== undefined) query.set('limit', String(options.limit));
+		if (options.cursor) query.set('cursor', options.cursor);
+		if (options.includeHidden) query.set('include_hidden', 'true');
+		const text = query.toString();
+		return request<DonePage>('GET', `/api/v1/boards/${boardId}/done${text ? `?${text}` : ''}`);
+	},
+
+	// Checklist items.
+	addItem: (cardId: string, text: string, position?: number) =>
+		request<ChecklistItem>('POST', `/api/v1/cards/${cardId}/items`, { text, position }),
+	changeItem: (cardId: string, itemId: string, changes: { text?: string; position?: number }) =>
+		request<ChecklistItem>('PATCH', `/api/v1/cards/${cardId}/items/${itemId}`, changes),
+	deleteItem: (cardId: string, itemId: string) =>
+		request<void>('DELETE', `/api/v1/cards/${cardId}/items/${itemId}`),
+	/** Sets the state rather than flipping it, so sending it twice does no harm. */
+	checkItem: (cardId: string, itemId: string, checked: boolean) =>
+		request<ChecklistItem>('PUT', `/api/v1/cards/${cardId}/items/${itemId}/checked`, { checked })
 };
 
 /** The plain-words message to show for an error. */
