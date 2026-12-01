@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/svelte';
+import { createEvent, fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { app } from '#lib/app.svelte.ts';
@@ -335,6 +335,24 @@ describe('the board', () => {
 			expect(within(screen.getByRole('region', { name: 'Doing' })).getByRole('link', { name: 'Sort the shelves' })).toBeInTheDocument()
 		);
 		expect(screen.getByRole('status')).toHaveTextContent('“Sort the shelves” moved to Doing.');
+	});
+
+	it('takes a dragged card dropped in the empty space under a column’s cards, and puts it last', async () => {
+		boardServer({
+			open: [card('k1', 'Sort the shelves'), card('k2', 'Paint the gate', { column_id: 'c2' }), card('k3', 'Fix the light', { column_id: 'c2', position: 1 })],
+			done: []
+		});
+		render(BoardView, { id: 'b1' });
+		const doing = await screen.findByRole('region', { name: 'Doing' });
+		const held = (await screen.findByRole('link', { name: 'Sort the shelves' })).closest('[draggable="true"]')!;
+		await fireEvent.dragStart(held);
+		// The pointer is on the column itself, well below its last card (jsdom has no layout: a big Y is "below").
+		const over = createEvent.dragOver(doing);
+		Object.defineProperty(over, 'clientY', { value: 9999 });
+		await fireEvent(doing, over);
+		await waitFor(() => expect(doing).toHaveClass('target'));
+		await fireEvent.drop(doing);
+		await waitFor(() => expect(sent('POST /api/v1/cards/k1/move')).toMatchObject({ column_id: 'c2', index: 2 }));
 	});
 
 	it('adds a card to a column with just a title, and keeps the field open for the next', async () => {

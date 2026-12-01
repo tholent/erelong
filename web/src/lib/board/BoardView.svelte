@@ -122,8 +122,8 @@
 		if (!dragging) return;
 		event.preventDefault();
 		if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
-		const stack = event.currentTarget as HTMLElement;
-		const middles = [...stack.querySelectorAll<HTMLElement>('[data-card]')]
+		const columnBox = event.currentTarget as HTMLElement;
+		const middles = [...columnBox.querySelectorAll<HTMLElement>('[data-card]')]
 			.filter((node) => node.dataset.card !== dragging)
 			.map((node) => {
 				const box = node.getBoundingClientRect();
@@ -310,25 +310,27 @@
 				{/each}
 			</div>
 		{/if}
-		<div class="cols" class:narrow style:--count={model.columns.length}>
+		<div class="cols" class:narrow class:dragging={dragging !== null} style:--count={model.columns.length}>
 			{#each shown as column (column.id)}
 				{@const cards = model.cardsIn(column)}
 				{@const slot = slotAt(column)}
-				<section class="col" aria-label={column.name}>
+				<!-- The whole column takes the drop, so the empty space under the cards counts as the end of it. -->
+				<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+				<section
+					class="col"
+					class:target={dragging !== null && over?.column === column.id}
+					aria-label={column.name}
+					ondragover={(event) => hover(event, column)}
+					ondragleave={leave}
+					ondrop={(event) => drop(event, column)}
+				>
 					{#if !narrow}
 						<header>
 							<h2>{column.name}</h2>
 							<span>{cards.length}{column.is_done && model.moreDone ? '+' : ''}</span>
 						</header>
 					{/if}
-					<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-					<ul
-						class="stack"
-						class:target={dragging !== null && over?.column === column.id}
-						ondragover={(event) => hover(event, column)}
-						ondragleave={leave}
-						ondrop={(event) => drop(event, column)}
-					>
+					<ul class="stack">
 						{#each cards as card, i (card.id)}
 							{#if slot === others(cards, i) && card.id !== dragging}
 								<li class="slot" aria-hidden="true"></li>
@@ -488,6 +490,11 @@
 		overflow: visible;
 	}
 
+	/* While a card is held, even a short column is a roomy target with space under its cards. */
+	.cols.dragging .col {
+		min-height: 14rem;
+	}
+
 	.col,
 	.well {
 		background: var(--well);
@@ -528,7 +535,7 @@
 		border-radius: var(--radius);
 	}
 
-	.stack.target {
+	.col.target {
 		outline: 2px dashed var(--accent);
 		outline-offset: 3px;
 	}
