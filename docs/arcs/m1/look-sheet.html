@@ -5,46 +5,58 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>erelong look sheet</title>
 <!--
-  The M1 look sheet (bbq Q18). One file, no network, made-up names only. Open it straight from disk.
-  It builds on web/src/app.css (warm paper, dark ink, one deep green) and adds what boards need.
-  Once Chris Wells rules it, it becomes an ADR and web/src/app.css takes these tokens.
+  The M1 look sheet (bbq Q18), second draft after Chris Wells's rulings of 2026-12-01. One file, no network, made-up
+  names only. Open it straight from disk. It builds on web/src/app.css (warm paper, dark ink, one deep green) and
+  adds what boards need. Once ruled it becomes an ADR and web/src/app.css takes these tokens.
+  The colour rules between the two generated markers are written by a script from checked numbers; do not hand-edit.
 -->
 <style>
 	/* ---- the tokens: the whole look is these values ---- */
-	[data-theme='light'] {
-		--paper: #f4efe6;
-		--well: #ebe4d6;      /* the column's own surface, one step below the paper */
-		--card: #fffdf8;
-		--ink: #2b2a27;
-		--muted: #5f5a52;
-		--line: #cfc6b5;      /* quiet dividers */
-		--edge: #857d6e;      /* the border of anything you can press or type in */
-		--accent: #2f5d50;
-		--accent-ink: #ffffff;
-		--done-bg: #dcebe4;
-		--soon: #7a4d0c;
-		--soon-bg: #f6e6c6;
-		--danger: #9a3b2e;
-		--danger-bg: #f6dcd5;
-		--focus: #b4691f;
+	[data-theme='light'] { --soon: #7a4d0c; --soon-bg: #f6e6c6; --danger: #9a3b2e; --danger-bg: #f6dcd5; --focus: #b4691f; }
+	[data-theme='dark'] { --soon: #e6b36a; --soon-bg: #3a2e17; --danger: #e8998a; --danger-bg: #40231e; --focus: #e0a15a; }
+	[data-theme] {
+		--done-mix: 12%;
+		--done-bg: color-mix(in srgb, var(--accent) var(--done-mix), var(--card));
+		background: var(--paper); color: var(--ink);
 	}
-	[data-theme='dark'] {
-		--paper: #1b1a18;
-		--well: #211f1c;
-		--card: #2a2723;
-		--ink: #ece6d8;
-		--muted: #aaa395;
-		--line: #4a463b;
-		--edge: #847e70;
-		--accent: #6fae9a;
-		--accent-ink: #12211c;
-		--done-bg: #223630;
-		--soon: #e6b36a;
-		--soon-bg: #3a2e17;
-		--danger: #e8998a;
-		--danger-bg: #40231e;
-		--focus: #e0a15a;
-	}
+	/*GENERATED-START*/
+	[data-theme='light'] { --paper: #f4efe6; --well: #ebe4d6; --card: #fffdf8; --ink: #2b2a27; --muted: #5f5a52; --line: #cfc6b5; --edge: #857d6e; --accent: #2f5d50; --accent-ink: #ffffff; }
+	[data-theme='dark'] { --paper: #1b1a18; --well: #211f1c; --card: #2a2723; --ink: #ece6d8; --muted: #aaa395; --line: #4a463b; --edge: #847e70; --accent: #6fae9a; --accent-ink: #12211c; }
+	[data-palette='stone'][data-theme='light'] { --paper: #eef0f2; --well: #e1e5e9; --card: #fbfcfd; --ink: #23272b; --muted: #565d65; --line: #c8cdd3; --edge: #7b838c; }
+	[data-palette='stone'][data-theme='dark'] { --paper: #17191b; --well: #1d2023; --card: #24282c; --ink: #e6e9ec; --muted: #a2a9b1; --line: #3d434a; --edge: #7d858e; }
+	[data-palette='plain'][data-theme='light'] { --paper: #ffffff; --well: #f0f0f0; --card: #ffffff; --ink: #111111; --muted: #545454; --line: #cfcfcf; --edge: #767676; }
+	[data-palette='plain'][data-theme='dark'] { --paper: #121212; --well: #1b1b1b; --card: #242424; --ink: #f2f2f2; --muted: #b0b0b0; --line: #3f3f3f; --edge: #7a7a7a; }
+	[data-accent='blue'][data-theme='light'] { --accent: #2b5a8a; --accent-ink: #ffffff; }
+	[data-accent='blue'][data-theme='dark'] { --accent: #86b4e0; --accent-ink: #10202f; }
+	[data-accent='plum'][data-theme='light'] { --accent: #7a3b6b; --accent-ink: #ffffff; }
+	[data-accent='plum'][data-theme='dark'] { --accent: #d49cc6; --accent-ink: #2b1426; }
+	[data-accent='graphite'][data-theme='light'] { --accent: #3d3d3d; --accent-ink: #ffffff; --done-mix: 10%; }
+	[data-accent='graphite'][data-theme='dark'] { --accent: #d0d0d0; --accent-ink: #161616; --done-mix: 10%; }
+	[data-theme='light'] .a-green { background: #2f5d50; }
+	[data-theme='dark'] .a-green { background: #6fae9a; }
+	[data-theme='light'] .a-blue { background: #2b5a8a; }
+	[data-theme='dark'] .a-blue { background: #86b4e0; }
+	[data-theme='light'] .a-plum { background: #7a3b6b; }
+	[data-theme='dark'] .a-plum { background: #d49cc6; }
+	[data-theme='light'] .a-graphite { background: #3d3d3d; }
+	[data-theme='dark'] .a-graphite { background: #d0d0d0; }
+	[data-theme='light'] .pc-teal { --pbg: #cfe6e0; --pfg: #1f4a40; }
+	[data-theme='light'] .pc-blue { --pbg: #d3e2f3; --pfg: #1f4268; }
+	[data-theme='light'] .pc-plum { --pbg: #e8d5e4; --pfg: #5c2a50; }
+	[data-theme='light'] .pc-clay { --pbg: #f1dccf; --pfg: #6e3318; }
+	[data-theme='light'] .pc-gold { --pbg: #efe3bd; --pfg: #5e4508; }
+	[data-theme='light'] .pc-olive { --pbg: #dfe6c6; --pfg: #3f4a14; }
+	[data-theme='light'] .pc-rose { --pbg: #f3d3d8; --pfg: #722a38; }
+	[data-theme='light'] .pc-stone { --pbg: #dcdcd6; --pfg: #3a3a36; }
+	[data-theme='dark'] .pc-teal { --pbg: #214a41; --pfg: #bfe6dc; }
+	[data-theme='dark'] .pc-blue { --pbg: #223d5e; --pfg: #c7ddf5; }
+	[data-theme='dark'] .pc-plum { --pbg: #4a2b43; --pfg: #efcde8; }
+	[data-theme='dark'] .pc-clay { --pbg: #5a3320; --pfg: #f5d3bf; }
+	[data-theme='dark'] .pc-gold { --pbg: #4d3d12; --pfg: #f2e2a8; }
+	[data-theme='dark'] .pc-olive { --pbg: #3a4318; --pfg: #dbe5b0; }
+	[data-theme='dark'] .pc-rose { --pbg: #5a2a33; --pfg: #f6c9d1; }
+	[data-theme='dark'] .pc-stone { --pbg: #3b3b37; --pfg: #dedcd4; }
+	/*GENERATED-END*/
 
 	/* ---- the scales ---- */
 	:root {
@@ -71,13 +83,10 @@
 	.note { color: #5f5a52; font-size: 0.95rem; }
 	code { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 0.9em; }
 
-	/* ---- the two panels: the same markup under each theme ---- */
+	/* ---- the panels: the same markup under each theme ---- */
 	.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 33rem), 1fr)); gap: var(--s4); }
 	.pair.one { grid-template-columns: 1fr; }
-	.panel {
-		background: var(--paper); color: var(--ink); border: 1.5px solid var(--line);
-		border-radius: var(--radius); padding: var(--s4); min-width: 0;
-	}
+	.panel { border: 1.5px solid var(--line); border-radius: var(--radius); padding: var(--s4); min-width: 0; }
 	.panel > .tag {
 		font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
 		margin: 0 0 var(--s3);
@@ -115,6 +124,34 @@
 	}
 	.row { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
 
+	/* ---- the choosers: one set of radio buttons drawn as buttons ---- */
+	.choosers { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: var(--s4); margin-bottom: var(--s4); }
+	.choosers fieldset { border: none; margin: 0; padding: 0; min-width: 0; }
+	.choosers legend { font-weight: 600; padding: 0; margin-bottom: var(--s2); }
+	.seg { display: flex; flex-wrap: wrap; gap: var(--s1); }
+	.seg label { margin: 0; position: relative; }
+	.seg input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+	.seg span {
+		display: inline-flex; align-items: center; gap: var(--s2); min-height: var(--touch); padding: 0 var(--s4);
+		border: 1.5px solid var(--edge); border-radius: var(--radius); background: var(--card); color: var(--ink); font-weight: 600;
+	}
+	.seg input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+	.seg input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+	.seg i { width: 1.1rem; height: 1.1rem; border-radius: 50%; border: 2px solid var(--card); box-shadow: 0 0 0 1.5px var(--edge); }
+
+	/* ---- people: a coloured initial, or a picture ---- */
+	.who-dot {
+		--pbg: var(--well); --pfg: var(--ink);
+		display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%;
+		background: var(--pbg); color: var(--pfg); font-size: 0.8rem; font-weight: 600; flex: none;
+		border: 1.5px solid color-mix(in srgb, var(--pfg) 35%, var(--pbg));
+	}
+	.who-dot.pic { background-size: cover; background-position: center; color: transparent; border-color: var(--edge); }
+	.who-dot.pic-jordan { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23a8c4d9'/%3E%3Ccircle cx='28' cy='13' r='5' fill='%23f1d58a'/%3E%3Cpath d='M0 40V28q10-9 20-3t20-4v19z' fill='%234f7a5c'/%3E%3C/svg%3E"); }
+	.people { display: flex; flex-wrap: wrap; gap: var(--s4); }
+	.people figure { margin: 0; display: grid; justify-items: center; gap: var(--s1); font-size: 0.875rem; color: var(--muted); }
+	.people .who-dot { width: 3rem; height: 3rem; font-size: 1.15rem; }
+
 	/* ---- the board sample ---- */
 	.boardhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s2) var(--s3); margin-bottom: var(--s3); }
 	.boardhead h3 { font-size: 1.3rem; margin: 0; }
@@ -131,7 +168,7 @@
 	.stack { display: grid; gap: var(--s2); }
 	.card {
 		background: var(--card); border: 1.5px solid var(--line); border-radius: var(--radius);
-		padding: var(--s3); display: grid; grid-template-columns: auto 1fr; gap: var(--s1) var(--s3); align-items: start;
+		padding: var(--s3); display: grid; grid-template-columns: auto 1fr auto; gap: var(--s1) var(--s3); align-items: start;
 		cursor: grab;
 	}
 	.card.dragging { box-shadow: 0 6px 14px rgb(0 0 0 / 0.22); transform: rotate(1.2deg); border-color: var(--edge); }
@@ -145,23 +182,20 @@
 	}
 	.tick:hover span { border-color: var(--accent); }
 	.card .title { font-weight: 600; overflow-wrap: anywhere; }
-	.card .meta { grid-column: 2; display: flex; flex-wrap: wrap; gap: var(--s1) var(--s2); align-items: center; font-size: 0.875rem; color: var(--muted); }
+	.card .meta { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: var(--s1) var(--s2); align-items: center; font-size: 0.875rem; color: var(--muted); }
+	.card .more { display: none; }
 	.chip {
 		display: inline-flex; align-items: center; min-height: 1.5rem; padding: 0 var(--s2);
 		border-radius: var(--radius-s); background: var(--well); color: var(--ink); font-size: 0.85rem;
 	}
 	.chip.soon { background: var(--soon-bg); color: var(--soon); font-weight: 600; }
 	.chip.over { background: var(--danger-bg); color: var(--danger); font-weight: 600; }
-	.who-dot {
-		display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%;
-		background: var(--well); border: 1.5px solid var(--edge); color: var(--ink); font-size: 0.75rem; font-weight: 600;
-	}
 	.card.done { background: var(--done-bg); border-color: transparent; }
 	.card.done .title { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1.5px; }
 	.card.done .tick span { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 	.card.fresh { animation: settle 700ms ease-out; }
 	@keyframes settle { from { background: var(--card); transform: translateY(-4px); } to { background: var(--done-bg); transform: none; } }
-	@media (prefers-reduced-motion: reduce) { .card.fresh { animation: none; } }
+	@media (prefers-reduced-motion: reduce) { .card.fresh { animation: none; } .swipe .card { transition: none; } }
 	.addcard { margin-top: var(--s2); width: 100%; justify-content: flex-start; }
 	.payoff { min-height: 1.6rem; margin: var(--s3) 0 0; font-size: 0.95rem; color: var(--accent); font-weight: 600; }
 
@@ -175,16 +209,35 @@
 	.boardrow strong { font-family: var(--serif); font-size: 1.1rem; font-weight: 600; }
 	.boardrow small { color: var(--muted); display: block; font-size: 0.85rem; }
 
-	/* ---- the phone frame ---- */
+	/* ---- the phone frame and the swipe menu ---- */
 	.phone { width: 22.5rem; max-width: 100%; margin: 0 auto; border: 1.5px solid var(--edge); border-radius: 22px; padding: var(--s3); background: var(--paper); }
 	.tabs { display: flex; gap: var(--s1); margin-bottom: var(--s3); }
 	.tabs button { flex: 1; padding: var(--s2) var(--s1); background: transparent; color: var(--muted); border-color: var(--line); font-weight: 600; }
 	.tabs button[aria-selected='true'] { background: var(--well); color: var(--ink); border-color: var(--edge); }
+	.phone .card .more {
+		display: grid; place-items: center; width: var(--touch); height: var(--touch); min-height: 0; padding: 0;
+		margin: calc(var(--s2) * -1) calc(var(--s2) * -1) calc(var(--s2) * -1) 0;
+		background: transparent; color: var(--muted); border: none; font-size: 1.3rem; line-height: 1;
+	}
+	.phone .card { cursor: default; }
+	.swipe { --aw: 9.5rem; position: relative; border-radius: var(--radius); overflow: hidden; }
+	.swipe .actions { position: absolute; inset: 0 0 0 auto; display: flex; width: var(--aw); }
+	.swipe .actions button {
+		flex: 1; flex-direction: column; gap: 0; min-height: 0; padding: var(--s1); border: none; border-radius: 0;
+		background: var(--well); color: var(--ink); font-size: 0.95rem; line-height: 1.25;
+	}
+	.swipe .actions button small { font-size: 0.875rem; font-weight: 400; color: inherit; opacity: 0.85; }
+	.swipe .actions button.primary { background: var(--accent); color: var(--accent-ink); }
+	.swipe .actions button + button { border-left: 1.5px solid var(--line); }
+	.swipe .card { position: relative; transform: translateX(var(--x, 0)); transition: transform 180ms ease-out; touch-action: pan-y; user-select: none; }
+	.swipe.open .card { --x: calc(var(--aw) * -1); }
+	.swipe.dragging .card { transition: none; }
 
 	/* ---- the rulings ---- */
-	.rulings ol { padding-left: 1.25rem; margin: 0; }
+	.rulings ol, .rulings ul { padding-left: 1.25rem; margin: 0 0 var(--s4); }
 	.rulings li { margin-bottom: var(--s3); }
-	.where { display: grid; gap: var(--s1); margin: 0 0 var(--s4); padding: 0; list-style: none; }
+	blockquote { margin: 0 0 var(--s4); padding: var(--s2) var(--s4); border-left: 3px solid #857d6e; color: #2b2a27; }
+	blockquote p { margin: 0 0 var(--s1); }
 </style>
 </head>
 <body>
@@ -192,13 +245,49 @@
 
 <header>
 	<h1>erelong look sheet</h1>
-	<p>For ruling before any screen is built (M1, question 18). It extends the look the app already has: warm paper, dark ink and one deep green, with serif headings. Nothing here is a real family's: every name is made up.</p>
-	<p class="note">Light and dark are shown side by side, so you do not need to change your system setting. The page is one file with nothing loaded from the network. Try the circle on a card, and the tabs on the phone.</p>
+	<p>For ruling before any screen is built (M1, question 18). This is the second draft, after your answers of 2026-12-01 (they are written out at the foot). It extends the look the app already has: warm paper, dark ink and one deep green, with serif headings. Nothing here is a real family's: every name is made up.</p>
+	<p class="note">One file with nothing loaded from the network. Light and dark are shown side by side, so you do not need to change your system setting. Things to try: the three choosers in the first box; the circle on a card; and on the phone, swipe a card to the left (or press the three dots).</p>
 </header>
+
+<section aria-labelledby="h-mine">
+	<h2 id="h-mine">Make it yours</h2>
+	<p>Each person chooses how erelong looks for them, on their account page: a <strong>look</strong> (a ready-made set of paper and ink colours), an <strong>accent</strong> (the colour of what you press and what is finished), and <strong>light, dark or auto</strong> (auto follows the device). Try them on the board below. The choices are kept on the server for each person, so they follow them to another phone or computer; the light-or-dark choice is also kept on the device, so the sign-in page honours it too.</p>
+	<div class="panel" id="live" data-theme="light">
+		<div class="choosers">
+			<fieldset>
+				<legend>Look</legend>
+				<div class="seg">
+					<label><input type="radio" name="palette" value="paper" checked><span>Paper</span></label>
+					<label><input type="radio" name="palette" value="stone"><span>Stone</span></label>
+					<label><input type="radio" name="palette" value="plain"><span>Plain</span></label>
+				</div>
+			</fieldset>
+			<fieldset>
+				<legend>Accent</legend>
+				<div class="seg">
+					<label><input type="radio" name="accent" value="green" checked><span><i class="a-green"></i>Green</span></label>
+					<label><input type="radio" name="accent" value="blue"><span><i class="a-blue"></i>Blue</span></label>
+					<label><input type="radio" name="accent" value="plum"><span><i class="a-plum"></i>Plum</span></label>
+					<label><input type="radio" name="accent" value="graphite"><span><i class="a-graphite"></i>Graphite</span></label>
+				</div>
+			</fieldset>
+			<fieldset>
+				<legend>Light or dark</legend>
+				<div class="seg">
+					<label><input type="radio" name="mode" value="light" checked><span>Light</span></label>
+					<label><input type="radio" name="mode" value="dark"><span>Dark</span></label>
+					<label><input type="radio" name="mode" value="auto"><span>Auto</span></label>
+				</div>
+			</fieldset>
+		</div>
+		<div class="sample"></div>
+	</div>
+	<p class="note" style="margin-top:var(--s3)">Paper is today's warm look, Stone is a cool grey, Plain is white and black with the most contrast. The four accents leave out amber and red, which already mean "soon" and "late". Every combination (3 looks × 4 accents × light and dark = 24) keeps all text at 4.5 to 1 or better against what it sits on; the lowest is 4.65 to 1. Free colour choice is left out on purpose: it is how a screen ends up unreadable.</p>
+</section>
 
 <section aria-labelledby="h-board">
 	<h2 id="h-board">One sample board</h2>
-	<p>What a board looks like with three columns. The line under the board's name says who can see it, as the API's <code>label</code> gives it ("Everyone", "Only me", "Shared with Jordan and Sam"). A card shows its title, then only what it has: a due date, a checklist count, who it is for.</p>
+	<p>What a board looks like with three columns, in the default look. The line under the board's name says who can see it, as the API's <code>label</code> gives it ("Everyone", "Only me", "Shared with Jordan and Sam"). A card shows its title, then only what it has: a due date, a checklist count, who it is for.</p>
 	<div class="pair one">
 		<div class="panel" data-theme="light">
 			<p class="tag">Light</p>
@@ -221,12 +310,12 @@
 					<div class="card">
 						<button class="tick" aria-label="Mark “Book the dentist” done"><span></span></button>
 						<div class="title">Book the dentist</div>
-						<div class="meta"><span class="chip over">Overdue · Mon 24 Nov</span><span class="who-dot" title="Avery">A</span></div>
+						<div class="meta"><span class="chip over">Overdue · Mon 24 Nov</span><span class="who-dot pc-teal" role="img" aria-label="Avery">A</span></div>
 					</div>
 					<div class="card">
 						<button class="tick" aria-label="Mark “Sort the garage shelves” done"><span></span></button>
 						<div class="title">Sort the garage shelves</div>
-						<div class="meta"><span class="chip soon">Due Sat 6 Dec</span><span>2 of 5</span><span class="who-dot" title="Jordan">J</span><span class="who-dot" title="Sam">S</span></div>
+						<div class="meta"><span class="chip soon">Due Sat 6 Dec</span><span>2 of 5</span><span class="who-dot pic pic-jordan" role="img" aria-label="Jordan">J</span><span class="who-dot pc-plum" role="img" aria-label="Sam">S</span></div>
 					</div>
 					<div class="card">
 						<button class="tick" aria-label="Mark “Return the ladder” done"><span></span></button>
@@ -241,7 +330,7 @@
 					<div class="card dragging">
 						<button class="tick" aria-label="Mark “Paint the gate” done"><span></span></button>
 						<div class="title">Paint the gate</div>
-						<div class="meta"><span class="chip">Due Sun 14 Dec</span><span class="who-dot" title="Sam">S</span></div>
+						<div class="meta"><span class="chip">Due Sun 14 Dec</span><span class="who-dot pc-plum" role="img" aria-label="Sam">S</span></div>
 					</div>
 				</div>
 				<button class="quiet addcard">+ Add a card</button>
@@ -256,24 +345,45 @@
 					<div class="card done">
 						<button class="tick" aria-label="Reopen “Buy compost”"><span>✓</span></button>
 						<div class="title">Buy compost</div>
-						<div class="meta"><span class="who-dot" title="Riley">R</span></div>
+						<div class="meta"><span class="who-dot pc-clay" role="img" aria-label="Riley">R</span></div>
 					</div>
 				</div>
 			</div>
 		</div>
 		<p class="payoff" role="status" aria-live="polite"></p>
 	</template>
-	<p class="note">The middle card is drawn as if it were being dragged: lifted by a shadow and a slight tilt, nothing more. Every drag has a plain path too: a "Move to…" button on the card's page and the keyboard, so nothing needs a mouse.</p>
+	<p class="note">The middle card is drawn as if it were being dragged: lifted by a shadow and a slight tilt, nothing more. On a wide screen you can drag a card to another column. On a phone there is no dragging between columns: you move a card with its swipe menu (below).</p>
+</section>
+
+<section aria-labelledby="h-people">
+	<h2 id="h-people">Who a card is for</h2>
+	<p>A person shows as a round picture. With no picture, it is their initial on a colour. A colour is given to each person when they join, from the eight below, so no two people in a household look alike; they can change it on their account page. The initial is always there under the colour, so colour is never the only way to tell people apart.</p>
+	<div class="pair">
+		<div class="panel" data-theme="light"><p class="tag">Light</p><div class="people"></div></div>
+		<div class="panel" data-theme="dark"><p class="tag">Dark</p><div class="people"></div></div>
+	</div>
+	<template id="people">
+		<figure><span class="who-dot pc-teal" role="img" aria-label="Avery">A</span>Avery</figure>
+		<figure><span class="who-dot pc-blue" role="img" aria-label="Blake">B</span>Blake</figure>
+		<figure><span class="who-dot pc-plum" role="img" aria-label="Sam">S</span>Sam</figure>
+		<figure><span class="who-dot pc-clay" role="img" aria-label="Riley">R</span>Riley</figure>
+		<figure><span class="who-dot pc-gold" role="img" aria-label="Morgan">M</span>Morgan</figure>
+		<figure><span class="who-dot pc-olive" role="img" aria-label="Olive">O</span>Olive</figure>
+		<figure><span class="who-dot pc-rose" role="img" aria-label="Rose">R</span>Rose</figure>
+		<figure><span class="who-dot pc-stone" role="img" aria-label="Quinn">Q</span>Quinn</figure>
+		<figure><span class="who-dot pic pic-jordan" role="img" aria-label="Jordan">J</span>With a picture</figure>
+	</template>
+	<p class="note">Pictures are drawn here so you can see them, but they are not built in this stage: they need an upload, somewhere safe to keep the files and a security look, so they come in stage 4. Nothing on screen changes when they arrive; the round picture simply replaces the coloured initial.</p>
 </section>
 
 <section aria-labelledby="h-done">
 	<h2 id="h-done">Finishing a card (P5)</h2>
-	<p>Press a circle above. The card settles into the Done tint, the check fills in, and one plain line says what happened: "Done. 3 of 6 finished on this board." It is quiet on purpose: no confetti, no sound, no points. The movement is under a second and switches off for anyone who asks their device for less motion. Pressing the check on a done card reopens it.</p>
+	<p>Press a circle on any board here. The card settles into the Done tint, the check fills in, and one plain line says what happened: "Done. 3 of 6 finished on this board." It is quiet on purpose: no confetti, no sound, no points. The movement is under a second and switches off for anyone who asks their device for less motion. Pressing the check on a done card reopens it.</p>
 </section>
 
 <section aria-labelledby="h-phone">
-	<h2 id="h-phone">On a phone</h2>
-	<p>Three columns will not fit a phone, so there one column shows at a time, with a strip of tabs under the board's name that holds the count. The sample is drawn at 360px wide.</p>
+	<h2 id="h-phone">On a phone: one column at a time, and the swipe menu</h2>
+	<p>Three columns will not fit a phone, so one column shows at a time, with tabs under the board's name that hold the counts. To move a card to another column, swipe it to the left: two buttons appear behind it ("Move to Doing", "Move to Done"). A person who cannot swipe presses the three dots on the card for the same two buttons, and the circle still finishes it. The first card in each sample starts swiped open so you can see it; try the others.</p>
 	<div class="pair">
 		<div class="panel" data-theme="light"><p class="tag">Light</p><div class="phone-sample"></div></div>
 		<div class="panel" data-theme="dark"><p class="tag">Dark</p><div class="phone-sample"></div></div>
@@ -281,12 +391,9 @@
 	<template id="phone">
 		<div class="phone">
 			<div class="boardhead"><h3>Weekend jobs</h3><span class="who">Shared with Jordan and Sam</span></div>
-			<div class="tabs" role="tablist">
-				<button class="plain" role="tab" aria-selected="true" data-col="0">To do 3</button>
-				<button class="plain" role="tab" aria-selected="false" data-col="1">Doing 1</button>
-				<button class="plain" role="tab" aria-selected="false" data-col="2">Done 2</button>
-			</div>
+			<div class="tabs" role="tablist"></div>
 			<div class="stack panes"></div>
+			<p class="payoff" role="status" aria-live="polite"></p>
 		</div>
 	</template>
 </section>
@@ -308,7 +415,7 @@
 
 <section aria-labelledby="h-colour">
 	<h2 id="h-colour">Colour</h2>
-	<p>Each colour has one job. The green is the only accent: it marks what you can press and what is finished. Amber means "soon" and brick red means "late" or "danger"; neither is ever the only signal, since each one also says it in words ("Due Sat 6 Dec", "Overdue"). Every text pair clears 4.5 to 1 (the WCAG AA bar); the green on the Done tint is the closest, at 5.0 to 1 in dark.</p>
+	<p>Each colour has one job. The accent marks what you can press and what is finished. Amber means "soon" and brick red means "late" or "danger"; neither is ever the only signal, since each one also says it in words ("Due Sat 6 Dec", "Overdue"). The swatches below are Paper with the Green accent, the default.</p>
 	<div class="pair">
 		<div class="panel" data-theme="light"><p class="tag">Light</p><div class="swatches"></div></div>
 		<div class="panel" data-theme="dark"><p class="tag">Dark</p><div class="swatches"></div></div>
@@ -321,13 +428,13 @@
 		<div class="sw"><i style="background:var(--muted)"></i><b>muted</b><span>small text, dates</span></div>
 		<div class="sw"><i style="background:var(--line)"></i><b>line</b><span>quiet dividers</span></div>
 		<div class="sw"><i style="background:var(--edge)"></i><b>edge</b><span>borders you press or type in</span></div>
-		<div class="sw"><i style="background:var(--accent)"></i><b>accent</b><span>green: press, finished</span></div>
-		<div class="sw"><i style="background:var(--done-bg)"></i><b>done</b><span>a finished card</span></div>
+		<div class="sw"><i style="background:var(--accent)"></i><b>accent</b><span>press, finished</span></div>
+		<div class="sw"><i style="background:var(--done-bg)"></i><b>done</b><span>a tint of the accent</span></div>
 		<div class="sw"><i style="background:var(--soon-bg)"></i><b>soon</b><span>amber: due soon</span></div>
 		<div class="sw"><i style="background:var(--danger-bg)"></i><b>late</b><span>red: overdue, danger</span></div>
 		<div class="sw"><i style="background:var(--focus)"></i><b>focus</b><span>the ring when you tab</span></div>
 	</template>
-	<p class="note">New against what the app has today: <code>well</code>, <code>edge</code>, <code>done</code>, <code>soon</code> and the tinted backgrounds for soon and late. <code>edge</code> is stronger than <code>line</code> so that fields and buttons are findable (3 to 1 or better against what they sit on). The existing colours keep their values, except <code>muted</code>, which is a little darker in light so it holds on the column surface.</p>
+	<p class="note">New against what the app has today: <code>well</code>, <code>edge</code>, <code>done</code> (always a tint of the chosen accent), <code>soon</code>, the tinted backgrounds for soon and late, and the eight person colours. <code>edge</code> is stronger than <code>line</code> so that fields and buttons are findable (3 to 1 or better). <code>muted</code> in Paper light is a little darker than today's so it holds on the column surface.</p>
 </section>
 
 <section aria-labelledby="h-type">
@@ -364,23 +471,30 @@
 </section>
 
 <section class="rulings" aria-labelledby="h-rule">
-	<h2 id="h-rule">What I need from you</h2>
-	<p>Say "look approved", or list what to change. Until you do, no screen is built. These are the things I would look at hardest:</p>
+	<h2 id="h-rule">Your rulings, and what is left</h2>
+	<p>Your answers to the first draft, as you gave them:</p>
+	<blockquote>
+		<p>1. the palette looks great. can we make it customizable?</p>
+		<p>2. the circle looks good as is and the initials could be a thumbnail/profile pic instead. if no profile pic, then initial and color</p>
+		<p>3. looks good as is</p>
+		<p>4. as drawn, moving from one column to the next should be on a swipe menu for the card</p>
+		<p>5. yes</p>
+		<p>6. let's include an override (dark/light/auto)</p>
+	</blockquote>
+	<p>And what you chose when I asked how far to take 1, 2 and the colour of a person: <em>per person, presets and an accent</em>; <em>draw both, build the colour and initial now, pictures in stage 4</em>; <em>a colour given automatically, which the person can change</em>.</p>
+	<p>What changed on this sheet because of them: the "Make it yours" box (look, accent, light/dark/auto); the person colours and the picture, under "Who a card is for"; and the swipe menu on the phone. Everything else is as you approved it.</p>
+	<p>Two things I need from you:</p>
 	<ol>
-		<li><strong>The palette.</strong> Is the paper, ink and green what you want the family to live in? Is the amber and red too much, or too little?</li>
-		<li><strong>The card.</strong> Is a circle on the left to finish a card right, or do you want the check on the right? Do you want people's initials, or their names written out?</li>
-		<li><strong>The payoff.</strong> Is the quiet settle and one line enough of a reward (P5), or do you want something more? I would add nothing that moves for long or makes a sound.</li>
-		<li><strong>The phone layout.</strong> One column at a time with tabs, as drawn. Or swipe between columns, which hides how many there are?</li>
-		<li><strong>The who-can-see label.</strong> Words in a small box under the board's name, as drawn. Fine on every board, including "Everyone"?</li>
-		<li><strong>Dark.</strong> It follows the device's setting and has no switch of its own. Do you want a switch?</li>
+		<li><strong>The three looks and four accents.</strong> Are these the right ones to offer? Name any to drop, change or add.</li>
+		<li><strong>The swipe menu.</strong> I read ruling 4 as the phone layout, where it replaces dragging between columns. On a wide screen I kept dragging. Did you mean the swipe menu everywhere, with no dragging at all?</li>
 	</ol>
-	<p class="note" style="margin-top:var(--s4)">Not drawn here, by plan: labels (they are stored and shown nowhere, ADR-009), faces showing who is looking at the board and a history of changes (ADR-007), nudges (M2). Once you rule this, it becomes an ADR and holds for every screen.</p>
+	<p>Then say "look approved" once more, since the sheet changed. Not drawn here, by plan: labels (they are stored and shown nowhere, ADR-009), faces showing who is looking at the board and a history of changes (ADR-007), nudges (M2). Once you rule this, it becomes an ADR and holds for every screen.</p>
 </section>
 
 </div>
 
 <script>
-	// Fill each panel from its template, then wire the sample board and the phone tabs.
+	// Fill each panel from its template, then wire the sample boards, the phone and the choosers.
 	function fill(selector, templateId) {
 		document.querySelectorAll(selector).forEach(function (host) {
 			host.appendChild(document.getElementById(templateId).content.cloneNode(true));
@@ -390,13 +504,9 @@
 	fill('.phone-sample', 'phone');
 	fill('.list', 'list');
 	fill('.swatches', 'swatches');
+	fill('.people', 'people');
 
-	function describeBoard(sample) {
-		var cards = sample.querySelectorAll('.card');
-		var done = sample.querySelectorAll('.card.done').length;
-		return { done: done, total: cards.length };
-	}
-
+	// ---- the wide boards: press a circle ----
 	document.querySelectorAll('.sample').forEach(function (sample) {
 		var cols = sample.querySelectorAll('.col');
 		var doneStack = cols[2].querySelector('.stack');
@@ -421,30 +531,143 @@
 				card.classList.add('done', 'fresh');
 				tick.firstElementChild.textContent = '✓';
 				doneStack.insertBefore(card, doneStack.firstChild);
-				var n = describeBoard(sample);
-				payoff.textContent = 'Done. ' + n.done + ' of ' + n.total + ' finished on this board.';
+				payoff.textContent = 'Done. ' + sample.querySelectorAll('.card.done').length + ' of ' + sample.querySelectorAll('.card').length + ' finished on this board.';
 			}
 			recount();
 		});
 	});
 
+	// ---- the phone: tabs, and a swipe menu on each card ----
+	var COLUMNS = ['To do', 'Doing', 'Done'];
 	document.querySelectorAll('.phone-sample').forEach(function (host) {
-		var tabs = host.querySelectorAll('[role=tab]');
+		var tabs = host.querySelector('.tabs');
 		var panes = host.querySelector('.panes');
-		var source = document.getElementById('board').content;
-		var cols = source.querySelectorAll('.col');
-		function show(index) {
-			tabs.forEach(function (tab, i) { tab.setAttribute('aria-selected', String(i === index)); });
-			panes.replaceChildren();
-			cols[index].querySelectorAll('.card').forEach(function (card) {
+		var payoff = host.querySelector('.payoff');
+		var active = 0;
+		var showOpen = true; // the first card starts open, once
+		var cards = [];
+		document.getElementById('board').content.querySelectorAll('.col').forEach(function (col, index) {
+			col.querySelectorAll('.card').forEach(function (card) {
 				var copy = card.cloneNode(true);
 				copy.classList.remove('dragging');
-				panes.appendChild(copy);
+				var more = document.createElement('button');
+				more.className = 'more';
+				more.setAttribute('aria-label', 'Move “' + copy.querySelector('.title').textContent + '”');
+				more.setAttribute('aria-expanded', 'false');
+				more.textContent = '⋯';
+				copy.insertBefore(more, copy.querySelector('.meta'));
+				var entry = { node: copy, col: index };
+				cards.push(entry);
+				wire(entry);
 			});
+		});
+
+		function titleOf(card) { return card.node.querySelector('.title').textContent; }
+
+		function moveTo(card, col) {
+			var tick = card.node.querySelector('.tick span');
+			card.col = col;
+			card.node.classList.remove('fresh');
+			if (col === 2) {
+				card.node.classList.add('done', 'fresh');
+				tick.textContent = '✓';
+				payoff.textContent = 'Done. ' + cards.filter(function (c) { return c.col === 2; }).length + ' of ' + cards.length + ' finished on this board.';
+			} else {
+				card.node.classList.remove('done');
+				tick.textContent = '';
+				payoff.textContent = '“' + titleOf(card) + '” moved to ' + COLUMNS[col] + '.';
+			}
+			render();
 		}
-		tabs.forEach(function (tab, i) { tab.addEventListener('click', function () { show(i); }); });
-		show(0);
+
+		function setOpen(swipe, open) {
+			swipe.classList.toggle('open', open);
+			swipe.querySelector('.card').style.removeProperty('--x');
+			swipe.querySelector('.more').setAttribute('aria-expanded', String(open));
+			if (open) panes.querySelectorAll('.swipe.open').forEach(function (other) { if (other !== swipe) setOpen(other, false); });
+		}
+
+		// Each card's listeners are attached once, when it is made; the card's swipe wrapper is looked up when an event happens.
+		function wire(entry) {
+			var card = entry.node;
+			var startX = 0, base = 0, down = false, moved = false;
+			var swipeOf = function () { return card.closest('.swipe'); };
+			var width = function () { return swipeOf().querySelector('.actions').offsetWidth; };
+			card.addEventListener('pointerdown', function (event) {
+				if (event.target.closest('button')) return;
+				down = true; moved = false; startX = event.clientX;
+				base = swipeOf().classList.contains('open') ? -width() : 0;
+				card.setPointerCapture(event.pointerId);
+			});
+			card.addEventListener('pointermove', function (event) {
+				if (!down) return;
+				var dx = event.clientX - startX;
+				if (Math.abs(dx) > 8) moved = true;
+				if (!moved) return;
+				swipeOf().classList.add('dragging');
+				card.style.setProperty('--x', Math.max(-width(), Math.min(0, base + dx)) + 'px');
+			});
+			function release() {
+				if (!down) return;
+				down = false;
+				swipeOf().classList.remove('dragging');
+				if (moved) setOpen(swipeOf(), (parseFloat(card.style.getPropertyValue('--x')) || 0) < -width() / 2);
+			}
+			card.addEventListener('pointerup', release);
+			card.addEventListener('pointercancel', release);
+			card.querySelector('.more').addEventListener('click', function () { var swipe = swipeOf(); setOpen(swipe, !swipe.classList.contains('open')); });
+			card.querySelector('.tick').addEventListener('click', function () { moveTo(entry, entry.col === 2 ? 0 : 2); });
+		}
+
+		function render() {
+			tabs.replaceChildren();
+			COLUMNS.forEach(function (name, index) {
+				var tab = document.createElement('button');
+				tab.className = 'plain';
+				tab.setAttribute('role', 'tab');
+				tab.setAttribute('aria-selected', String(index === active));
+				tab.textContent = name + ' ' + cards.filter(function (c) { return c.col === index; }).length;
+				tab.addEventListener('click', function () { active = index; render(); });
+				tabs.appendChild(tab);
+			});
+			panes.replaceChildren();
+			cards.filter(function (c) { return c.col === active; }).forEach(function (entry, i) {
+				var swipe = document.createElement('div');
+				swipe.className = 'swipe';
+				var actions = document.createElement('div');
+				actions.className = 'actions';
+				COLUMNS.forEach(function (name, index) {
+					if (index === active) return;
+					var button = document.createElement('button');
+					button.className = index === 2 ? 'primary' : '';
+					button.setAttribute('aria-label', 'Move “' + titleOf(entry) + '” to ' + name);
+					button.innerHTML = '<small>Move to</small>' + name;
+					button.addEventListener('click', function () { moveTo(entry, index); });
+					actions.appendChild(button);
+				});
+				swipe.appendChild(actions);
+				swipe.appendChild(entry.node);
+				panes.appendChild(swipe);
+				if (showOpen && i === 0) { swipe.classList.add('open'); entry.node.querySelector('.more').setAttribute('aria-expanded', 'true'); }
+			});
+			showOpen = false;
+		}
+		render();
 	});
+
+	// ---- the choosers: look, accent, light/dark/auto ----
+	var live = document.getElementById('live');
+	var dark = window.matchMedia('(prefers-color-scheme: dark)');
+	function applyLook() {
+		var chosen = function (name) { return live.querySelector('input[name=' + name + ']:checked').value; };
+		var mode = chosen('mode');
+		live.dataset.palette = chosen('palette');
+		live.dataset.accent = chosen('accent');
+		live.dataset.theme = mode === 'auto' ? (dark.matches ? 'dark' : 'light') : mode;
+	}
+	live.addEventListener('change', applyLook);
+	dark.addEventListener('change', applyLook);
+	applyLook();
 </script>
 </body>
 </html>
