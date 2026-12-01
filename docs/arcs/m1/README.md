@@ -9,7 +9,7 @@ prompt here as `m1-PROMPT-<date>.md`.
 | stage | what | Opus review | Chris Wells looks | state |
 |---|---|---|---|---|
 | 1 | The whole M1 API with tests: boards (three visibilities), columns, cards (task, trip), checklists, assignees, due dates, labels stored, hide for me, done list, Today's order (Q9), live-update events; allowed hosts from the domain, adult password reset (Q19); `backup` command (Q14) | visibility on every endpoint and the event stream; password reset | the API's shape on `/docs` | **built and reviewed; API shape approved by Chris Wells 2026-12-01; F2 and the defaults still open** (switches off; see Stage 1 notes) |
-| 2 | Look sheet first (Q18), ruled before screens; then boards, columns, cards, checklists, live updates on screen | — | look sheet; then the screens | not started |
+| 2 | Look sheet first (Q18), ruled before screens; then boards, columns, cards, checklists, live updates on screen | — | look sheet; then the screens | **look sheet made (`look-sheet.html`), waiting for Chris Wells's ruling; no screen is built until then** |
 | 3 | Trip view, offline ticks (Q8), phone install, Playwright journeys in CI (Q15) | — | trip view and install on a phone | not started |
 | 4 | Today, cards-or-checklist per person, hide for me, done list, sharing label and "who sees what" page; Caddy guide in `docs/home-server.md` (Q13, Q16) | sharing pages, offline cache | everything, before the walkthrough | not started |
 | — | Walkthrough and grocery run, on the home server (Q11) | — | Chris Wells runs it | not started |
@@ -58,3 +58,4 @@ Landed on main (`1effad3`; `scripts/check`: pytest 319, web 41, no FAIL). Everyt
 - 2026-11-30: stage 1 built and reviewed (lead Sonnet 5.5; four Sonnet builders; one Opus reviewer); waiting for Chris Wells to approve the API's shape on `/docs` and rule F2.
 - 2026-12-01: Chris Wells looked at the API on `/docs` and ran the curl checks; ruled: "api approved". The vetoable defaults were not answered, so they stand as defaulted.
 - 2026-12-01: Chris Wells ruled F2: "let's go with a for password resets" (ADR-018 unchanged).
+- 2026-12-01: stage 2 started (lead Sonnet 5.5 at high effort; `scripts/check` matched HEAD: pytest 319, web 41). The look sheet is `docs/arcs/m1/look-sheet.html`, one file to open from disk; it asks six things to rule. Stopped there, as the prompt says.

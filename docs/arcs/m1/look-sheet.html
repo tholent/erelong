@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>erelong look sheet</title>
+<!--
+  The M1 look sheet (bbq Q18). One file, no network, made-up names only. Open it straight from disk.
+  It builds on web/src/app.css (warm paper, dark ink, one deep green) and adds what boards need.
+  Once Chris Wells rules it, it becomes an ADR and web/src/app.css takes these tokens.
+-->
+<style>
+	/* ---- the tokens: the whole look is these values ---- */
+	[data-theme='light'] {
+		--paper: #f4efe6;
+		--well: #ebe4d6;      /* the column's own surface, one step below the paper */
+		--card: #fffdf8;
+		--ink: #2b2a27;
+		--muted: #5f5a52;
+		--line: #cfc6b5;      /* quiet dividers */
+		--edge: #857d6e;      /* the border of anything you can press or type in */
+		--accent: #2f5d50;
+		--accent-ink: #ffffff;
+		--done-bg: #dcebe4;
+		--soon: #7a4d0c;
+		--soon-bg: #f6e6c6;
+		--danger: #9a3b2e;
+		--danger-bg: #f6dcd5;
+		--focus: #b4691f;
+	}
+	[data-theme='dark'] {
+		--paper: #1b1a18;
+		--well: #211f1c;
+		--card: #2a2723;
+		--ink: #ece6d8;
+		--muted: #aaa395;
+		--line: #4a463b;
+		--edge: #847e70;
+		--accent: #6fae9a;
+		--accent-ink: #12211c;
+		--done-bg: #223630;
+		--soon: #e6b36a;
+		--soon-bg: #3a2e17;
+		--danger: #e8998a;
+		--danger-bg: #40231e;
+		--focus: #e0a15a;
+	}
+
+	/* ---- the scales ---- */
+	:root {
+		--serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+		--sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+		--s1: 0.25rem; --s2: 0.5rem; --s3: 0.75rem; --s4: 1rem; --s5: 1.5rem; --s6: 2rem; --s7: 3rem;
+		--radius: 10px;       /* cards, buttons, fields */
+		--radius-s: 6px;      /* chips */
+		--touch: 2.75rem;     /* the smallest thing you press: 44px */
+	}
+
+	*, *::before, *::after { box-sizing: border-box; }
+	html { -webkit-text-size-adjust: 100%; }
+	body {
+		margin: 0; background: #f4efe6; color: #2b2a27;
+		font-family: var(--sans); font-size: 1.0625rem; line-height: 1.5;
+	}
+	.page { max-width: 74rem; margin: 0 auto; padding: var(--s5) var(--s4) var(--s7); }
+	h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.25; margin: 0 0 var(--s2); }
+	h1 { font-size: 1.75rem; } h2 { font-size: 1.3rem; } h3 { font-size: 1.05rem; }
+	p { margin: 0 0 var(--s3); }
+	.page > section { margin-top: var(--s7); }
+	.page > section > h2 { border-bottom: 1.5px solid #cfc6b5; padding-bottom: var(--s2); margin-bottom: var(--s4); }
+	.note { color: #5f5a52; font-size: 0.95rem; }
+	code { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 0.9em; }
+
+	/* ---- the two panels: the same markup under each theme ---- */
+	.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 33rem), 1fr)); gap: var(--s4); }
+	.pair.one { grid-template-columns: 1fr; }
+	.panel {
+		background: var(--paper); color: var(--ink); border: 1.5px solid var(--line);
+		border-radius: var(--radius); padding: var(--s4); min-width: 0;
+	}
+	.panel > .tag {
+		font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+		margin: 0 0 var(--s3);
+	}
+
+	/* ---- swatches ---- */
+	.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: var(--s2); }
+	.sw { background: var(--card); border: 1.5px solid var(--line); border-radius: var(--radius); overflow: hidden; font-size: 0.85rem; }
+	.sw i { display: block; height: 2.25rem; border-bottom: 1.5px solid var(--line); }
+	.sw b { display: block; padding: var(--s1) var(--s2) 0; font-weight: 600; }
+	.sw span { display: block; padding: 0 var(--s2) var(--s2); color: var(--muted); }
+
+	/* ---- type ---- */
+	.type dl { margin: 0; display: grid; grid-template-columns: 8.5rem 1fr; gap: var(--s2) var(--s3); align-items: baseline; }
+	.type dt { color: var(--muted); font-size: 0.85rem; }
+	.type dd { margin: 0; }
+
+	/* ---- spacing ---- */
+	.space { display: flex; flex-wrap: wrap; gap: var(--s4); align-items: flex-end; }
+	.space div { text-align: center; font-size: 0.8rem; color: var(--muted); }
+	.space i { display: block; background: var(--accent); border-radius: 2px; margin: 0 auto var(--s1); }
+
+	/* ---- controls ---- */
+	button, .button {
+		display: inline-flex; align-items: center; justify-content: center; min-height: var(--touch);
+		padding: var(--s2) 1.1rem; border: 1.5px solid var(--accent); border-radius: var(--radius);
+		background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 600; cursor: pointer;
+	}
+	button.quiet { background: transparent; color: var(--accent); }
+	button.plain { background: transparent; color: var(--ink); border-color: var(--edge); }
+	:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+	.field {
+		width: 100%; min-height: var(--touch); padding: var(--s2) var(--s3); border: 1.5px solid var(--edge);
+		border-radius: var(--radius); background: var(--card); color: var(--ink); font: inherit;
+	}
+	.row { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
+
+	/* ---- the board sample ---- */
+	.boardhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s2) var(--s3); margin-bottom: var(--s3); }
+	.boardhead h3 { font-size: 1.3rem; margin: 0; }
+	.who {
+		display: inline-flex; align-items: center; min-height: 1.75rem; padding: 0 var(--s2);
+		border: 1.5px solid var(--line); border-radius: var(--radius-s); font-size: 0.85rem; color: var(--muted);
+		background: var(--card); white-space: nowrap;
+	}
+	.cols { display: grid; grid-template-columns: repeat(3, minmax(13rem, 1fr)); gap: var(--s3); overflow-x: auto; padding-bottom: var(--s2); }
+	.col { background: var(--well); border-radius: var(--radius); padding: var(--s3); min-width: 0; }
+	.col > header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--s3); }
+	.col > header h4 { margin: 0; font-family: var(--serif); font-size: 1.05rem; font-weight: 600; }
+	.col > header span { color: var(--muted); font-size: 0.9rem; }
+	.stack { display: grid; gap: var(--s2); }
+	.card {
+		background: var(--card); border: 1.5px solid var(--line); border-radius: var(--radius);
+		padding: var(--s3); display: grid; grid-template-columns: auto 1fr; gap: var(--s1) var(--s3); align-items: start;
+		cursor: grab;
+	}
+	.card.dragging { box-shadow: 0 6px 14px rgb(0 0 0 / 0.22); transform: rotate(1.2deg); border-color: var(--edge); }
+	.tick {
+		width: var(--touch); height: var(--touch); margin: calc(var(--s2) * -1) 0 calc(var(--s2) * -1) calc(var(--s2) * -1);
+		padding: 0; background: transparent; border: none; border-radius: var(--radius); color: var(--accent);
+	}
+	.tick span {
+		width: 1.5rem; height: 1.5rem; border: 2px solid var(--edge); border-radius: 50%;
+		display: grid; place-items: center; font-size: 0.95rem; line-height: 1; background: var(--card);
+	}
+	.tick:hover span { border-color: var(--accent); }
+	.card .title { font-weight: 600; overflow-wrap: anywhere; }
+	.card .meta { grid-column: 2; display: flex; flex-wrap: wrap; gap: var(--s1) var(--s2); align-items: center; font-size: 0.875rem; color: var(--muted); }
+	.chip {
+		display: inline-flex; align-items: center; min-height: 1.5rem; padding: 0 var(--s2);
+		border-radius: var(--radius-s); background: var(--well); color: var(--ink); font-size: 0.85rem;
+	}
+	.chip.soon { background: var(--soon-bg); color: var(--soon); font-weight: 600; }
+	.chip.over { background: var(--danger-bg); color: var(--danger); font-weight: 600; }
+	.who-dot {
+		display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%;
+		background: var(--well); border: 1.5px solid var(--edge); color: var(--ink); font-size: 0.75rem; font-weight: 600;
+	}
+	.card.done { background: var(--done-bg); border-color: transparent; }
+	.card.done .title { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+	.card.done .tick span { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+	.card.fresh { animation: settle 700ms ease-out; }
+	@keyframes settle { from { background: var(--card); transform: translateY(-4px); } to { background: var(--done-bg); transform: none; } }
+	@media (prefers-reduced-motion: reduce) { .card.fresh { animation: none; } }
+	.addcard { margin-top: var(--s2); width: 100%; justify-content: flex-start; }
+	.payoff { min-height: 1.6rem; margin: var(--s3) 0 0; font-size: 0.95rem; color: var(--accent); font-weight: 600; }
+
+	/* ---- the board list sample ---- */
+	.boards { display: grid; gap: var(--s2); }
+	.boardrow {
+		display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s2);
+		background: var(--card); border: 1.5px solid var(--line); border-radius: var(--radius);
+		padding: var(--s3) var(--s4); min-height: var(--touch);
+	}
+	.boardrow strong { font-family: var(--serif); font-size: 1.1rem; font-weight: 600; }
+	.boardrow small { color: var(--muted); display: block; font-size: 0.85rem; }
+
+	/* ---- the phone frame ---- */
+	.phone { width: 22.5rem; max-width: 100%; margin: 0 auto; border: 1.5px solid var(--edge); border-radius: 22px; padding: var(--s3); background: var(--paper); }
+	.tabs { display: flex; gap: var(--s1); margin-bottom: var(--s3); }
+	.tabs button { flex: 1; padding: var(--s2) var(--s1); background: transparent; color: var(--muted); border-color: var(--line); font-weight: 600; }
+	.tabs button[aria-selected='true'] { background: var(--well); color: var(--ink); border-color: var(--edge); }
+
+	/* ---- the rulings ---- */
+	.rulings ol { padding-left: 1.25rem; margin: 0; }
+	.rulings li { margin-bottom: var(--s3); }
+	.where { display: grid; gap: var(--s1); margin: 0 0 var(--s4); padding: 0; list-style: none; }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header>
+	<h1>erelong look sheet</h1>
+	<p>For ruling before any screen is built (M1, question 18). It extends the look the app already has: warm paper, dark ink and one deep green, with serif headings. Nothing here is a real family's: every name is made up.</p>
+	<p class="note">Light and dark are shown side by side, so you do not need to change your system setting. The page is one file with nothing loaded from the network. Try the circle on a card, and the tabs on the phone.</p>
+</header>
+
+<section aria-labelledby="h-board">
+	<h2 id="h-board">One sample board</h2>
+	<p>What a board looks like with three columns. The line under the board's name says who can see it, as the API's <code>label</code> gives it ("Everyone", "Only me", "Shared with Jordan and Sam"). A card shows its title, then only what it has: a due date, a checklist count, who it is for.</p>
+	<div class="pair one">
+		<div class="panel" data-theme="light">
+			<p class="tag">Light</p>
+			<div class="sample"></div>
+		</div>
+		<div class="panel" data-theme="dark">
+			<p class="tag">Dark</p>
+			<div class="sample"></div>
+		</div>
+	</div>
+	<template id="board">
+		<div class="boardhead">
+			<h3>Weekend jobs</h3>
+			<span class="who">Shared with Jordan and Sam</span>
+		</div>
+		<div class="cols">
+			<div class="col">
+				<header><h4>To do</h4><span>3</span></header>
+				<div class="stack">
+					<div class="card">
+						<button class="tick" aria-label="Mark “Book the dentist” done"><span></span></button>
+						<div class="title">Book the dentist</div>
+						<div class="meta"><span class="chip over">Overdue · Mon 24 Nov</span><span class="who-dot" title="Avery">A</span></div>
+					</div>
+					<div class="card">
+						<button class="tick" aria-label="Mark “Sort the garage shelves” done"><span></span></button>
+						<div class="title">Sort the garage shelves</div>
+						<div class="meta"><span class="chip soon">Due Sat 6 Dec</span><span>2 of 5</span><span class="who-dot" title="Jordan">J</span><span class="who-dot" title="Sam">S</span></div>
+					</div>
+					<div class="card">
+						<button class="tick" aria-label="Mark “Return the ladder” done"><span></span></button>
+						<div class="title">Return the ladder</div>
+					</div>
+				</div>
+				<button class="quiet addcard">+ Add a card</button>
+			</div>
+			<div class="col">
+				<header><h4>Doing</h4><span>1</span></header>
+				<div class="stack">
+					<div class="card dragging">
+						<button class="tick" aria-label="Mark “Paint the gate” done"><span></span></button>
+						<div class="title">Paint the gate</div>
+						<div class="meta"><span class="chip">Due Sun 14 Dec</span><span class="who-dot" title="Sam">S</span></div>
+					</div>
+				</div>
+				<button class="quiet addcard">+ Add a card</button>
+			</div>
+			<div class="col">
+				<header><h4>Done</h4><span>2</span></header>
+				<div class="stack">
+					<div class="card done">
+						<button class="tick" aria-label="Reopen “Fix the porch light”"><span>✓</span></button>
+						<div class="title">Fix the porch light</div>
+					</div>
+					<div class="card done">
+						<button class="tick" aria-label="Reopen “Buy compost”"><span>✓</span></button>
+						<div class="title">Buy compost</div>
+						<div class="meta"><span class="who-dot" title="Riley">R</span></div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<p class="payoff" role="status" aria-live="polite"></p>
+	</template>
+	<p class="note">The middle card is drawn as if it were being dragged: lifted by a shadow and a slight tilt, nothing more. Every drag has a plain path too: a "Move to…" button on the card's page and the keyboard, so nothing needs a mouse.</p>
+</section>
+
+<section aria-labelledby="h-done">
+	<h2 id="h-done">Finishing a card (P5)</h2>
+	<p>Press a circle above. The card settles into the Done tint, the check fills in, and one plain line says what happened: "Done. 3 of 6 finished on this board." It is quiet on purpose: no confetti, no sound, no points. The movement is under a second and switches off for anyone who asks their device for less motion. Pressing the check on a done card reopens it.</p>
+</section>
+
+<section aria-labelledby="h-phone">
+	<h2 id="h-phone">On a phone</h2>
+	<p>Three columns will not fit a phone, so there one column shows at a time, with a strip of tabs under the board's name that holds the count. The sample is drawn at 360px wide.</p>
+	<div class="pair">
+		<div class="panel" data-theme="light"><p class="tag">Light</p><div class="phone-sample"></div></div>
+		<div class="panel" data-theme="dark"><p class="tag">Dark</p><div class="phone-sample"></div></div>
+	</div>
+	<template id="phone">
+		<div class="phone">
+			<div class="boardhead"><h3>Weekend jobs</h3><span class="who">Shared with Jordan and Sam</span></div>
+			<div class="tabs" role="tablist">
+				<button class="plain" role="tab" aria-selected="true" data-col="0">To do 3</button>
+				<button class="plain" role="tab" aria-selected="false" data-col="1">Doing 1</button>
+				<button class="plain" role="tab" aria-selected="false" data-col="2">Done 2</button>
+			</div>
+			<div class="stack panes"></div>
+		</div>
+	</template>
+</section>
+
+<section aria-labelledby="h-list">
+	<h2 id="h-list">The board list, with who can see each</h2>
+	<p>Every board says who sees it, in words, never only by an icon. The three kinds read the same way each time.</p>
+	<div class="pair">
+		<div class="panel" data-theme="light"><p class="tag">Light</p><div class="boards list"></div></div>
+		<div class="panel" data-theme="dark"><p class="tag">Dark</p><div class="boards list"></div></div>
+	</div>
+	<template id="list">
+		<div class="boardrow"><div><strong>Groceries</strong><small>Trip list · 8 open</small></div><span class="who">Everyone</span></div>
+		<div class="boardrow"><div><strong>Weekend jobs</strong><small>Board · 4 open</small></div><span class="who">Shared with Jordan and Sam</span></div>
+		<div class="boardrow"><div><strong>My own list</strong><small>Board · 2 open</small></div><span class="who">Only me</span></div>
+		<div class="row" style="margin-top:var(--s2)"><button>New board</button><button class="plain">Show hidden boards</button></div>
+	</template>
+</section>
+
+<section aria-labelledby="h-colour">
+	<h2 id="h-colour">Colour</h2>
+	<p>Each colour has one job. The green is the only accent: it marks what you can press and what is finished. Amber means "soon" and brick red means "late" or "danger"; neither is ever the only signal, since each one also says it in words ("Due Sat 6 Dec", "Overdue"). Every text pair clears 4.5 to 1 (the WCAG AA bar); the green on the Done tint is the closest, at 5.0 to 1 in dark.</p>
+	<div class="pair">
+		<div class="panel" data-theme="light"><p class="tag">Light</p><div class="swatches"></div></div>
+		<div class="panel" data-theme="dark"><p class="tag">Dark</p><div class="swatches"></div></div>
+	</div>
+	<template id="swatches">
+		<div class="sw"><i style="background:var(--paper)"></i><b>paper</b><span>the page</span></div>
+		<div class="sw"><i style="background:var(--well)"></i><b>well</b><span>a column's surface</span></div>
+		<div class="sw"><i style="background:var(--card)"></i><b>card</b><span>cards, fields</span></div>
+		<div class="sw"><i style="background:var(--ink)"></i><b>ink</b><span>text</span></div>
+		<div class="sw"><i style="background:var(--muted)"></i><b>muted</b><span>small text, dates</span></div>
+		<div class="sw"><i style="background:var(--line)"></i><b>line</b><span>quiet dividers</span></div>
+		<div class="sw"><i style="background:var(--edge)"></i><b>edge</b><span>borders you press or type in</span></div>
+		<div class="sw"><i style="background:var(--accent)"></i><b>accent</b><span>green: press, finished</span></div>
+		<div class="sw"><i style="background:var(--done-bg)"></i><b>done</b><span>a finished card</span></div>
+		<div class="sw"><i style="background:var(--soon-bg)"></i><b>soon</b><span>amber: due soon</span></div>
+		<div class="sw"><i style="background:var(--danger-bg)"></i><b>late</b><span>red: overdue, danger</span></div>
+		<div class="sw"><i style="background:var(--focus)"></i><b>focus</b><span>the ring when you tab</span></div>
+	</template>
+	<p class="note">New against what the app has today: <code>well</code>, <code>edge</code>, <code>done</code>, <code>soon</code> and the tinted backgrounds for soon and late. <code>edge</code> is stronger than <code>line</code> so that fields and buttons are findable (3 to 1 or better against what they sit on). The existing colours keep their values, except <code>muted</code>, which is a little darker in light so it holds on the column surface.</p>
+</section>
+
+<section aria-labelledby="h-type">
+	<h2 id="h-type">Type, spacing and controls</h2>
+	<div class="pair">
+		<div class="panel type" data-theme="light">
+			<p class="tag">Type</p>
+			<dl>
+				<dt>Page title</dt><dd style="font:600 1.75rem/1.25 var(--serif)">Today</dd>
+				<dt>Board title</dt><dd style="font:600 1.3rem/1.25 var(--serif)">Weekend jobs</dd>
+				<dt>Column title</dt><dd style="font:600 1.05rem/1.25 var(--serif)">To do</dd>
+				<dt>Card title</dt><dd style="font-weight:600">Sort the garage shelves</dd>
+				<dt>Body</dt><dd>Take the old paint tins to the tip on Saturday morning.</dd>
+				<dt>Small</dt><dd style="font-size:0.875rem;color:var(--muted)">Due Sat 6 Dec · 2 of 5 · added by Jordan</dd>
+			</dl>
+			<p class="note" style="margin-top:var(--s3)">Headings use the serif the app already has; everything you read or press uses the system sans-serif, so nothing is downloaded. Body text is 17px and never smaller than 14px.</p>
+		</div>
+		<div class="panel" data-theme="light">
+			<p class="tag">Spacing, shape and controls</p>
+			<div class="space">
+				<div><i style="width:.25rem;height:.25rem"></i>4</div>
+				<div><i style="width:.5rem;height:.5rem"></i>8</div>
+				<div><i style="width:.75rem;height:.75rem"></i>12</div>
+				<div><i style="width:1rem;height:1rem"></i>16</div>
+				<div><i style="width:1.5rem;height:1.5rem"></i>24</div>
+				<div><i style="width:2rem;height:2rem"></i>32</div>
+				<div><i style="width:3rem;height:3rem"></i>48</div>
+			</div>
+			<p class="note" style="margin:var(--s3) 0">One scale of seven steps for every gap and padding. Corners are 10px on cards, fields and buttons and 6px on chips. Anything you press is at least 44px tall.</p>
+			<div class="row" style="margin-bottom:var(--s3)"><button>Add a card</button><button class="quiet">Cancel</button><button class="plain">Move to…</button></div>
+			<input class="field" value="Order the compost" aria-label="Sample field">
+		</div>
+	</div>
+</section>
+
+<section class="rulings" aria-labelledby="h-rule">
+	<h2 id="h-rule">What I need from you</h2>
+	<p>Say "look approved", or list what to change. Until you do, no screen is built. These are the things I would look at hardest:</p>
+	<ol>
+		<li><strong>The palette.</strong> Is the paper, ink and green what you want the family to live in? Is the amber and red too much, or too little?</li>
+		<li><strong>The card.</strong> Is a circle on the left to finish a card right, or do you want the check on the right? Do you want people's initials, or their names written out?</li>
+		<li><strong>The payoff.</strong> Is the quiet settle and one line enough of a reward (P5), or do you want something more? I would add nothing that moves for long or makes a sound.</li>
+		<li><strong>The phone layout.</strong> One column at a time with tabs, as drawn. Or swipe between columns, which hides how many there are?</li>
+		<li><strong>The who-can-see label.</strong> Words in a small box under the board's name, as drawn. Fine on every board, including "Everyone"?</li>
+		<li><strong>Dark.</strong> It follows the device's setting and has no switch of its own. Do you want a switch?</li>
+	</ol>
+	<p class="note" style="margin-top:var(--s4)">Not drawn here, by plan: labels (they are stored and shown nowhere, ADR-009), faces showing who is looking at the board and a history of changes (ADR-007), nudges (M2). Once you rule this, it becomes an ADR and holds for every screen.</p>
+</section>
+
+</div>
+
+<script>
+	// Fill each panel from its template, then wire the sample board and the phone tabs.
+	function fill(selector, templateId) {
+		document.querySelectorAll(selector).forEach(function (host) {
+			host.appendChild(document.getElementById(templateId).content.cloneNode(true));
+		});
+	}
+	fill('.sample', 'board');
+	fill('.phone-sample', 'phone');
+	fill('.list', 'list');
+	fill('.swatches', 'swatches');
+
+	function describeBoard(sample) {
+		var cards = sample.querySelectorAll('.card');
+		var done = sample.querySelectorAll('.card.done').length;
+		return { done: done, total: cards.length };
+	}
+
+	document.querySelectorAll('.sample').forEach(function (sample) {
+		var cols = sample.querySelectorAll('.col');
+		var doneStack = cols[2].querySelector('.stack');
+		var payoff = sample.querySelector('.payoff');
+		function recount() {
+			cols.forEach(function (col) {
+				col.querySelector('header span').textContent = col.querySelectorAll('.card').length;
+			});
+		}
+		sample.addEventListener('click', function (event) {
+			var tick = event.target.closest('.tick');
+			if (!tick) return;
+			var card = tick.closest('.card');
+			var title = card.querySelector('.title').textContent;
+			if (card.classList.contains('done')) {
+				card.classList.remove('done', 'fresh');
+				tick.firstElementChild.textContent = '';
+				cols[0].querySelector('.stack').appendChild(card);
+				payoff.textContent = '“' + title + '” is open again.';
+			} else {
+				card.classList.remove('dragging');
+				card.classList.add('done', 'fresh');
+				tick.firstElementChild.textContent = '✓';
+				doneStack.insertBefore(card, doneStack.firstChild);
+				var n = describeBoard(sample);
+				payoff.textContent = 'Done. ' + n.done + ' of ' + n.total + ' finished on this board.';
+			}
+			recount();
+		});
+	});
+
+	document.querySelectorAll('.phone-sample').forEach(function (host) {
+		var tabs = host.querySelectorAll('[role=tab]');
+		var panes = host.querySelector('.panes');
+		var source = document.getElementById('board').content;
+		var cols = source.querySelectorAll('.col');
+		function show(index) {
+			tabs.forEach(function (tab, i) { tab.setAttribute('aria-selected', String(i === index)); });
+			panes.replaceChildren();
+			cols[index].querySelectorAll('.card').forEach(function (card) {
+				var copy = card.cloneNode(true);
+				copy.classList.remove('dragging');
+				panes.appendChild(copy);
+			});
+		}
+		tabs.forEach(function (tab, i) { tab.addEventListener('click', function () { show(i); }); });
+		show(0);
+	});
+</script>
+</body>
+</html>

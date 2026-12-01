@@ -22,6 +22,8 @@ The project's live state. Update it when work lands. Every claim cites at least 
 - M1 stage 1, the API, is built, reviewed and its shape approved by Chris Wells (2026-12-01, "api approved"), all switched off (`docs/arcs/m1/README.md`, "Stage 1 notes";
   `backend/src/erelong/api/boards.py`, `cards.py`, `checklists.py`, `today.py`). Stage 2 starts from
   `docs/arcs/m1/m1-PROMPT-2026-11-30-b.md` (F2 is ruled: option a, ADR-018 as written).
+- M1 stage 2 has begun: the look sheet is made and waits for Chris Wells's ruling before any screen is built
+  (`docs/arcs/m1/look-sheet.html`; Q18 in `docs/bbq/2026-11-30-m1.md`).
 - ADR-016 to ADR-023, from the M1 bbq, are ratified (`docs/decisions/INDEX.md`); stage 1 follows them. Q18's look sheet becomes an ADR once
   ruled at stage 2 (`docs/bbq/2026-11-30-m1.md`, ADR candidates).
 - Chris Wells makes `napkins/private-words.txt`, then runs `cd backend && uv run pre-commit install` to switch the
@@ -31,6 +33,8 @@ The project's live state. Update it when work lands. Every claim cites at least 
 
 ## Waiting on Chris Wells
 
+- Open `docs/arcs/m1/look-sheet.html` on gibson and say "look approved" or list changes; the six questions are at its foot.
+- Give the usage meter reading for stage 2's budget (`docs/bbq/2026-11-30-m1.md`, Budget).
 - Veto or accept the defaults the lead chose (`docs/arcs/m1/README.md`, "Stage 1 notes").
 - The privacy hook still needs the word list and `pre-commit install` (above, Next).
 
@@ -51,6 +55,7 @@ The project's live state. Update it when work lands. Every claim cites at least 
 
 ## Log
 
+- 2026-12-01: M1 stage 2 started; look sheet written and checked in headless Chromium and jsdom (`docs/arcs/m1/look-sheet.html`); waiting for the ruling.
 - 2026-12-01: Chris Wells approved the M1 API's shape after trying it on `/docs` and with curl ("api approved"); the vetoable defaults are still unanswered (`docs/arcs/m1/README.md`).
 - 2026-12-01: Chris Wells ruled F2: "let's go with a for password resets"; ADR-018 stands as written (`docs/arcs/m1/README.md`, Stage 1 notes).
 - 2026-11-30: M1 stage 1 built: boards, columns, cards (task, trip), checklists, assignees, due dates, labels
