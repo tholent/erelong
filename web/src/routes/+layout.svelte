@@ -5,12 +5,16 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { app } from '#lib/app.svelte.ts';
+	import Feature from '#lib/Feature.svelte';
 	import { showLook } from '#lib/appearance.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
 
 	const open = ['/login', '/setup', '/join'];
+
+	// A board is the one screen wider than a page of text: its columns sit side by side.
+	const wide = $derived(/^\/boards\/[^/]+\/?$/.test(page.url.pathname));
 
 	onMount(() => {
 		void app.load();
@@ -39,9 +43,14 @@
 	<title>erelong</title>
 </svelte:head>
 
-<main>
+<main class:wide>
 	<header>
 		<a class="wordmark" href="/">erelong</a>
+		{#if app.phase === 'signed-in'}
+			<Feature name="boards">
+				<nav aria-label="Main"><a href="/boards">Boards</a></nav>
+			</Feature>
+		{/if}
 	</header>
 	{#if app.phase === 'loading'}
 		<p class="hint">Loading…</p>
@@ -63,8 +72,24 @@
 		padding: 1rem 1rem 4rem;
 	}
 
+	main.wide {
+		max-width: 76rem;
+	}
+
 	header {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.5rem 1.5rem;
 		padding: 0.5rem 0 1.5rem;
+	}
+
+	nav a {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--touch);
+		color: var(--ink);
+		font-weight: 600;
 	}
 
 	.wordmark {

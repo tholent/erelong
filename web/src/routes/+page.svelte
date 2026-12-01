@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { api, browserTimezone, describe, type Member, type Role } from '#lib/api.ts';
 	import { app } from '#lib/app.svelte.ts';
+	import Feature from '#lib/Feature.svelte';
 
 	let members = $state<Member[]>([]);
 	let error = $state('');
@@ -85,6 +86,10 @@
 <p class="hint">Signed in as {me?.name}.</p>
 
 {#if error}<p class="error" role="alert">{error}</p>{/if}
+
+<Feature name="boards">
+	<p><a class="button" href="/boards">Boards</a></p>
+</Feature>
 
 <section aria-labelledby="members-heading">
 	<h2 id="members-heading">Who is here</h2>
