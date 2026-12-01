@@ -22,9 +22,8 @@ The project's live state. Update it when work lands. Every claim cites at least 
 - M1 stage 1, the API, is built, reviewed and its shape approved by Chris Wells (2026-12-01, "api approved"), all switched off (`docs/arcs/m1/README.md`, "Stage 1 notes";
   `backend/src/erelong/api/boards.py`, `cards.py`, `checklists.py`, `today.py`). Stage 2 starts from
   `docs/arcs/m1/m1-PROMPT-2026-11-30-b.md` (F2 is ruled: option a, ADR-018 as written).
-- M1 stage 2 has begun: the look sheet's second draft (per-person look, accent and light/dark/auto; coloured
-  initials; a swipe menu on the phone) waits for Chris Wells's "look approved" before any screen is built
-  (`docs/arcs/m1/look-sheet.html`; Stage 2 notes in `docs/arcs/m1/README.md`). Profile pictures are stage 4.
+- M1 stage 2: the look is approved (Chris Wells, 2026-12-01, "look approved") and written as ADR-024, proposed (`docs/decisions/ADR-024-the-look-of-erelong.md`); the screens
+  are built behind switches (`docs/arcs/m1/README.md`, Stage 2 notes). Profile pictures are stage 4.
 - ADR-016 to ADR-023, from the M1 bbq, are ratified (`docs/decisions/INDEX.md`); stage 1 follows them. Q18's look sheet becomes an ADR once
   ruled at stage 2 (`docs/bbq/2026-11-30-m1.md`, ADR candidates).
 - Chris Wells makes `napkins/private-words.txt`, then runs `cd backend && uv run pre-commit install` to switch the
@@ -34,8 +33,7 @@ The project's live state. Update it when work lands. Every claim cites at least 
 
 ## Waiting on Chris Wells
 
-- Open `docs/arcs/m1/look-sheet.html` on gibson again; answer its two questions (the looks and accents offered; swipe
-  menu on the phone only, or everywhere) and say "look approved" or list changes.
+- Ratify ADR-024 (the look), or say what to change.
 - Give the usage meter reading for stage 2's budget (`docs/bbq/2026-11-30-m1.md`, Budget).
 - Veto or accept the defaults the lead chose (`docs/arcs/m1/README.md`, "Stage 1 notes").
 - The privacy hook still needs the word list and `pre-commit install` (above, Next).
@@ -57,6 +55,7 @@ The project's live state. Update it when work lands. Every claim cites at least 
 
 ## Log
 
+- 2026-12-01: Chris Wells: "look approved"; ADR-024 drafted with makeadr (proposed); stage 2 screens begin.
 - 2026-12-01: Chris Wells ruled on the first look sheet (quoted in `docs/arcs/m1/README.md`, Stage 2 notes): customizable per person, pictures drawn but built in stage 4, swipe menu, light/dark/auto; second draft made and checked.
 - 2026-12-01: M1 stage 2 started; look sheet written and checked in headless Chromium and jsdom (`docs/arcs/m1/look-sheet.html`); waiting for the ruling.
 - 2026-12-01: Chris Wells approved the M1 API's shape after trying it on `/docs` and with curl ("api approved"); the vetoable defaults are still unanswered (`docs/arcs/m1/README.md`).

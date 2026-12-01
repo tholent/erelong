@@ -28,3 +28,4 @@ change the ADR and run the script again. An ADR's own header outranks this table
 | [ADR-021](ADR-021-playwright-browser-tests.md) | A few key journeys are tested in a real browser with Playwright, in CI, against the built image | process | accepted | not started |
 | [ADR-022](ADR-022-arcs-folder.md) | Each multi-session arc keeps its board and prompts in `docs/arcs/<milestone>/` | process | accepted | landed |
 | [ADR-023](ADR-023-today-order-before-nudges.md) | Until nudges arrive, Today shows a member's assigned cards by due date, then newest | design | accepted | not started |
+| [ADR-024](ADR-024-the-look-of-erelong.md) | erelong's look: warm paper and one accent, each person's own look, light or dark, and a swipe menu to move a card on a phone | design | proposed | not started |
