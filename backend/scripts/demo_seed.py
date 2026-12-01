@@ -1,0 +1,136 @@
+"""Fill a fresh erelong with made-up data to look at (made-up names only, P9; never run this
+against the family's real server).
+
+    uv run python scripts/demo_seed.py --code 7QMW-X2K9-PD4T            # http://localhost:8000
+    uv run python scripts/demo_seed.py --code ... --base http://gibson:8000
+
+It uses only the public API. Start the server first with
+``ERELONG_FEATURES=boards,cards,appearance``; the setup code is in the server's log. Sign in
+afterwards as Robin, with the password printed at the end.
+"""
+
+import argparse
+import json
+import sys
+import urllib.error
+import urllib.request
+from datetime import UTC, datetime, timedelta
+from http.cookiejar import CookieJar
+from typing import Any
+
+PASSWORD = "a long password here"  # noqa: S105 (made up, for a throwaway demo)
+
+
+class Client:
+    def __init__(self, base: str) -> None:
+        if not base.startswith(("http://", "https://")):
+            sys.exit("--base must start with http:// or https://")
+        self.base = base.rstrip("/")
+        self.opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(CookieJar()))
+
+    def call(self, method: str, path: str, body: dict[str, Any] | None = None) -> Any:
+        request = urllib.request.Request(  # noqa: S310 (scheme checked in __init__)
+            self.base + path,
+            method=method,
+            data=None if body is None else json.dumps(body).encode(),
+            headers={"Content-Type": "application/json", "Origin": self.base},
+        )
+        try:
+            with self.opener.open(request) as response:
+                text = response.read()
+        except urllib.error.HTTPError as problem:
+            sys.exit(f"{method} {path} gave {problem.code}: {problem.read().decode()[:300]}")
+        return json.loads(text) if text else None
+
+
+def seed(client: Client, code: str) -> str:
+    client.call(
+        "POST",
+        "/api/v1/setup",
+        {
+            "code": code,
+            "household_name": "The Test House",
+            "name": "Robin",
+            "password": PASSWORD,
+            "tz": "UTC",
+        },
+    )
+    for name in ("Jordan", "Sam", "Quinn"):
+        client.call("POST", "/api/v1/members", {"name": name, "role": "member", "tz": "UTC"})
+    people = {m["name"]: m["id"] for m in client.call("GET", "/api/v1/members")}
+    board = client.call(
+        "POST",
+        "/api/v1/boards",
+        {
+            "name": "Weekend jobs",
+            "kind": "kanban",
+            "visibility": "shared",
+            "shared_with": [people["Jordan"], people["Sam"]],
+        },
+    )
+    columns = {c["name"]: c["id"] for c in board["columns"]}
+    now = datetime.now(UTC)
+
+    def card(
+        title: str,
+        column: str,
+        due: datetime | None = None,
+        who: tuple[str, ...] = (),
+        items: tuple[str, ...] = (),
+    ) -> None:
+        client.call(
+            "POST",
+            f"/api/v1/boards/{board['id']}/cards",
+            {
+                "title": title,
+                "column_id": columns[column],
+                "due_at": due.isoformat() if due else None,
+                "assignee_ids": [people[name] for name in who],
+                "items": list(items),
+            },
+        )
+
+    card("Book the dentist", "To do", now - timedelta(days=3), ("Robin",))
+    card(
+        "Sort the garage shelves",
+        "To do",
+        now + timedelta(days=1),
+        ("Jordan", "Sam"),
+        (
+            "Clear the floor",
+            "Label the boxes",
+            "Sweep behind the shelves",
+            "Move the paint tins",
+            "Put the tools back",
+        ),
+    )
+    card("Return the ladder", "To do")
+    card("Paint the gate", "Doing", now + timedelta(days=9), ("Sam",))
+    card("Fix the porch light", "Done")
+    card("Buy compost", "Done", None, ("Robin",))
+    client.call(
+        "POST", "/api/v1/boards", {"name": "Groceries", "kind": "lists", "visibility": "household"}
+    )
+    client.call(
+        "POST", "/api/v1/boards", {"name": "My own list", "kind": "kanban", "visibility": "private"}
+    )
+    old = client.call(
+        "POST", "/api/v1/boards", {"name": "Old plans", "kind": "kanban", "visibility": "household"}
+    )
+    client.call("PUT", f"/api/v1/boards/{old['id']}/hidden", {"hidden": True})
+    return str(board["id"])
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument("--code", required=True, help="the setup code from the server's log")
+    parser.add_argument("--base", default="http://localhost:8000", help="where erelong is running")
+    args = parser.parse_args()
+    seed(Client(args.base), args.code)
+    print(f"Made-up household ready. Sign in as Robin with the password: {PASSWORD}")
+
+
+if __name__ == "__main__":
+    main()
