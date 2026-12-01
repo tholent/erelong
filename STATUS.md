@@ -21,7 +21,7 @@ The project's live state. Update it when work lands. Every claim cites at least 
 
 - M1 stage 1, the API, is built, reviewed and its shape approved by Chris Wells (2026-12-01, "api approved"), all switched off (`docs/arcs/m1/README.md`, "Stage 1 notes";
   `backend/src/erelong/api/boards.py`, `cards.py`, `checklists.py`, `today.py`). Stage 2 starts from
-  `docs/arcs/m1/m1-PROMPT-2026-11-30-b.md` (F2 can be ruled any time before `password-reset` is switched on).
+  `docs/arcs/m1/m1-PROMPT-2026-11-30-b.md` (F2 is ruled: option a, ADR-018 as written).
 - ADR-016 to ADR-023, from the M1 bbq, are ratified (`docs/decisions/INDEX.md`); stage 1 follows them. Q18's look sheet becomes an ADR once
   ruled at stage 2 (`docs/bbq/2026-11-30-m1.md`, ADR candidates).
 - Chris Wells makes `napkins/private-words.txt`, then runs `cd backend && uv run pre-commit install` to switch the
@@ -31,9 +31,7 @@ The project's live state. Update it when work lands. Every claim cites at least 
 
 ## Waiting on Chris Wells
 
-- Rule F2 from the Opus review: an adult who sets another member's password knows it afterwards, and can sign in
-  as them (`docs/arcs/m1/README.md`, "Open for Chris Wells"; `docs/decisions/ADR-018-adult-resets-a-members-password.md`).
-- The vetoable defaults in the same notes.
+- Veto or accept the defaults the lead chose (`docs/arcs/m1/README.md`, "Stage 1 notes").
 - The privacy hook still needs the word list and `pre-commit install` (above, Next).
 
 ## Known debt
@@ -41,8 +39,8 @@ The project's live state. Update it when work lands. Every claim cites at least 
 - Host names are still opt-in: with neither `ERELONG_DOMAIN` nor `ERELONG_ALLOWED_HOSTS` set, any host name is
   accepted and a warning is logged, so a rebinding attack stays possible until the home server sets its domain
   (`backend/src/erelong/config.py`; `docs/home-server.md`, settings table).
-- The password reset and the recovery code are API only, with no page yet; `password-reset` is off until F2 is
-  ruled (`backend/src/erelong/api/household.py`, `backend/src/erelong/api/setup.py`).
+- The password reset and the recovery code are API only, with no page yet; `password-reset` is off until its
+  screen is approved (`backend/src/erelong/api/household.py`, `backend/src/erelong/api/setup.py`).
 - PostgreSQL has not been run against the M1 tables or the races; tests ran on SQLite only
   (`backend/tests/test_database.py`).
 - Passkeys come before v1.0.0 (`docs/decisions/ADR-010-stack-and-milestones-after-interviews.md`).
@@ -53,11 +51,12 @@ The project's live state. Update it when work lands. Every claim cites at least 
 
 ## Log
 
-- 2026-12-01: Chris Wells approved the M1 API's shape after trying it on `/docs` and with curl ("api approved"); F2 and the vetoable defaults are still unanswered (`docs/arcs/m1/README.md`).
+- 2026-12-01: Chris Wells approved the M1 API's shape after trying it on `/docs` and with curl ("api approved"); the vetoable defaults are still unanswered (`docs/arcs/m1/README.md`).
+- 2026-12-01: Chris Wells ruled F2: "let's go with a for password resets"; ADR-018 stands as written (`docs/arcs/m1/README.md`, Stage 1 notes).
 - 2026-11-30: M1 stage 1 built: boards, columns, cards (task, trip), checklists, assignees, due dates, labels
   stored, hide for me, done list, Today (ADR-023), id-only live events; allowed hosts from `ERELONG_DOMAIN`; an
   adult sets a member's password; `ERELONG_NEW_SETUP_CODE`; `erelong backup`; migration 0002 with an upgrade test.
-  Opus 5.5 review: no high findings; F1, F3, F4, F5 fixed (`backend/tests/test_races.py`), F2 left to Chris Wells.
+  Opus 5.5 review: no high findings; F1, F3, F4, F5 fixed (`backend/tests/test_races.py`), F2 left to Chris Wells, then ruled option a on 2026-12-01.
 - 2026-11-30: ADR-016 to ADR-023 drafted with makeadr from the M1 bbq and ratified by Chris Wells; ADR-018 amends ADR-012.
 - 2026-11-30: M1 bbq (20 questions) planned M1 as an arc of four stages; board and first prompt in `docs/arcs/m1/`.
 - 2026-11-30: Chris Wells ratified the ADR-012 amendment and ruled the pre-release version `0.0.0` until M1 is finished

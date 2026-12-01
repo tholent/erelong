@@ -34,13 +34,13 @@ Landed on main (`1effad3`; `scripts/check`: pytest 319, web 41, no FAIL). Everyt
   recorded in `STATUS.md` Log. Four are fixed with tests (`backend/tests/test_races.py`): F1 events went to the
   board's audience as first read, not as it is when sent; F3 a password change or sign-in already in flight could
   undo an adult's reset; F4 the recovery code could be spent twice by two requests together; F5 the recovery
-  code never ran out (now one hour). **F2 is open and is Chris Wells's to rule** (below).
-- **Open for Chris Wells (F2):** when an adult sets another member's password (ADR-018), the adult knows it and
+  code never ran out (now one hour). F2 was ruled by Chris Wells: option (a) (below).
+- **Ruled by Chris Wells, 2026-12-01 (F2): "let's go with a for password resets".** The question was: when an adult sets another member's password (ADR-018), the adult knows it and
   can sign in as that member later and read their private boards; nothing tells the member. Options: (a) leave it
   as ADR-018 says; (b) the reset clears the password and gives a one-time code the member uses to choose their own,
   so no adult ever knows it (the join-code machinery already does this); (c) a, plus a plain notice to the member
-  that a reset happened. Recommendation: (b), at the cost of one extra step for the member. It is an amendment to
-  ADR-018. `password-reset` stays off until ruled.
+  that a reset happened. My recommendation had been (b). Ruled (a): ADR-018 stands as written, with no amendment; the adult who sets a
+  password knows it. `password-reset` stays off like every M1 feature until its screen is approved (ADR-014).
 - **Defaulted by the lead (veto any):** no board, card or column delete in M1 (hide for me and the done list
   tidy; "delete for everyone" and trash are later, v0.3 A7); every board gets columns To do, Doing, Done whatever
   its kind (the kind only sets the default view); a card is done exactly when it is in its board's done column
@@ -56,4 +56,5 @@ Landed on main (`1effad3`; `scripts/check`: pytest 319, web 41, no FAIL). Everyt
 
 - 2026-11-30: board made by the M1 bbq.
 - 2026-11-30: stage 1 built and reviewed (lead Sonnet 5.5; four Sonnet builders; one Opus reviewer); waiting for Chris Wells to approve the API's shape on `/docs` and rule F2.
-- 2026-12-01: Chris Wells looked at the API on `/docs` and ran the curl checks; ruled: "api approved". F2 and the vetoable defaults were not answered, so they stand as open and defaulted.
+- 2026-12-01: Chris Wells looked at the API on `/docs` and ran the curl checks; ruled: "api approved". The vetoable defaults were not answered, so they stand as defaulted.
+- 2026-12-01: Chris Wells ruled F2: "let's go with a for password resets" (ADR-018 unchanged).
