@@ -1,6 +1,6 @@
 # STATUS — erelong
 
-_Last updated: 2026-11-30_
+_Last updated: 2026-12-01_
 
 The project's live state. Update it when work lands. Every claim cites at least one file that exists.
 
@@ -19,9 +19,9 @@ The project's live state. Update it when work lands. Every claim cites at least 
 
 ## Next
 
-- M1 stage 1, the API, is built and reviewed, all switched off (`docs/arcs/m1/README.md`, "Stage 1 notes";
+- M1 stage 1, the API, is built, reviewed and its shape approved by Chris Wells (2026-12-01, "api approved"), all switched off (`docs/arcs/m1/README.md`, "Stage 1 notes";
   `backend/src/erelong/api/boards.py`, `cards.py`, `checklists.py`, `today.py`). Stage 2 starts from
-  `docs/arcs/m1/m1-PROMPT-2026-11-30-b.md` once Chris Wells approves the API's shape on `/docs`.
+  `docs/arcs/m1/m1-PROMPT-2026-11-30-b.md` (F2 can be ruled any time before `password-reset` is switched on).
 - ADR-016 to ADR-023, from the M1 bbq, are ratified (`docs/decisions/INDEX.md`); stage 1 follows them. Q18's look sheet becomes an ADR once
   ruled at stage 2 (`docs/bbq/2026-11-30-m1.md`, ADR candidates).
 - Chris Wells makes `napkins/private-words.txt`, then runs `cd backend && uv run pre-commit install` to switch the
@@ -31,8 +31,6 @@ The project's live state. Update it when work lands. Every claim cites at least 
 
 ## Waiting on Chris Wells
 
-- Approve the API's shape: set `ERELONG_FEATURES=boards,cards,today,password-reset` on gibson with made-up data
-  and open `/docs` (`docs/arcs/m1/README.md`, "Stage 1 notes").
 - Rule F2 from the Opus review: an adult who sets another member's password knows it afterwards, and can sign in
   as them (`docs/arcs/m1/README.md`, "Open for Chris Wells"; `docs/decisions/ADR-018-adult-resets-a-members-password.md`).
 - The vetoable defaults in the same notes.
@@ -55,6 +53,7 @@ The project's live state. Update it when work lands. Every claim cites at least 
 
 ## Log
 
+- 2026-12-01: Chris Wells approved the M1 API's shape after trying it on `/docs` and with curl ("api approved"); F2 and the vetoable defaults are still unanswered (`docs/arcs/m1/README.md`).
 - 2026-11-30: M1 stage 1 built: boards, columns, cards (task, trip), checklists, assignees, due dates, labels
   stored, hide for me, done list, Today (ADR-023), id-only live events; allowed hosts from `ERELONG_DOMAIN`; an
   adult sets a member's password; `ERELONG_NEW_SETUP_CODE`; `erelong backup`; migration 0002 with an upgrade test.
