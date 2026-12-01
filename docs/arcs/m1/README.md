@@ -143,7 +143,7 @@ Three new switches, all off: `trips` (the trip view and "Add a trip"), `offline`
 
 **Decisions the builders and lead made (veto any):** only ticks queue offline; a stored copy is never used for a 401 or
 404; an expired login keeps the waiting ticks for the same member and a different member clears everything; the trip page
-still shows the full checklist (with its own add field) under "More about this trip"; the banner repeats nowhere on
+edits its items inside the trip list ("Edit list" swaps in the ordinary checklist; no second list below, ruled "1" by Chris Wells after his question); the banner repeats nowhere on
 the card page (the count is in the banner only); the CI `publish` job does not wait for `e2e`.
 
 **Important for the phone:** a service worker and home-screen install need an https address or `localhost`. On plain
@@ -170,3 +170,4 @@ an expired login), the service worker's rules, and the shared-phone case.
 - 2026-12-01: Chris Wells looked at the stage 2 screens: "look approved"; ratified ADR-024 ("ratified"). The builders' defaults were not vetoed, so they stand. Meter reading "current meter is 20%" (recorded in `docs/budget-calibration.md`). Stage 2 is complete; the switches stay off until he turns them on for the walkthrough.
 - 2026-12-01: stage 3 started (lead Sonnet 5.5 at high effort; `scripts/check` matched HEAD: pytest 350, web 234). Built by four workers; all switched off.
 - 2026-12-01: stage 3 committed and pushed as `7ec6d8b` after the privacy guard passed on a retry; fresh clone: web check 0 errors, 340 tests, build ok. Meter 20% to 22% (Chris Wells).
+- 2026-12-01: Chris Wells asked why the trip page listed the items twice; ruled option 1: an "Edit list" mode inside the trip list (rename, move, remove), and no second checklist below. Built; `scripts/check` web 342, e2e 4.

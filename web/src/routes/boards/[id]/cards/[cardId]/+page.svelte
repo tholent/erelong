@@ -336,7 +336,15 @@
 
 	{#if asTrip}
 		{#key card.id}
-			<TripView items={card.items} oncheck={checkItem} onadd={addItem} onnext={startNextTrip} />
+			<TripView
+				items={card.items}
+				oncheck={checkItem}
+				onadd={addItem}
+				onnext={startNextTrip}
+				onedit={editItem}
+				onremove={removeItem}
+				onmove={moveItem}
+			/>
 		{/key}
 		<h2 class="more">More about this trip</h2>
 	{/if}
@@ -376,17 +384,19 @@
 		<DueField due={card.due_at} tz={zone} onchange={saveDue} />
 	</section>
 
-	<!-- On a trip this is the place to rename, remove or reorder items; the shop view above is for ticking. -->
-	<section aria-labelledby="checklist-heading">
-		<Checklist
-			items={card.items}
-			onadd={addItem}
-			oncheck={checkItem}
-			onedit={editItem}
-			onremove={removeItem}
-			onmove={moveItem}
-		/>
-	</section>
+	<!-- A trip edits its items inside the trip list ("Edit list"); a plain card has them here. -->
+	{#if !asTrip}
+		<section aria-labelledby="checklist-heading">
+			<Checklist
+				items={card.items}
+				onadd={addItem}
+				oncheck={checkItem}
+				onedit={editItem}
+				onremove={removeItem}
+				onmove={moveItem}
+			/>
+		</section>
+	{/if}
 
 	<section>
 		<h2 id="move-heading">Move to column</h2>

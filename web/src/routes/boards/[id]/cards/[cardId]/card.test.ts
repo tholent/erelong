@@ -680,6 +680,35 @@ describe('a trip card', () => {
 		expect(goto).not.toHaveBeenCalled();
 	});
 
+	it('lists the items once: a trip has no second checklist below, a plain card does', async () => {
+		shop();
+		app.features = trips;
+		await open();
+		expect(screen.getAllByRole('checkbox', { name: 'Eggs' })).toHaveLength(1);
+		expect(screen.getAllByLabelText('Add an item')).toHaveLength(1);
+		expect(screen.queryByRole('heading', { name: 'Checklist' })).toBeNull();
+	});
+
+	it('edits the list inside the trip list: rename, reorder and remove, then back to the shop view', async () => {
+		shop();
+		app.features = trips;
+		await open();
+		await userEvent.click(within(trip()).getByRole('button', { name: 'Edit list' }));
+		expect(within(trip()).queryByRole('button', { name: 'Start the next trip' })).toBeNull();
+		await userEvent.click(within(trip()).getByRole('button', { name: 'Edit item: Eggs' }));
+		const field = within(trip()).getByRole('textbox', { name: 'Item' });
+		await userEvent.clear(field);
+		await userEvent.type(field, 'Free-range eggs{Enter}');
+		await waitFor(() => expect(server.last('PATCH', '/api/v1/cards/c1/items/t1')?.body).toEqual({ text: 'Free-range eggs' }));
+		await userEvent.click(within(trip()).getByRole('button', { name: /Move “Bread” up/ }));
+		await waitFor(() => expect(server.last('PATCH', '/api/v1/cards/c1/items/t2')?.body).toEqual({ position: 1 }));
+		await userEvent.click(within(trip()).getByRole('button', { name: /Remove “Milk”/ }));
+		await userEvent.click(within(trip()).getByRole('button', { name: 'Remove' }));
+		await waitFor(() => expect(server.count('DELETE', '/api/v1/cards/c1/items/t0')).toBe(1));
+		await userEvent.click(within(trip()).getByRole('button', { name: 'Done editing' }));
+		expect(within(trip()).getByRole('button', { name: 'Start the next trip' })).toBeInTheDocument();
+	});
+
 	it('stays on the page and says why when the server refuses', async () => {
 		shop();
 		app.features = trips;

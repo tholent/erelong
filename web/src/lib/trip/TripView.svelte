@@ -1,13 +1,17 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import type { ChecklistItem } from '#lib/api.ts';
+	import Checklist from '#lib/card/Checklist.svelte';
 	import { carryLine, splitTrip } from './helpers.ts';
 
 	let {
 		items,
 		oncheck,
 		onadd,
-		onnext
+		onnext,
+		onedit,
+		onremove,
+		onmove
 	}: {
 		items: ChecklistItem[];
 		/** Sets the state the person chose; it never flips one. */
@@ -16,12 +20,18 @@
 		onadd: (text: string) => Promise<boolean>;
 		/** Starts the next trip with this title; resolves true when it did. */
 		onnext: (title: string) => Promise<boolean>;
+		/** Editing the list, which the shop view leaves out: rename, remove and reorder. */
+		onedit: (item: ChecklistItem, text: string) => void;
+		onremove: (item: ChecklistItem) => void;
+		onmove: (item: ChecklistItem, index: number) => void;
 	} = $props();
 
 	const lists = $derived(splitTrip(items));
 	const ticked = $derived(lists.basket.length);
 	const everything = $derived(items.length > 0 && lists.left.length === 0);
 
+	let editing = $state(false);
+	let editButton = $state<HTMLButtonElement>();
 	let text = $state('');
 	let adder = $state<HTMLInputElement>();
 	let starting = $state(false);
@@ -93,8 +103,21 @@
 <section class="trip" aria-labelledby="trip-heading">
 	<div class="head">
 		<h2 id="trip-heading">Trip list</h2>
-		{#if items.length > 0}<span class="count">{ticked} of {items.length}</span>{/if}
+		<span class="side">
+			{#if items.length > 0 && !editing}<span class="count">{ticked} of {items.length}</span>{/if}
+			<button
+				type="button"
+				class="quiet edit"
+				bind:this={editButton}
+				aria-pressed={editing}
+				onclick={() => (editing = !editing)}>{editing ? 'Done editing' : 'Edit list'}</button
+			>
+		</span>
 	</div>
+
+	{#if editing}
+		<Checklist {items} {onadd} {oncheck} {onedit} {onremove} {onmove} />
+	{:else}
 
 	{#if items.length === 0}
 		<p class="hint">Nothing on the list yet.</p>
@@ -128,8 +151,9 @@
 		/>
 		<button type="submit">Add</button>
 	</form>
+	{/if}
 
-	{#if starting}
+	{#if starting && !editing}
 		<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 		<form class="next" onsubmit={start} onkeydown={escape}>
 			<label for="trip-next-title">Title of the next trip</label>
@@ -148,7 +172,7 @@
 				<button type="button" class="quiet" onclick={stop}>Not now</button>
 			</div>
 		</form>
-	{:else}
+	{:else if !editing}
 		<button type="button" class="quiet start" bind:this={startButton} onclick={open}>Start the next trip</button>
 	{/if}
 </section>
@@ -163,6 +187,16 @@
 		align-items: baseline;
 		justify-content: space-between;
 		gap: var(--s3);
+	}
+
+	.side {
+		display: flex;
+		align-items: center;
+		gap: var(--s3);
+	}
+
+	.edit {
+		min-height: var(--touch);
 	}
 
 	.count {
