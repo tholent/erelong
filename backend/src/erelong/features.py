@@ -17,11 +17,19 @@ KNOWN: dict[str, str] = {
     "today": "the Today list",
     "password-reset": "an adult setting a new password for another member (ADR-018)",
     "appearance": "each person's look and colour, ADR-024",
+    "trips": "the trip view: a shopping run to tick off in the shop, and the next trip",
+    "offline": "open trip cards and boards with no signal; ticks wait on the phone, ADR-019",
+    "install": "the manifest and service worker, so a phone can keep erelong on its home screen",
 }
 
 # A switch that only works when others are on. The server will not start with the first on and any
 # of the others off, so a half-built set of screens cannot be reached by a typo.
-REQUIRES: dict[str, tuple[str, ...]] = {"cards": ("boards",), "today": ("cards",)}
+REQUIRES: dict[str, tuple[str, ...]] = {
+    "cards": ("boards",),
+    "today": ("cards",),
+    "trips": ("cards",),
+    "offline": ("cards",),
+}
 
 
 class UnknownFeatureError(ValueError):

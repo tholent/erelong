@@ -56,7 +56,7 @@ All are environment variables, set in `docker-compose.yml`.
 | `ERELONG_ALLOWED_HOSTS` | Host names the server answers to, comma-separated, written out in full. When set, it is used instead of `ERELONG_DOMAIN` (the domain is not added to it); leave it empty to use `ERELONG_DOMAIN` | empty |
 | `ERELONG_NEW_SETUP_CODE` | Set to `true` for one start to get a new setup code in the log, when no adult can sign in (see "If something is wrong"). Remove it afterwards | off |
 | `ERELONG_TRUSTED_ORIGINS` | Extra origins allowed to make changes, for unusual proxy set-ups | empty |
-| `ERELONG_FEATURES` | Feature switches that are on, comma-separated: `boards`, `cards`, `today`, `password-reset`, `appearance` (each person's look and colour). `cards` needs `boards`, and `today` needs `cards` | none |
+| `ERELONG_FEATURES` | Feature switches that are on, comma-separated: `boards`, `cards`, `today`, `password-reset`, `appearance` (each person's look and colour), `trips` (the shopping-run view), `offline` (trip cards and boards with no signal) and `install` (a home-screen icon; needs HTTPS). `cards` needs `boards`, and `today`, `trips` and `offline` need `cards` | none |
 | `DATABASE_URL` | Use PostgreSQL instead of the built-in SQLite file, for example `postgresql://user:pass@host/erelong` | SQLite in `/data` |
 
 ## If something is wrong

@@ -15,8 +15,11 @@ def test_every_m1_switch_starts_off(household: Server) -> None:
             "appearance": False,
             "boards": False,
             "cards": False,
+            "install": False,
+            "offline": False,
             "password-reset": False,
             "today": False,
+            "trips": False,
         }
     }
 
@@ -26,7 +29,12 @@ def test_a_switch_cannot_be_on_without_the_ones_it_needs(tmp_path) -> None:  # t
         create_app(Settings(data_dir=tmp_path, features="cards"))
     with pytest.raises(MissingFeatureError, match="today needs cards"):
         create_app(Settings(data_dir=tmp_path, features="boards,today"))
+    with pytest.raises(MissingFeatureError, match="trips needs cards"):
+        create_app(Settings(data_dir=tmp_path, features="boards,trips"))
+    with pytest.raises(MissingFeatureError, match="offline needs cards"):
+        create_app(Settings(data_dir=tmp_path, features="boards,offline"))
     create_app(Settings(data_dir=tmp_path, features="boards,cards,today")).state.engine.dispose()
+    create_app(Settings(data_dir=tmp_path, features="install")).state.engine.dispose()
 
 
 def test_the_login_page_and_setup_are_not_behind_a_switch(server: Server) -> None:
