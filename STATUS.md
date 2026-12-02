@@ -38,7 +38,6 @@ The project's live state. Update it when work lands. Every claim cites at least 
 
 - Look at stage 4 on gibson (made-up data only): `ERELONG_FEATURES=boards,cards,appearance,trips,offline,install,today,views,sharing,pictures`, then `backend/scripts/demo_seed.py`; say "look approved" or list changes (`docs/arcs/m1/walkthrough-checklist.md`, section 1).
 - Follow the Caddy guide on the home server and say what is wrong in it (`docs/home-server.md`, "HTTPS with Caddy"); it has never been run.
-- Give the meter reading for the stage 4 row (`docs/budget-calibration.md`); the start reading was 40%, with another session also using the meter.
 - Say whether the web app needs a screen to change who can see a board (the API can; no screen does yet).
 - Veto or accept the defaults the lead chose (`docs/arcs/m1/README.md`, "Stage 1 notes").
 

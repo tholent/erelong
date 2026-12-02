@@ -222,3 +222,4 @@ The walkthrough checklist is `docs/arcs/m1/walkthrough-checklist.md`.
 - 2026-12-01: Chris Wells tried the column drop zone with a real mouse: "it works well". Closed.
 - 2026-12-01: Chris Wells: "Look approved" (stage 3). Stage 4 started (lead Sonnet 5.5 at high effort; `scripts/check` matched HEAD: pytest 352, web 343, e2e 4). Meter reading at start: 40% (Chris Wells: "40% usage, though I am using another session").
 - 2026-12-01: stage 4 built by three workers and committed as `7b72f00`; Opus 5.5 review found R1, R3, R2, P1 (all proved, all fixed with tests); `scripts/check` pytest 388, web 440, e2e 4. Waiting for Chris Wells's look at everything, then the walkthrough.
+- 2026-12-01: meter at the end of stage 4: 45% (Chris Wells), against 40% at the start; another session also uses the meter. Recorded in `docs/budget-calibration.md`.
