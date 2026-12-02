@@ -31,11 +31,9 @@ so it is still there next time. `docker compose down -v` deletes it.
 
 ## Before the family really uses it
 
-- **HTTPS.** Phones will not install erelong as an app, or run its notifications later, over plain `http`. Put it
-  behind a reverse proxy (Caddy, for example) that serves HTTPS. Tell erelong about the proxy with
-  `ERELONG_TRUSTED_PROXIES` in `docker-compose.yml` (the proxy's address, or its network such as
-  `172.18.0.0/16`). Without it, erelong logs a warning, every visitor looks like the proxy, and a stranger's
-  wrong guesses can lock the whole household out for a while.
+- **HTTPS.** Phones will not install erelong as an app, keep it working with no signal, or run its notifications
+  later, over plain `http`. See "HTTPS with Caddy" below: it puts erelong behind Caddy with a real certificate on
+  your own domain, on your home network only.
 - **Port.** Change `ERELONG_PORT` if 8000 is taken.
 - **Only your own network.** Do not open the port to the internet without HTTPS in front of it. Set
   `ERELONG_DOMAIN` to the one name your family uses for erelong (for example `erelong.home.example`, just the
@@ -43,6 +41,62 @@ so it is still there next time. `docker compose down -v` deletes it.
   cannot trick a device on your network into talking to it under some other name. Without it, erelong answers to
   any name and says so in its log.
 - **Backups.** See "Backups" below.
+
+## HTTPS with Caddy
+
+**Why.** A phone only installs erelong to its home screen, and only opens it with no signal, when the address is
+`https://` (or `localhost`). Over `http://<the server's address>:8000` the lists still work while the phone has a
+signal, but the "No signal" parts of the app do not. This is ADR-020.
+
+**What it is.** erelong sits behind Caddy, run from the image `ghcr.io/tholent/caddyjack`, with a real certificate for
+a name on your own domain, for example `erelong.home.example`. The certificate comes from your own internal process,
+so nothing is opened to the internet: the name works on your home network only. A VPN for use away from home comes
+later and is not part of this guide. Until then, away from home the app works only from what the phone has kept.
+
+**Not tried by the project.** No agent can reach your home server (ADR-016), and the source of the Caddy image was not
+readable when this was written, so the steps below are the plain shape of it, not a recipe that has been run. Where it
+says to follow the image's own notes, do that. If something here is wrong for the image, say so and the guide is
+corrected.
+
+1. **A name.** Make a name on your domain (say `erelong.home.example`) that points at the home server's address on
+   your home network. It must not be reachable from the internet.
+2. **Caddy.** Run `ghcr.io/tholent/caddyjack` on the same Docker network as erelong, and follow that image's own notes
+   for getting the certificate for your name. Tell it to send everything for your name to erelong, on port 8000
+   inside the network. In Caddy's own words that is one site:
+
+   ```
+   erelong.home.example {
+       reverse_proxy erelong:8000 {
+           flush_interval -1
+       }
+   }
+   ```
+
+   `flush_interval -1` sends live updates (a tick showing on the other phone) the moment they happen, instead of
+   holding them back. If the image takes its site list some other way, the three facts are the same: your name, the
+   address `erelong:8000`, and no waiting on the live updates.
+3. **Tell erelong about Caddy.** In `docker-compose.yml`, or in the `.env` file next to it:
+   - `ERELONG_DOMAIN=erelong.home.example`: erelong then answers to that name only (this closes the host-name gap
+     in STATUS, Known debt).
+   - `ERELONG_TRUSTED_PROXIES=` Caddy's address on the Docker network, or the network's range
+     (`docker network inspect <the network>` shows it, for example `172.18.0.0/16`). Without it every visitor looks
+     like Caddy, and one person's wrong guesses can lock the whole household out for a while.
+   - Leave `ERELONG_COOKIE_SECURE` at `auto`: the sign-in cookie is then marked Secure when the visit is over HTTPS.
+4. **Close the plain port.** In `docker-compose.yml` change the erelong port line to `"127.0.0.1:8000:8000"` (or remove
+   it, if Caddy reaches erelong over the Docker network), so the only way in is through Caddy.
+5. **Check it.** From a phone on the home network, open `https://erelong.home.example/healthz`. It should show the
+   version and commit with no certificate warning. Then sign in, open the account page, and under "On your phone"
+   use the steps for your phone to add erelong to the home screen.
+6. **Check it works with no signal.** Open a trip card with the phone's signal on, turn on airplane mode, close erelong
+   and open it again from the home screen: it should open, say "No signal", and let you tick items. Turn the signal
+   back on: the banner says the ticks are sent.
+
+**If the certificate is wrong or the name does not open.** Test from another device on the home network first; a name
+that only your server knows about fails on phones using a different resolver (some phones use their own private DNS).
+Turn that off for the home Wi-Fi, or make the home router's DNS answer for the name.
+
+**Updating erelong later.** Updates keep your data: every release ships a tested database migration, and
+`erelong backup` (see "Backups") is the thing to run first (ADR-017). Never start a new volume to fix a problem.
 
 ## Settings
 
@@ -56,7 +110,7 @@ All are environment variables, set in `docker-compose.yml`.
 | `ERELONG_ALLOWED_HOSTS` | Host names the server answers to, comma-separated, written out in full. When set, it is used instead of `ERELONG_DOMAIN` (the domain is not added to it); leave it empty to use `ERELONG_DOMAIN` | empty |
 | `ERELONG_NEW_SETUP_CODE` | Set to `true` for one start to get a new setup code in the log, when no adult can sign in (see "If something is wrong"). Remove it afterwards | off |
 | `ERELONG_TRUSTED_ORIGINS` | Extra origins allowed to make changes, for unusual proxy set-ups | empty |
-| `ERELONG_FEATURES` | Feature switches that are on, comma-separated: `boards`, `cards`, `today`, `password-reset`, `appearance` (each person's look and colour), `trips` (the shopping-run view), `offline` (trip cards and boards with no signal) and `install` (a home-screen icon; needs HTTPS). `cards` needs `boards`, and `today`, `trips` and `offline` need `cards` | none |
+| `ERELONG_FEATURES` | Feature switches that are on, comma-separated: `boards`, `cards`, `today`, `password-reset`, `appearance` (each person's look and colour), `trips` (the shopping-run view), `offline` (trip cards and boards with no signal), `install` (a home-screen icon; needs HTTPS), `views` (choose cards or checklist, hide for yourself, the done list), `sharing` (the "who sees what" page) and `pictures` (profile pictures). `cards` needs `boards`; `today`, `trips`, `offline` and `views` need `cards`; `sharing` needs `boards` | none |
 | `DATABASE_URL` | Use PostgreSQL instead of the built-in SQLite file, for example `postgresql://user:pass@host/erelong` | SQLite in `/data` |
 
 ## If something is wrong
@@ -94,6 +148,11 @@ It prints one line, `backup ok <path> <size> bytes`, and puts the copy in the `b
 volume (inside the container, `/data/backups/erelong-YYYYMMDD-HHMMSS.db`; the time is UTC). It checks the copy
 before it says ok, and removes it if the check fails. The file and its folder can be read only by their owner,
 because the copy holds the members' password hashes. To put the copy somewhere else, add `--to <folder>`.
+Profile pictures are files in the `pictures` folder of the data volume, not rows in the database, so when there
+are any the same command also copies them into a folder beside the database copy, with the same time in its
+name (`erelong-YYYYMMDD-HHMMSS-pictures`); with no pictures there is no such folder. To restore them, put that
+folder's files into `pictures` in the data volume, next to `erelong.db`. If you use PostgreSQL, the `pictures`
+folder is still in the data volume: copy it yourself.
 
 This works for the built-in SQLite database. If you use PostgreSQL (`DATABASE_URL`), the command says so and
 stops; back that up with `pg_dump`.

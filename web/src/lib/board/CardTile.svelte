@@ -25,7 +25,7 @@
 		card: Card;
 		boardId: string;
 		/** Name and colour for each person on the card. */
-		people: (id: string) => { name: string; color?: string };
+		people: (id: string) => { name: string; color?: string; picture?: string | null };
 		/** The columns it could move to (not the one it is in). */
 		targets: Column[];
 		/** A phone: the menu is behind the card and a swipe shows it. */
@@ -49,7 +49,7 @@
 	// With the `trips` switch off, a trip is shown like any card.
 	const trip = $derived(card.type === 'trip' && isOn(app.features, 'trips'));
 	const hasMeta = $derived(
-		trip || chip !== null || card.items_total > 0 || card.assignee_ids.length > 0
+		trip || chip !== null || card.hidden || card.items_total > 0 || card.assignee_ids.length > 0
 	);
 	let menu = $state<HTMLElement>();
 	let more = $state<HTMLElement>();
@@ -94,6 +94,7 @@
 		class="card"
 		class:done={finished}
 		class:fresh
+		class:hiddenCard={card.hidden}
 		class:dragging={lifted}
 		class:grab={!narrow && movable}
 		draggable={!narrow && movable}
@@ -122,6 +123,7 @@
 		{/if}
 		{#if hasMeta}
 			<div class="meta">
+				{#if card.hidden}<span class="chip">Hidden for you</span>{/if}
 				{#if trip}<span class="chip trip">Trip</span>{/if}
 				{#if chip}<span class="chip {chip.tone}">{chip.text}</span>{/if}
 				{#if trip}
@@ -129,7 +131,7 @@
 				{:else if card.items_total > 0}<span>{card.items_checked} of {card.items_total}</span>{/if}
 				{#each card.assignee_ids as id (id)}
 					{@const who = people(id)}
-					<Avatar name={who.name} color={who.color} />
+					<Avatar name={who.name} color={who.color} picture={who.picture} />
 				{/each}
 			</div>
 		{/if}
@@ -164,6 +166,12 @@
 		background: var(--card);
 		border: 1.5px solid var(--line);
 		border-radius: var(--radius);
+	}
+
+	/* A card you hid shows only when asked for, and then quieter than the rest. */
+	.card.hiddenCard {
+		opacity: 0.65;
+		border-style: dashed;
 	}
 
 	.card.grab {

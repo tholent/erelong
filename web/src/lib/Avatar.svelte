@@ -4,22 +4,29 @@
 	let {
 		name,
 		color,
-		size = '1.75rem'
+		size = '1.75rem',
+		picture = null
 	}: {
 		name: string;
 		/** One of the eight person colours; anything else is drawn as stone. */
 		color?: PersonColor | string;
 		/** Any CSS length. */
 		size?: string;
-		/** Reserved: a picture's address. Pictures come in stage 4 (ADR-024); nothing draws it yet. */
-		picture?: string;
+		/** The address of the person's picture (ADR-024). It fills the circle; without one, or when it will not load, the initial and colour show. */
+		picture?: string | null;
 	} = $props();
 
 	const initial = $derived([...name.trim()][0]?.toUpperCase() ?? '?');
 	const tone = $derived(isPersonColor(color) ? color : 'stone');
+
+	// The address that failed to load, so a new picture is tried afresh.
+	let failed = $state<string | null>(null);
+	const showPicture = $derived(picture && failed !== picture ? picture : null);
 </script>
 
-<span class="avatar pc-{tone}" role="img" aria-label={name} style:--size={size}>{initial}</span>
+<span class="avatar pc-{tone}" role="img" aria-label={name} style:--size={size}
+	>{#if showPicture}<img src={showPicture} alt="" draggable="false" onerror={() => (failed = showPicture)} />{:else}{initial}{/if}</span
+>
 
 <style>
 	.avatar {
@@ -36,5 +43,13 @@
 		font-weight: 600;
 		line-height: 1;
 		user-select: none;
+		overflow: hidden;
+	}
+
+	img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
 	}
 </style>

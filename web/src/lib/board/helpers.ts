@@ -107,3 +107,21 @@ function renumber(cards: Card[]): Card[] {
 			return card.position === position ? card : { ...card, position };
 		});
 }
+
+/** "Sat 6 Dec", with the year when it is not this year, in the person's own time zone; empty for no date. */
+export function doneWords(doneAt: string | null, tz: string, now: Date = new Date()): string {
+	if (!doneAt || Number.isNaN(new Date(doneAt).getTime())) return '';
+	const when = new Date(doneAt);
+	const year = (date: Date) => new Intl.DateTimeFormat('en-GB', { timeZone: tz, year: 'numeric' }).format(date);
+	const found: Record<string, string> = {};
+	for (const part of new Intl.DateTimeFormat('en-GB', {
+		timeZone: tz,
+		weekday: 'short',
+		day: 'numeric',
+		month: 'short'
+	}).formatToParts(when)) {
+		if (part.type !== 'literal') found[part.type] = part.value;
+	}
+	const day = [found.weekday, found.day, found.month].join(' ');
+	return year(when) === year(now) ? day : `${day} ${year(when)}`;
+}

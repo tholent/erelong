@@ -95,10 +95,39 @@ suite('the methods for boards, cards and looks', () => {
 		expect(sent()[1]).toBe('/api/v1/boards/b1/done?limit=10&cursor=a+b');
 	});
 
+	it('asks for Today with a limit only when given one', async () => {
+		reply(200, { cards: [], total: 0, shown: 0, more: false });
+		await api.today();
+		expect(sent()).toEqual(['GET', '/api/v1/today', undefined]);
+		await api.today(14);
+		expect(sent()).toEqual(['GET', '/api/v1/today?limit=14', undefined]);
+	});
+
 	it('reads a 204 from a delete as nothing', async () => {
 		reply(204, undefined);
 		await expect(api.deleteColumn('b1', 'col1')).resolves.toBeUndefined();
 		await expect(api.deleteItem('c1', 'i1')).resolves.toBeUndefined();
+	});
+});
+
+suite('profile pictures', () => {
+	it('sends the file itself under its own type, not as JSON', async () => {
+		reply(200, { id: 'm1', picture: '/api/v1/members/m1/picture?v=ab12cd34' });
+		const file = new File([new Uint8Array(10)], 'me.webp', { type: 'image/webp' });
+		const member = await api.setPicture('m1', file);
+		expect(member.picture).toBe('/api/v1/members/m1/picture?v=ab12cd34');
+		const [path, init] = vi.mocked(fetch).mock.calls[0];
+		expect(path).toBe('/api/v1/members/m1/picture');
+		expect(init?.method).toBe('PUT');
+		expect(init?.body).toBe(file);
+		expect(init?.headers).toEqual({ 'Content-Type': 'image/webp' });
+	});
+
+	it('removes a picture and reads the 204 as nothing', async () => {
+		reply(204, undefined);
+		await expect(api.removePicture('m1')).resolves.toBeUndefined();
+		const [path, init] = vi.mocked(fetch).mock.calls[0];
+		expect([path, init?.method, init?.body]).toEqual(['/api/v1/members/m1/picture', 'DELETE', undefined]);
 	});
 });
 

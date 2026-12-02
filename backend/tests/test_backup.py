@@ -2,17 +2,23 @@
 
 import os
 import re
+import shutil
 import sqlite3
 import stat
 from collections.abc import Callable
 from datetime import UTC, datetime
+from io import BytesIO
 from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
+from PIL import Image
 
 from erelong import backup
+from erelong.app import create_app
 from erelong.cli import main
-from tests.conftest import PASSWORD, Server, add_member, join
+from erelong.config import Settings
+from tests.conftest import ORIGIN, PASSWORD, Server, add_member, join
 
 pytestmark = pytest.mark.skipif(
     bool(os.environ.get("ERELONG_TEST_DATABASE_URL")), reason="backup is for the SQLite file"
@@ -219,3 +225,107 @@ def test_a_copy_that_fails_the_integrity_check_is_removed_and_refused(
     assert (code, out) == (1, "")
     assert "integrity check" in err
     assert list((tmp_path / "backups").iterdir()) == []
+
+
+# --- profile pictures are files, so a backup carries them too ----------------------------------
+
+
+def _picture_family(make_server: Callable[..., Server]) -> tuple[Server, str, bytes]:
+    """A household with the pictures switch on; Robin has a picture. Returns the server, Robin's
+    id and the bytes the server serves for that picture."""
+    server = make_server(features="pictures")
+    done = server.client.post(
+        "/api/v1/setup",
+        json={
+            "code": server.code,
+            "household_name": "The Test House",
+            "name": "Robin",
+            "password": PASSWORD,
+        },
+    )
+    assert done.status_code == 201
+    robin = str(done.json()["member"]["id"])
+    out = BytesIO()
+    Image.new("RGB", (120, 90), (20, 140, 90)).save(out, "PNG")
+    sent = server.client.put(
+        f"/api/v1/members/{robin}/picture",
+        content=out.getvalue(),
+        headers={"Content-Type": "image/png"},
+    )
+    assert sent.status_code == 200, sent.text
+    served = server.client.get(f"/api/v1/members/{robin}/picture")
+    assert served.status_code == 200
+    return server, robin, served.content
+
+
+def test_a_backup_carries_the_pictures_in_a_private_folder_beside_the_copy(
+    make_server: Callable[..., Server], tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _, robin, served = _picture_family(make_server)
+    code, out, err = run(capsys)
+    assert (code, err) == (0, "")
+    found = LINE.fullmatch(out.rstrip("\n"))
+    assert found, out  # still the one line
+    assert out.count("\n") == 1
+    copy = Path(found["path"])
+    folder = copy.with_name(f"{copy.stem}-pictures")
+    assert sorted(path.name for path in copy.parent.iterdir()) == sorted([copy.name, folder.name])
+    assert stat.S_IMODE(folder.stat().st_mode) == 0o700
+    assert [path.name for path in folder.iterdir()] == [f"{robin}.webp"]
+    assert stat.S_IMODE((folder / f"{robin}.webp").stat().st_mode) == 0o600
+    assert (folder / f"{robin}.webp").read_bytes() == served
+
+
+def test_a_folder_of_nothing_but_leftovers_makes_no_pictures_copy(
+    family_data: Server, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    folder = tmp_path / "pictures"
+    folder.mkdir(mode=0o700)
+    (folder / ".halfway.tmp").write_bytes(b"not a picture yet")
+    _, out, _ = run(capsys)
+    copy = Path(str(LINE.fullmatch(out.rstrip("\n"))["path"]))  # type: ignore[index]
+    assert [path.name for path in copy.parent.iterdir()] == [copy.name]
+
+
+def test_a_failed_backup_leaves_no_pictures_copy_behind(
+    make_server: Callable[..., Server],
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _picture_family(make_server)
+
+    def fail(*args: object, **kwargs: object) -> None:
+        raise OSError("the disk is full")
+
+    monkeypatch.setattr(os, "fdopen", fail)
+    code, out, err = run(capsys)
+    assert (code, out) == (1, "")
+    assert "disk is full" in err
+    assert list((tmp_path / "backups").iterdir()) == []
+
+
+def test_restoring_a_backup_into_a_fresh_data_folder_brings_the_picture_back(
+    make_server: Callable[..., Server], tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _, robin, served = _picture_family(make_server)
+    _, out, _ = run(capsys)
+    copy = Path(str(LINE.fullmatch(out.rstrip("\n"))["path"]))  # type: ignore[index]
+
+    # The restore of docs/home-server.md: the database copy becomes erelong.db, the pictures copy
+    # becomes the pictures folder, in a data folder that has nothing else in it.
+    fresh = tmp_path / "new-volume"
+    fresh.mkdir()
+    shutil.copyfile(copy, fresh / "erelong.db")
+    shutil.copytree(copy.with_name(f"{copy.stem}-pictures"), fresh / "pictures")
+
+    app = create_app(Settings(data_dir=fresh, features=["pictures"]))
+    with TestClient(app, base_url=ORIGIN) as client:
+        login = client.post("/api/v1/auth/login", json={"name": "Robin", "password": PASSWORD})
+        assert login.status_code == 200
+        address = login.json()["member"]["picture"]
+        assert address and address.startswith(f"/api/v1/members/{robin}/picture?v=")
+        got = client.get(address)
+        assert got.status_code == 200
+        assert got.content == served
+        assert Image.open(BytesIO(got.content)).size == (256, 256)

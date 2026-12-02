@@ -5,8 +5,8 @@ against the family's real server).
     uv run python scripts/demo_seed.py --code ... --base http://gibson:8000
 
 It uses only the public API. Start the server first with
-``ERELONG_FEATURES=boards,cards,appearance,trips``; the setup code is in the server's log. Sign in
-afterwards as Robin, with the password printed at the end.
+``ERELONG_FEATURES=boards,cards,appearance,trips,today``; the setup code is in the server's log.
+Sign in afterwards as Robin, with the password printed at the end.
 """
 
 import argparse
@@ -90,12 +90,19 @@ def seed(client: Client, code: str) -> str:
             },
         )
 
+    # Robin's own list for Today: overdue, due today, due later, and undated (nine open in all, so
+    # Today shows seven and "Show more" has two more).
     card("Book the dentist", "To do", now - timedelta(days=3), ("Robin",))
+    card("Call the plumber", "To do", now - timedelta(days=1), ("Robin",))
+    card("Renew the library books", "Doing", now.replace(hour=23, minute=59), ("Robin",))
+    card("Water the plants", "To do", None, ("Robin",))
+    card("Order the new curtains", "To do", None, ("Robin", "Sam"))
+    card("Clean the gutters", "Doing", now + timedelta(days=12), ("Robin",))
     card(
         "Sort the garage shelves",
         "To do",
         now + timedelta(days=1),
-        ("Jordan", "Sam"),
+        ("Robin", "Jordan", "Sam"),
         (
             "Clear the floor",
             "Label the boxes",
@@ -104,7 +111,7 @@ def seed(client: Client, code: str) -> str:
             "Put the tools back",
         ),
     )
-    card("Return the ladder", "To do")
+    card("Return the ladder", "To do", None, ("Robin",))
     card("Paint the gate", "Doing", now + timedelta(days=9), ("Sam",))
     card("Fix the porch light", "Done")
     card("Buy compost", "Done", None, ("Robin",))
@@ -118,6 +125,8 @@ def seed(client: Client, code: str) -> str:
         {
             "title": "Saturday shop",
             "type": "trip",
+            "due_at": (now + timedelta(days=2)).isoformat(),
+            "assignee_ids": [people["Robin"]],
             "items": [
                 "Milk",
                 "Brown bread",

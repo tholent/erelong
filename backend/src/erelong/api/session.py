@@ -31,9 +31,13 @@ def client_key(request: Request) -> str:
     return request.client.host if request.client else "unknown"
 
 
-def _me(db: Db, member: Member) -> MeOut:
+def _pictures_on(request: Request) -> bool:
+    return bool(request.app.state.features.is_on("pictures"))
+
+
+def _me(request: Request, db: Db, member: Member) -> MeOut:
     household = db.get_one(Household, member.household_id)
-    return MeOut.of(member, household)
+    return MeOut.of(member, household, pictures=_pictures_on(request))
 
 
 def wait_problem(seconds: int) -> Problem:
@@ -70,7 +74,7 @@ def login(body: LoginIn, request: Request, response: Response, db: Db) -> MeOut:
     pair[0].reset(pair[1])
     start_session(db, member, request, response)
     db.commit()
-    return _me(db, member)
+    return _me(request, db, member)
 
 
 @router.post("/logout", status_code=204)
@@ -86,8 +90,8 @@ def logout(request: Request, response: Response, db: Db) -> None:
 
 
 @router.get("/me")
-def me(member: CurrentMember, db: Db) -> MeOut:
-    return _me(db, member)
+def me(request: Request, member: CurrentMember, db: Db) -> MeOut:
+    return _me(request, db, member)
 
 
 @router.put("/me/appearance", dependencies=[Depends(require_feature("appearance"))])
@@ -99,11 +103,11 @@ def set_appearance(body: Appearance, member: CurrentMember, db: Db) -> Appearanc
 
 
 @router.put("/me/color", dependencies=[Depends(require_feature("appearance"))])
-def set_color(body: ColorIn, member: CurrentMember, db: Db) -> MemberOut:
+def set_color(body: ColorIn, request: Request, member: CurrentMember, db: Db) -> MemberOut:
     """The colour beside your initial. Two people may choose the same one."""
     member.color = body.color
     db.commit()
-    return MemberOut.of(member)
+    return MemberOut.of(member, pictures=_pictures_on(request))
 
 
 @router.post("/password", status_code=204)

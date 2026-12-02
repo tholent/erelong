@@ -31,7 +31,7 @@
 				disabled={blocked}
 				onclick={() => ontoggle(member)}
 			>
-				<span aria-hidden="true"><Avatar name={member.name} color={member.color} /></span>
+				<span aria-hidden="true"><Avatar name={member.name} color={member.color} picture={member.picture} /></span>
 				<span class="name">{member.name}</span>
 				{#if on}<span class="mark" aria-hidden="true">✓</span>{/if}
 				{#if blocked}<span class="why">cannot see this board</span>{/if}

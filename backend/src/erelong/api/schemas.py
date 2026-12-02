@@ -68,9 +68,14 @@ class MemberOut(BaseModel):
     color: Colour
     # True until the person has used their join code and chosen a password.
     pending: bool
+    # Where the person's picture is (with a stamp that changes when they change it); the initial and
+    # colour stand in when it is null. Always null while the "pictures" switch is off.
+    picture: str | None = None
 
     @classmethod
-    def of(cls, member: Member) -> MemberOut:
+    def of(cls, member: Member, *, pictures: bool = False) -> MemberOut:
+        """``pictures`` says whether the switch is on; it is off unless the caller says so."""
+        stamp = member.picture_stamp if pictures else None
         return cls(
             id=member.id,
             name=member.name,
@@ -78,6 +83,7 @@ class MemberOut(BaseModel):
             tz=member.tz,
             color=member.color,
             pending=member.password_hash is None,
+            picture=f"/api/v1/members/{member.id}/picture?v={stamp}" if stamp else None,
         )
 
 
@@ -88,9 +94,9 @@ class MeOut(BaseModel):
     appearance: Appearance
 
     @classmethod
-    def of(cls, member: Member, household: Household) -> MeOut:
+    def of(cls, member: Member, household: Household, *, pictures: bool = False) -> MeOut:
         return cls(
-            member=MemberOut.of(member),
+            member=MemberOut.of(member, pictures=pictures),
             household=HouseholdOut(id=household.id, name=household.name),
             appearance=Appearance.of(member),
         )

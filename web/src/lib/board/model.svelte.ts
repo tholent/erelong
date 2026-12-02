@@ -12,7 +12,7 @@ import {
 import { read } from '#lib/offline/index.ts';
 import { finishedLine, inColumn, moveLocally } from './helpers.ts';
 
-/** How many finished cards the board asks for; the full list is a page of its own (stage 4). */
+/** How many finished cards the board asks for; the full list is a page of its own (`/boards/<id>/done`). */
 const DONE_SHOWN = 100;
 
 export type BoardPhase = 'loading' | 'ready' | 'missing' | 'error';
@@ -36,6 +36,8 @@ export class BoardModel {
 	fresh = $state<string | null>(null);
 	/** A problem with the last change, in plain words. */
 	problem = $state('');
+	/** Show the cards you hid for yourself too (the `views` switch). */
+	showHidden = $state(false);
 	private turn = 0;
 
 	constructor(
@@ -56,21 +58,26 @@ export class BoardModel {
 		return inColumn({ open: this.open, done: this.done }, column);
 	}
 
-	person(id: string): { name: string; color?: Member['color'] } {
+	person(id: string): { name: string; color?: Member['color']; picture?: string | null } {
 		const member = this.members.find((one) => one.id === id);
-		if (member) return { name: member.name, color: member.color };
+		if (member) return { name: member.name, color: member.color, picture: member.picture };
 		return { name: this.board?.sees.find((one) => one.id === id)?.name ?? 'Someone' };
 	}
 
 	async load(): Promise<void> {
 		const turn = ++this.turn;
+		const hidden = this.showHidden;
 		try {
 			const [board, members, open, finished] = await Promise.all([
 				read(`board:${this.id}`, () => api.board(this.id)),
 				read('members', () => api.members()),
-				this.withCards ? read(`board:${this.id}:cards`, () => api.cards(this.id)) : Promise.resolve([] as Card[]),
 				this.withCards
-					? read(`board:${this.id}:done`, () => api.doneList(this.id, { limit: DONE_SHOWN }))
+					? read(`board:${this.id}:cards${hidden ? ':all' : ''}`, () => api.cards(this.id, hidden))
+					: Promise.resolve([] as Card[]),
+				this.withCards
+					? read(`board:${this.id}:done${hidden ? ':all' : ''}`, () =>
+							api.doneList(this.id, { limit: DONE_SHOWN, includeHidden: hidden })
+						)
 					: Promise.resolve({ cards: [] as Card[], next_cursor: null })
 			]);
 			if (turn !== this.turn) return; // a newer answer is on its way, or already here
@@ -158,13 +165,26 @@ export class BoardModel {
 		await this.load();
 	}
 
-	async chooseView(view: BoardView): Promise<void> {
+	/** `null` goes back to the view the board's kind gives; `say` also puts a plain line on screen. */
+	async chooseView(view: BoardView | null, say = false): Promise<void> {
 		this.problem = '';
 		try {
 			const changed = await api.chooseView(this.id, view);
 			if (this.board) this.board = { ...this.board, view: changed.view };
+			if (say) {
+				this.payoff =
+					view === null
+						? 'Back to the board’s own view. Only you see it this way.'
+						: 'Only you see the board this way, on every device.';
+			}
 		} catch (error) {
 			this.problem = describe(error);
 		}
+	}
+
+	/** Show or leave out the cards you hid for yourself, and look again. */
+	async setShowHidden(on: boolean): Promise<void> {
+		this.showHidden = on;
+		await this.load();
 	}
 }

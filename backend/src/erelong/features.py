@@ -20,6 +20,9 @@ KNOWN: dict[str, str] = {
     "trips": "the trip view: a shopping run to tick off in the shop, and the next trip",
     "offline": "open trip cards and boards with no signal; ticks wait on the phone, ADR-019",
     "install": "the manifest and service worker, so a phone can keep erelong on its home screen",
+    "views": "the screens to choose cards or checklist, hide for yourself, and the done list",
+    "sharing": "the 'who sees what' page for boards",
+    "pictures": "profile pictures: upload, storage and showing them beside a name",
 }
 
 # A switch that only works when others are on. The server will not start with the first on and any
@@ -29,6 +32,8 @@ REQUIRES: dict[str, tuple[str, ...]] = {
     "today": ("cards",),
     "trips": ("cards",),
     "offline": ("cards",),
+    "views": ("cards",),
+    "sharing": ("boards",),
 }
 
 

@@ -3,15 +3,20 @@
 It uses SQLite's own online backup, so the server can keep running and the copy is a single
 moment's state: a write that is still in progress is either all in the copy or not in it at all.
 The copy holds password hashes, so the file is private to its owner.
+
+Profile pictures are files, not rows, so when there are any they are copied too: a folder next to
+the database copy, named after it (``erelong-<time>-pictures``). With no pictures, no folder.
 """
 
 import os
+import shutil
 import sqlite3
 from datetime import UTC, datetime
 from pathlib import Path
 
 from sqlalchemy.engine import make_url
 
+from erelong import pictures
 from erelong.config import Settings
 
 BACKUP_DIR_MODE = 0o700
@@ -50,9 +55,38 @@ def _integrity_ok(path: Path) -> bool:
         connection.close()
 
 
+def _copy_pictures(settings: Settings, copy: Path) -> None:
+    """Copies the picture files beside the database copy, if there are any. Half-written files
+    (the dot-named temporary ones) are left out; each copy is private from its first byte."""
+    files = sorted(
+        path
+        for path in pictures.folder(settings).glob(f"*{pictures.SUFFIX}")
+        if not path.name.startswith(".")
+    )
+    if not files:
+        return
+    target = copy.with_name(f"{copy.stem}-pictures")
+    target.mkdir(mode=BACKUP_DIR_MODE)
+    try:
+        target.chmod(BACKUP_DIR_MODE)
+        for picture in files:
+            try:
+                data = picture.read_bytes()
+            except FileNotFoundError:  # removed this very moment
+                continue
+            descriptor = os.open(
+                target / picture.name, os.O_WRONLY | os.O_CREAT | os.O_EXCL, BACKUP_FILE_MODE
+            )
+            with os.fdopen(descriptor, "wb") as handle:
+                handle.write(data)
+    except BaseException:
+        shutil.rmtree(target, ignore_errors=True)
+        raise
+
+
 def make_backup(settings: Settings, to: Path | None = None) -> tuple[Path, int]:
-    """Copies the database into ``to`` (default: ``backups`` in the data folder). Returns the
-    file's path and its size in bytes."""
+    """Copies the database into ``to`` (default: ``backups`` in the data folder), and the picture
+    files beside it when there are any. Returns the database copy's path and its size in bytes."""
     source = _source(settings)
     folder = (to if to is not None else settings.data_dir / "backups").resolve()
     folder.mkdir(mode=BACKUP_DIR_MODE, parents=True, exist_ok=True)
@@ -82,6 +116,7 @@ def make_backup(settings: Settings, to: Path | None = None) -> tuple[Path, int]:
             raise BackupError(
                 f"The copy at {target} failed SQLite's integrity check, so it was removed."
             )
+        _copy_pictures(settings, target)
     except BaseException:
         target.unlink(missing_ok=True)
         for extra in ("-wal", "-shm", "-journal"):

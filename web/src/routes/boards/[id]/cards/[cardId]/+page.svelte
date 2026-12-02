@@ -137,6 +137,7 @@
 
 	const finished = $derived(card?.status === 'done');
 	const columns = $derived(board?.columns ?? []);
+	const viewsOn = $derived(isOn(app.features, 'views'));
 	const hasDoneColumn = $derived(columns.some((column) => column.is_done));
 
 	/** How many cards on the board are finished, and how many there are. */
@@ -411,12 +412,22 @@
 	<section aria-labelledby="hide-heading">
 		<h2 id="hide-heading">For you only</h2>
 		<p class="hint">
-			{card.hidden
-				? 'This card is hidden from your view of the board. Nobody else is told.'
-				: 'Hide it to stop seeing it on the board. Nobody else is told.'}
+			{#if viewsOn}
+				{card.hidden
+					? 'You hid this card. Only you stop seeing it. Everyone else still does.'
+					: 'Hide it to stop seeing it on the board. Only you stop seeing it. Everyone else still does.'}
+			{:else}
+				{card.hidden
+					? 'This card is hidden from your view of the board. Nobody else is told.'
+					: 'Hide it to stop seeing it on the board. Nobody else is told.'}
+			{/if}
 		</p>
 		<button type="button" class="quiet" onclick={() => hide(!card?.hidden)}>
-			{card.hidden ? 'Show again' : 'Hide for me'}
+			{#if viewsOn}
+				{card.hidden ? 'Show this card again' : 'Hide this card from me'}
+			{:else}
+				{card.hidden ? 'Show again' : 'Hide for me'}
+			{/if}
 		</button>
 	</section>
 {/if}

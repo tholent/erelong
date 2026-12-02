@@ -1148,6 +1148,17 @@
             "title": "Pending",
             "type": "boolean"
           },
+          "picture": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Picture"
+          },
           "role": {
             "enum": [
               "adult",
@@ -3369,6 +3380,142 @@
         "summary": "Reset Password",
         "tags": [
           "household"
+        ]
+      }
+    },
+    "/api/v1/members/{member_id}/picture": {
+      "delete": {
+        "description": "Takes your picture away; the initial and colour show again.",
+        "operationId": "delete_picture_api_v1_members__member_id__picture_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "title": "Member Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Picture",
+        "tags": [
+          "pictures"
+        ]
+      },
+      "get": {
+        "operationId": "get_picture_api_v1_members__member_id__picture_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "title": "Member Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/webp": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Picture",
+        "tags": [
+          "pictures"
+        ]
+      },
+      "put": {
+        "description": "Sets your picture from the raw bytes of a JPEG, PNG or WebP image, at most 1 MiB. It is\nchecked, cut to a centred square and saved again at 256 by 256, which drops the camera's\nextra data (such as where it was taken).",
+        "operationId": "put_picture_api_v1_members__member_id__picture_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "title": "Member Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "image/jpeg": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            },
+            "image/png": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            },
+            "image/webp": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Picture",
+        "tags": [
+          "pictures"
         ]
       }
     },

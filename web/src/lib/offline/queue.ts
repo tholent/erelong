@@ -46,6 +46,13 @@ export async function forCard(cardId: string): Promise<Tick[]> {
 	return (await waiting()).filter((tick) => tick.cardId === cardId);
 }
 
+/** The waiting ticks, grouped by the card they are for (in the order made). */
+export async function waitingByCard(): Promise<Map<string, Tick[]>> {
+	const found = new Map<string, Tick[]>();
+	for (const tick of await waiting()) found.set(tick.cardId, [...(found.get(tick.cardId) ?? []), tick]);
+	return found;
+}
+
 /** Takes a tick out once it is dealt with, unless the person has ticked that item again meanwhile. */
 export async function settle(tick: Tick): Promise<void> {
 	await transact([stores.queue], 'readwrite', async (tx) => {

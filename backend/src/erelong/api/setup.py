@@ -66,7 +66,7 @@ def setup(body: SetupIn, request: Request, response: Response, db: Db) -> MeOut:
     start_session(db, member, request, response)
     db.commit()
     code.retire()
-    return MeOut.of(member, household)
+    return MeOut.of(member, household, pictures=bool(request.app.state.features.is_on("pictures")))
 
 
 @router.post("/recover", status_code=204)

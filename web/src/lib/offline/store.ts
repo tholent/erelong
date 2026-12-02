@@ -4,7 +4,8 @@
  *
  * It holds a copy of `me` and the switches (so the app can start with no signal), the board
  * list, and for each board and card the person has opened: the board, its open and finished
- * cards, the household, and the card. Never a password, a code or a token. It is capped:
+ * cards, the household, and the card, and Today's last list (one entry, no cap of its own).
+ * Never a password, a code or a token. It is capped:
  * the 10 most recently opened boards and the 30 most recently opened cards stay; the least
  * recently used go first. Every entry says when it was saved. One member owns it: when a
  * different member signs in, everything is deleted first.
@@ -156,6 +157,14 @@ export async function get<T>(key: string): Promise<Saved<T> | null> {
 		if (!entry) return null;
 		table.put({ ...entry, touched: stamp() });
 		return { value: entry.value as T, savedAt: entry.savedAt };
+	}, null);
+}
+
+/** The saved copy, or null, without counting as use (so looking at one does not keep it past a cap). */
+export async function peek<T>(key: string): Promise<Saved<T> | null> {
+	return transact([ENTRIES], 'readonly', async (tx) => {
+		const entry = (await wrap(tx.objectStore(ENTRIES).get(key))) as Entry | undefined;
+		return entry ? { value: entry.value as T, savedAt: entry.savedAt } : null;
 	}, null);
 }
 

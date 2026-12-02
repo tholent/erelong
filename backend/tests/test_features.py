@@ -18,8 +18,11 @@ def test_every_m1_switch_starts_off(household: Server) -> None:
             "install": False,
             "offline": False,
             "password-reset": False,
+            "pictures": False,
+            "sharing": False,
             "today": False,
             "trips": False,
+            "views": False,
         }
     }
 
@@ -33,6 +36,11 @@ def test_a_switch_cannot_be_on_without_the_ones_it_needs(tmp_path) -> None:  # t
         create_app(Settings(data_dir=tmp_path, features="boards,trips"))
     with pytest.raises(MissingFeatureError, match="offline needs cards"):
         create_app(Settings(data_dir=tmp_path, features="boards,offline"))
+    with pytest.raises(MissingFeatureError, match="views needs cards"):
+        create_app(Settings(data_dir=tmp_path, features="boards,views"))
+    with pytest.raises(MissingFeatureError, match="sharing needs boards"):
+        create_app(Settings(data_dir=tmp_path, features="sharing"))
+    create_app(Settings(data_dir=tmp_path, features="pictures")).state.engine.dispose()
     create_app(Settings(data_dir=tmp_path, features="boards,cards,today")).state.engine.dispose()
     create_app(Settings(data_dir=tmp_path, features="install")).state.engine.dispose()
 

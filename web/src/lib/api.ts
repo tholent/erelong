@@ -12,6 +12,8 @@ export interface Member {
 	color: PersonColor;
 	/** True until the person has used their join code and chosen a password. */
 	pending: boolean;
+	/** Where their picture is, with a stamp that changes when they change it. Null (or left out) means the initial shows; always null while the `pictures` switch is off. */
+	picture?: string | null;
 }
 
 export interface Household {
@@ -153,6 +155,32 @@ export interface DonePage {
 	next_cursor: string | null;
 }
 
+/** One row of Today: a card assigned to you, with the name of its board. */
+export interface TodayCard {
+	id: string;
+	board_id: string;
+	board_name: string;
+	column_id: string;
+	type: CardType;
+	title: string;
+	/** An ISO time in UTC, or null. */
+	due_at: string | null;
+	/** True when it has a due date that has passed. */
+	overdue: boolean;
+	assignee_ids: string[];
+	items_total: number;
+	items_checked: number;
+}
+
+/** Today, already in order. `more` is true when a bigger `limit` would show more. */
+export interface Today {
+	cards: TodayCard[];
+	/** How many cards are on the list in all, and how many are shown. */
+	total: number;
+	shown: number;
+	more: boolean;
+}
+
 export interface NewMember {
 	member: Member;
 	join_code: string;
@@ -193,6 +221,9 @@ export const ENDPOINTS = [
 	['post', '/api/v1/members/{member_id}/join-code'],
 	['patch', '/api/v1/members/{member_id}'],
 	['delete', '/api/v1/members/{member_id}'],
+	['put', '/api/v1/members/{member_id}/picture'],
+	['get', '/api/v1/members/{member_id}/picture'],
+	['delete', '/api/v1/members/{member_id}/picture'],
 	['post', '/api/v1/join'],
 	['get', '/api/v1/events/stream'],
 	['get', '/api/v1/boards'],
@@ -207,6 +238,7 @@ export const ENDPOINTS = [
 	['get', '/api/v1/boards/{board_id}/cards'],
 	['post', '/api/v1/boards/{board_id}/cards'],
 	['get', '/api/v1/boards/{board_id}/done'],
+	['get', '/api/v1/today'],
 	['get', '/api/v1/cards/{card_id}'],
 	['patch', '/api/v1/cards/{card_id}'],
 	['post', '/api/v1/cards/{card_id}/move'],
@@ -219,14 +251,15 @@ export const ENDPOINTS = [
 	['post', '/api/v1/cards/{card_id}/next-trip']
 ] as const;
 
-async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+async function request<T>(method: string, path: string, body?: unknown, file?: Blob): Promise<T> {
 	let response: Response;
 	try {
 		response = await fetch(path, {
 			method,
 			credentials: 'same-origin',
-			headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
-			body: body === undefined ? undefined : JSON.stringify(body)
+			// A picture goes as its own bytes, under its own type; everything else is JSON.
+			headers: file ? { 'Content-Type': file.type } : body === undefined ? undefined : { 'Content-Type': 'application/json' },
+			body: file ?? (body === undefined ? undefined : JSON.stringify(body))
 		});
 	} catch {
 		throw new ApiError(0, 'offline', 'Cannot reach the server. Check your connection.');
@@ -276,6 +309,11 @@ export const api = {
 	remove: (id: string) => request<void>('DELETE', `/api/v1/members/${id}`),
 	join: (code: string, password: string) =>
 		request<Me>('POST', '/api/v1/join', { code, password }),
+
+	// Profile pictures (the "pictures" switch): only your own can be changed.
+	setPicture: (memberId: string, file: Blob) =>
+		request<Member>('PUT', `/api/v1/members/${memberId}/picture`, undefined, file),
+	removePicture: (memberId: string) => request<void>('DELETE', `/api/v1/members/${memberId}/picture`),
 
 	// Your own look and colour (the "appearance" switch).
 	setAppearance: (appearance: Appearance) =>
@@ -329,6 +367,9 @@ export const api = {
 		const text = query.toString();
 		return request<DonePage>('GET', `/api/v1/boards/${boardId}/done${text ? `?${text}` : ''}`);
 	},
+
+	/** Your list for today, in the server's order; a bigger `limit` (up to 100) shows more of it. */
+	today: (limit?: number) => request<Today>('GET', `/api/v1/today${limit === undefined ? '' : `?limit=${limit}`}`),
 
 	// Checklist items.
 	addItem: (cardId: string, text: string, position?: number) =>

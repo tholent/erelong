@@ -26,6 +26,9 @@
 	let visibility = $state<Visibility>('household');
 	let sharedWith = $state<string[]>([]);
 	let busy = $state(false);
+	// Said after hiding or showing a board (the `views` switch).
+	let said = $state('');
+	const viewsOn = $derived(isOn(app.features, 'views'));
 
 	const shown = $derived(boards.filter((board) => !board.hidden));
 	const hidden = $derived(boards.filter((board) => board.hidden));
@@ -75,10 +78,15 @@
 	}
 
 	async function hide(board: Board, hide: boolean) {
-		error = '';
+		error = said = '';
 		try {
 			const changed = await api.hideBoard(board.id, hide);
 			boards = boards.map((one) => (one.id === changed.id ? changed : one));
+			if (viewsOn) {
+				said = hide
+					? `“${board.name}” is hidden. Only you stop seeing it. Everyone else still does.`
+					: `“${board.name}” is back on your list.`;
+			}
 		} catch (problem) {
 			error = describe(problem);
 		}
@@ -91,7 +99,12 @@
 	<p><a href="/">← Home</a></p>
 	<h1>Boards</h1>
 
+	{#if isOn(app.features, 'sharing')}
+		<p><a class="linkrow" href="/sharing">Who sees what</a></p>
+	{/if}
+
 	{#if error}<p class="error" role="alert">{error}</p>{/if}
+	{#if said}<p class="hint" role="status">{said}</p>{/if}
 
 	{#if !loaded}
 		<p class="hint">Loading…</p>
@@ -101,7 +114,7 @@
 		{/if}
 
 		{#snippet row(board: Board)}
-			<li class="boardrow">
+			<li class="boardrow" class:dim={board.hidden}>
 				<a class="open" href={`/boards/${board.id}`}>
 					<strong>{board.name}</strong>
 					<small>{board.kind === 'lists' ? 'List' : 'Board'}</small>
@@ -213,6 +226,11 @@
 		min-height: var(--touch);
 	}
 
+	.boardrow.dim {
+		opacity: 0.7;
+		border-style: dashed;
+	}
+
 	.open {
 		flex: 1 1 8rem;
 		display: block;
@@ -229,6 +247,12 @@
 
 	.open:hover strong {
 		text-decoration: underline;
+	}
+
+	.linkrow {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--touch);
 	}
 
 	small {

@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, Request, Response
 from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 
-from erelong import access
+from erelong import access, pictures
 from erelong.api.schemas import (
     HouseholdOut,
     JoinCodeOut,
@@ -19,7 +19,7 @@ from erelong.api.schemas import (
 from erelong.api.session import client_key, wait_problem
 from erelong.auth import CurrentAdult, CurrentMember, Db, start_session
 from erelong.config import Settings
-from erelong.features import require_feature
+from erelong.features import Features, require_feature
 from erelong.models import MEMBER, AuthSession, Household, Invite, Member, name_key
 from erelong.people import next_colour
 from erelong.problems import Problem
@@ -50,6 +50,11 @@ def _issue_join_code(db: Db, request: Request, member: Member) -> JoinCodeOut:
     return JoinCodeOut(join_code=code, join_code_expires_at=expires)
 
 
+def _pictures_on(request: Request) -> bool:
+    features: Features = request.app.state.features
+    return features.is_on("pictures")
+
+
 def _get_member(db: Db, member_id: str) -> Member:
     member = db.get(Member, member_id)
     if member is None:
@@ -64,9 +69,10 @@ def household(member: CurrentMember, db: Db) -> HouseholdOut:
 
 
 @router.get("/members")
-def members(_member: CurrentMember, db: Db) -> list[MemberOut]:
+def members(request: Request, _member: CurrentMember, db: Db) -> list[MemberOut]:
+    on = _pictures_on(request)
     rows = db.scalars(select(Member).order_by(Member.created_at, Member.id))
-    return [MemberOut.of(row) for row in rows]
+    return [MemberOut.of(row, pictures=on) for row in rows]
 
 
 @router.post("/members", status_code=201)
@@ -89,7 +95,9 @@ def add_member(body: NewMemberIn, request: Request, adult: CurrentAdult, db: Db)
         raise Problem(409, "name-taken", "Someone in the household already has that name.") from exc
     issued = _issue_join_code(db, request, member)
     db.commit()
-    return NewMemberOut(member=MemberOut.of(member), **issued.model_dump())
+    return NewMemberOut(
+        member=MemberOut.of(member, pictures=_pictures_on(request)), **issued.model_dump()
+    )
 
 
 @router.post("/members/{member_id}/join-code")
@@ -107,11 +115,13 @@ def new_join_code_for(
 
 
 @router.patch("/members/{member_id}")
-def promote(member_id: str, body: PromoteIn, _adult: CurrentAdult, db: Db) -> MemberOut:
+def promote(
+    member_id: str, body: PromoteIn, request: Request, _adult: CurrentAdult, db: Db
+) -> MemberOut:
     member = _get_member(db, member_id)
     member.role = body.role
     db.commit()
-    return MemberOut.of(member)
+    return MemberOut.of(member, pictures=_pictures_on(request))
 
 
 @router.post(
@@ -161,6 +171,7 @@ def remove_member(member_id: str, request: Request, _adult: CurrentAdult, db: Db
     access.release_boards_of(db, member)  # hand on or delete their boards, first
     db.delete(member)
     db.commit()
+    pictures.delete(request.app.state.settings, member_id)  # their picture goes with them (ADR-016)
     request.app.state.bus.close(member_id)
 
 
@@ -185,4 +196,4 @@ def join(body: JoinIn, request: Request, response: Response, db: Db) -> MeOut:
     start_session(db, member, request, response)
     db.commit()
     row = db.get_one(Household, member.household_id)
-    return MeOut.of(member, row)
+    return MeOut.of(member, row, pictures=_pictures_on(request))

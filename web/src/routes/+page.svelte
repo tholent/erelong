@@ -107,8 +107,16 @@
 
 {#if error}<p class="error" role="alert">{error}</p>{/if}
 
+<Feature name="today">
+	<p><a class="button" href="/today">Today</a></p>
+</Feature>
+
 <Feature name="boards">
 	<p><a class="button" href="/boards">Boards</a></p>
+</Feature>
+
+<Feature name="sharing">
+	<p><a class="button" href="/sharing">Who sees what</a></p>
 </Feature>
 
 <section aria-labelledby="members-heading">

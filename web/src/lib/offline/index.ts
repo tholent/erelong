@@ -61,6 +61,32 @@ export async function withWaiting<T extends { id: string; items: { id: string; c
 	return queue.overlay(card, await queue.forCard(card.id));
 }
 
+/**
+ * Today's rows with the ticks still waiting laid over their "n of m ticked". A row's counts come
+ * from the server (or from the saved copy of Today), which knows nothing of the queue, so each
+ * waiting tick moves the count by how it differs from the item as the saved card copy has it.
+ * A card whose copy is no longer kept is shown as the server has it. With the switch off, as it is.
+ */
+export async function withWaitingToday<T extends { cards: { id: string; items_total: number; items_checked: number }[] }>(
+	today: T
+): Promise<T> {
+	if (!store.config.enabled()) return today;
+	const waiting = await queue.waitingByCard();
+	if (waiting.size === 0) return today;
+	const cards = await Promise.all(
+		today.cards.map(async (row) => {
+			const ticks = waiting.get(row.id);
+			if (!ticks) return row;
+			const saved = await store.peek<{ items: { id: string; checked: boolean }[] }>(`card:${row.id}`);
+			if (!saved) return row;
+			const before = saved.value.items.filter((item) => item.checked).length;
+			const now = queue.overlay({ items: saved.value.items, items_checked: before }, ticks).items_checked;
+			return { ...row, items_checked: Math.min(row.items_total, Math.max(0, row.items_checked + now - before)) };
+		})
+	);
+	return { ...today, cards };
+}
+
 export const adopt = store.adopt;
 
 /** Deletes everything kept on the phone: the copies, the waiting ticks, and whose they were. */

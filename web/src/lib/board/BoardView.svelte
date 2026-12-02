@@ -5,6 +5,7 @@
 	import { isOn } from '#lib/features.ts';
 	import { liveRefetch } from '#lib/liveRefetch.ts';
 	import CardTile from './CardTile.svelte';
+	import ChecklistList from './ChecklistList.svelte';
 	import { dropIndex } from './helpers.ts';
 	import { BoardModel } from './model.svelte.ts';
 
@@ -13,6 +14,9 @@
 	const cardsOn = isOn(app.features, 'cards');
 	// A trip is a grocery run; it can be added only when `trips` is on too.
 	const tripsOn = cardsOn && isOn(app.features, 'trips');
+	// The screens of the `views` switch: your own view, the cards you hid, the done list; and `sharing`'s link.
+	const viewsOn = cardsOn && isOn(app.features, 'views');
+	const sharingOn = isOn(app.features, 'sharing');
 	// svelte-ignore state_referenced_locally
 	const model = new BoardModel(id, cardsOn);
 
@@ -43,6 +47,12 @@
 			? model.columns.filter((column) => column.id === (tab || model.columns[0]?.id))
 			: model.columns
 	);
+	// The checklist of the `views` switch holds what is still open, in column order.
+	const openCards = $derived(
+		model.columns.flatMap((column) => (column.is_done ? [] : model.cardsIn(column)))
+	);
+	const columnName = (columnId: string) =>
+		model.columns.find((column) => column.id === columnId)?.name ?? '';
 	const everything = $derived<Card[]>([
 		...model.columns.flatMap((column) => (column.is_done ? [] : model.cardsIn(column))),
 		...model.done
@@ -184,7 +194,14 @@
 		return manage(() => model.renameColumn(column, name));
 	};
 
-	const chooseView = (view: BoardView) => model.chooseView(view);
+	// The choice is the server's to keep: if it did not go through, the buttons say what is really chosen.
+	let viewBox = $state<HTMLElement>();
+	async function chooseView(view: BoardView | null) {
+		await model.chooseView(view, viewsOn);
+		for (const input of viewBox?.querySelectorAll<HTMLInputElement>('input[name="view"]') ?? []) {
+			input.checked = input.value === model.board?.view;
+		}
+	}
 
 </script>
 
@@ -207,10 +224,11 @@
 	<div class="head">
 		<h1>{board.name}</h1>
 		<span class="who">{board.label}</span>
+		{#if sharingOn}<a class="small" href={`/sharing#board-${board.id}`}>Who can see this</a>{/if}
 	</div>
 
 	<div class="tools row">
-		<fieldset class="seg-group">
+		<fieldset class="seg-group" bind:this={viewBox}>
 			<legend class="sr-only">View</legend>
 			<div class="seg">
 				{#each [['cards', 'Cards'], ['checklist', 'Checklist']] as const as [value, name] (value)}
@@ -233,6 +251,21 @@
 			</button>
 		{/if}
 	</div>
+
+	{#if viewsOn}
+		<div class="tools row">
+			<label class="choice">
+				<input
+					type="checkbox"
+					checked={model.showHidden}
+					onchange={(event) => model.setShowHidden(event.currentTarget.checked)}
+				/>
+				Show cards I hid
+			</label>
+			<button class="quiet" onclick={() => chooseView(null)}>Use the board’s own view</button>
+			<a class="button quiet" href={`/boards/${board.id}/done`}>Done list</a>
+		</div>
+	{/if}
 
 	{#if model.problem}<p class="error" role="alert">{model.problem}</p>{/if}
 
@@ -262,7 +295,20 @@
 		</section>
 	{/if}
 
-	{#if checklist}
+	{#if checklist && viewsOn}
+		<div class="well single">
+			<ChecklistList
+				cards={openCards}
+				boardId={board.id}
+				{columnName}
+				tz={me?.tz ?? 'UTC'}
+				onfinish={finish}
+			/>
+			{#if cardsOn}
+				{@render adder(undefined)}
+			{/if}
+		</div>
+	{:else if checklist}
 		<!-- The checklist view: every card in one list, with the circle to finish it. -->
 		<div class="well single">
 			<ul class="stack">
@@ -434,6 +480,27 @@
 	.tools {
 		justify-content: space-between;
 		margin-bottom: var(--s3);
+	}
+
+	.small {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--touch);
+		font-size: 0.9rem;
+	}
+
+	.choice {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--s2);
+		min-height: var(--touch);
+		margin: 0;
+		font-weight: 400;
+	}
+
+	.choice input {
+		width: 1.25rem;
+		height: 1.25rem;
 	}
 
 	.seg-group {

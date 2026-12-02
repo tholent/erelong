@@ -99,6 +99,10 @@ class Member(Base):
         String(10), default=DEFAULT_ACCENT, server_default=DEFAULT_ACCENT
     )
     mode: Mapped[str] = mapped_column(String(10), default=DEFAULT_MODE, server_default=DEFAULT_MODE)
+    # Empty when the person has no picture; otherwise a random stamp that changes with each new
+    # picture and goes in its address, so a change shows at once. The picture itself is a file in
+    # the data folder, not in the database (pictures.py).
+    picture_stamp: Mapped[str | None] = mapped_column(String(16), default=None)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
 
     household: Mapped[Household] = relationship(back_populates="members")

@@ -1,9 +1,10 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { api, describe } from '#lib/api.ts';
+	import { api, ApiError, describe } from '#lib/api.ts';
 	import { app } from '#lib/app.svelte.ts';
 	import Avatar from '#lib/Avatar.svelte';
 	import Feature from '#lib/Feature.svelte';
+	import { NOT_A_PICTURE, PICTURE_TYPES, prepare, TOO_BIG } from '#lib/picture.ts';
 	import {
 		ACCENTS,
 		ACCENT_NAMES,
@@ -50,6 +51,57 @@
 
 	const saveLook = () => save(() => app.chooseLook({ look, accent, mode }));
 	const saveColor = () => save(() => app.chooseColor(color));
+
+	// Your picture (the "pictures" switch). Only the person themself changes it.
+	let chooser = $state<HTMLInputElement | null>(null);
+	let pictureError = $state('');
+	let pictureSaved = $state('');
+	let pictureBusy = $state(false);
+
+	/** The server's refusals, in plain words; "cannot reach the server" comes from the client itself. */
+	function pictureProblem(problem: unknown): string {
+		if (problem instanceof ApiError && problem.status === 413) return TOO_BIG;
+		if (problem instanceof ApiError && problem.status === 415) return NOT_A_PICTURE;
+		return describe(problem);
+	}
+
+	async function choosePicture() {
+		const file = chooser?.files?.[0];
+		if (chooser) chooser.value = ''; // so choosing the same file again still counts
+		const me = app.me;
+		if (!file || !me) return;
+		pictureError = pictureSaved = '';
+		pictureBusy = true;
+		try {
+			const ready = await prepare(file);
+			if ('problem' in ready) {
+				pictureError = ready.problem;
+				return;
+			}
+			me.member = await api.setPicture(me.member.id, ready.send);
+			pictureSaved = 'Your picture is saved.';
+		} catch (problem) {
+			pictureError = pictureProblem(problem);
+		} finally {
+			pictureBusy = false;
+		}
+	}
+
+	async function removePicture() {
+		const me = app.me;
+		if (!me) return;
+		pictureError = pictureSaved = '';
+		pictureBusy = true;
+		try {
+			await api.removePicture(me.member.id);
+			me.member.picture = null;
+			pictureSaved = 'Your picture is removed.';
+		} catch (problem) {
+			pictureError = pictureProblem(problem);
+		} finally {
+			pictureBusy = false;
+		}
+	}
 
 	// On your phone: Android browsers offer a one-tap install by firing this event; iPhone never does.
 	interface InstallPrompt extends Event {
@@ -163,6 +215,44 @@
 	</section>
 </Feature>
 
+<Feature name="pictures">
+	<section aria-labelledby="picture-heading">
+		<h2 id="picture-heading">Your picture</h2>
+		<p>It shows beside your name, to everyone in the household. Without one, your initial shows.</p>
+		<div class="picture-row">
+			<span aria-hidden="true">
+				<Avatar
+					name={app.me?.member.name ?? ''}
+					color={app.me?.member.color}
+					picture={app.me?.member.picture}
+					size="4.5rem"
+				/>
+			</span>
+			<div class="picture-buttons">
+				<input
+					bind:this={chooser}
+					type="file"
+					accept={PICTURE_TYPES.join(',')}
+					aria-label="Choose a picture"
+					hidden
+					onchange={choosePicture}
+				/>
+				<button type="button" disabled={pictureBusy} onclick={() => chooser?.click()}>
+					{app.me?.member.picture ? 'Choose another picture' : 'Choose a picture'}
+				</button>
+				{#if app.me?.member.picture}
+					<button type="button" class="quiet" disabled={pictureBusy} onclick={removePicture}>
+						Remove my picture
+					</button>
+				{/if}
+			</div>
+		</div>
+		<p class="hint">A JPEG, PNG or WebP picture. It is cut to a square and made small.</p>
+		{#if pictureError}<p class="error" role="alert">{pictureError}</p>{/if}
+		{#if pictureSaved}<p role="status">{pictureSaved}</p>{/if}
+	</section>
+</Feature>
+
 <Feature name="install">
 	<section aria-labelledby="phone-heading">
 		<h2 id="phone-heading">On your phone</h2>
@@ -215,6 +305,20 @@
 
 	.steps {
 		padding-left: var(--s5);
+	}
+
+	.picture-row {
+		display: flex;
+		align-items: center;
+		gap: var(--s4);
+		flex-wrap: wrap;
+		margin-bottom: var(--s2);
+	}
+
+	.picture-buttons {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--s2);
 	}
 
 	.choosers {

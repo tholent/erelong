@@ -5,17 +5,21 @@ import contextlib
 import ipaddress
 import json
 import logging
+import re
 from urllib.parse import urlsplit
 
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from erelong.pictures import MAX_BYTES as MAX_PICTURE_BODY
 from erelong.problems import PROBLEM_JSON, TYPE_BASE
 
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 # Nothing the app accepts is bigger than a short form; this keeps a stranger from making the server
 # read and parse a huge body before it has even checked who is asking.
 MAX_BODY = 64 * 1024
+# The one route that takes a larger body: a profile picture (at most 1 MiB, ADR-024).
+PICTURE_ROUTE = re.compile(r"/api/v1/members/[^/]+/picture")
 
 log = logging.getLogger("erelong")
 
@@ -104,12 +108,17 @@ class SecurityMiddleware:
         headers = Headers(scope=scope)
         path: str = scope["path"]
         is_api = path.startswith("/api/") or path == "/healthz"
+        limit = (
+            MAX_PICTURE_BODY
+            if scope["method"] == "PUT" and PICTURE_ROUTE.fullmatch(path)
+            else MAX_BODY
+        )
         if is_api and scope["method"] not in SAFE_METHODS and not self._same_origin(headers):
             body, out = _problem(403, "cross-site", "That request came from another site.")
             await send({"type": "http.response.start", "status": 403, "headers": out})
             await send({"type": "http.response.body", "body": body})
             return
-        if is_api and int(headers.get("content-length", "0") or 0) > MAX_BODY:
+        if is_api and int(headers.get("content-length", "0") or 0) > limit:
             body, out = _problem(413, "too-large", "That request is too big.")
             await send({"type": "http.response.start", "status": 413, "headers": out})
             await send({"type": "http.response.body", "body": body})
@@ -122,7 +131,7 @@ class SecurityMiddleware:
             message = await receive()
             if is_api and message["type"] == "http.request":
                 received += len(message.get("body", b""))
-                if received > MAX_BODY:
+                if received > limit:
                     raise _TooLargeError
             return message
 
