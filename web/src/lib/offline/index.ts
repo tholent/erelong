@@ -22,6 +22,7 @@ import {
 	tick
 } from './sync.ts';
 
+export { SAVED_COPY_DAYS } from './store.ts';
 export type { Read } from './readThrough.ts';
 export type { Tick } from './queue.ts';
 export type { SyncStatus } from './sync.ts';

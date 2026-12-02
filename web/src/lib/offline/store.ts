@@ -15,6 +15,9 @@ export const DATABASE = 'erelong-offline';
 /** How many boards (each with its lists) and how many cards are kept. */
 export const LIMITS = { boards: 10, cards: 30 } as const;
 
+/** How long a copy is trusted to start the app with no signal: the length of a login (30 days) (ADR-019, Amendment, stage 4 review). */
+export const SAVED_COPY_DAYS = 30;
+
 /** Whether the `offline` switch is on. The app sets this once it knows the switches. */
 export const config = { enabled: (): boolean => false };
 
@@ -166,6 +169,33 @@ export async function peek<T>(key: string): Promise<Saved<T> | null> {
 		const entry = (await wrap(tx.objectStore(ENTRIES).get(key))) as Entry | undefined;
 		return entry ? { value: entry.value as T, savedAt: entry.savedAt } : null;
 	}, null);
+}
+
+/**
+ * Forgets the copies of every board that is not in `visible`, and of the cards on those boards
+ * (a card copy says which board it is on). Today's list goes too when anything went, since it may
+ * name those cards. Called with the board list the server has just sent, so a board the person
+ * lost sight of does not stay readable on the phone.
+ */
+export const keepOnlyBoards = (visible: ReadonlySet<string>): Promise<void> => forgetBoards((id) => !visible.has(id));
+
+/** Forgets one board's copies and those of its cards, as `keepOnlyBoards` does. */
+export const dropBoard = (boardId: string): Promise<void> => forgetBoards((id) => id === boardId);
+
+async function forgetBoards(lostBoard: (id: string) => boolean): Promise<void> {
+	await transact([ENTRIES], 'readwrite', async (tx) => {
+		const table = tx.objectStore(ENTRIES);
+		const all = (await wrap(table.getAll())) as Entry[];
+		let lost = false;
+		for (const entry of all) {
+			const board = /^board:([^:]+)/.exec(entry.key)?.[1] ?? (/^card:[^:]+$/.test(entry.key) ? (entry.value as { board_id?: string })?.board_id : undefined);
+			if (board && lostBoard(board)) {
+				table.delete(entry.key);
+				lost = true;
+			}
+		}
+		if (lost) table.delete('today');
+	}, undefined);
 }
 
 /** Forgets a copy and whatever hangs off it (`board:x` takes `board:x:cards` too). */

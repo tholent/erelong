@@ -6,6 +6,7 @@ a signed-in request only: the address is not a public one.
 
 from fastapi import APIRouter, Depends, Request, Response
 from sqlalchemy.orm import Session
+from sqlalchemy.orm.exc import StaleDataError
 from starlette.concurrency import run_in_threadpool
 
 from erelong import pictures
@@ -73,10 +74,17 @@ async def _body(request: Request) -> bytes:
 def _store(
     db: Session, settings: Settings, member: Member, data: bytes, pictures_on: bool
 ) -> MemberOut:
+    member_id = member.id  # read now: after a rollback the row may be gone
     webp = pictures.redraw(data)
-    pictures.save(settings, member.id, webp)
+    pictures.save(settings, member_id, webp)
     member.picture_stamp = pictures.new_stamp(member.picture_stamp)
-    db.commit()
+    try:
+        db.commit()
+    except StaleDataError:
+        # The member was removed while this upload was in flight: their file must not stay behind.
+        db.rollback()
+        pictures.delete(settings, member_id)
+        raise Problem(404, "not-found", "No such member.") from None
     return MemberOut.of(member, pictures=pictures_on)
 
 

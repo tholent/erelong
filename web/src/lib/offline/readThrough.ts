@@ -1,5 +1,5 @@
 import { ApiError } from '#lib/api.ts';
-import { config, drop, get, put } from './store.ts';
+import { config, drop, dropBoard, get, keepOnlyBoards, put } from './store.ts';
 
 export interface Read<T> {
 	value: T;
@@ -41,12 +41,23 @@ export async function readThrough<T>(key: string, fetcher: () => Promise<T>): Pr
 			}
 		} else {
 			watcher(true);
-			if (error instanceof ApiError && error.status === 404 && config.enabled()) await drop(key);
+			if (error instanceof ApiError && error.status === 404 && config.enabled()) {
+				await drop(key);
+				// "No such board" also takes the copies of the cards on it.
+				const board = /^board:([^:]+)$/.exec(key)?.[1];
+				if (board) await dropBoard(board);
+			}
 		}
 		throw error;
 	}
 	watcher(true);
-	if (config.enabled()) await put(key, value);
+	if (config.enabled()) {
+		await put(key, value);
+		// The board list is the whole list of what the person can see (every page that reads it asks for the
+		// hidden ones too), so a board missing from it, and its cards, no longer stay on the phone.
+		if (key === 'boards' && Array.isArray(value) && value.every((one) => typeof one?.id === 'string'))
+			await keepOnlyBoards(new Set(value.map((one: { id: string }) => one.id)));
+	}
 	return { value, stale: false, savedAt: null };
 }
 

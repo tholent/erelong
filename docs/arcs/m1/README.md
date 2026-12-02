@@ -10,8 +10,8 @@ prompt here as `m1-PROMPT-<date>.md`.
 |---|---|---|---|---|
 | 1 | The whole M1 API with tests: boards (three visibilities), columns, cards (task, trip), checklists, assignees, due dates, labels stored, hide for me, done list, Today's order (Q9), live-update events; allowed hosts from the domain, adult password reset (Q19); `backup` command (Q14) | visibility on every endpoint and the event stream; password reset | the API's shape on `/docs` | **built and reviewed; API shape approved by Chris Wells 2026-12-01; F2 and the defaults still open** (switches off; see Stage 1 notes) |
 | 2 | Look sheet first (Q18), ruled before screens; then boards, columns, cards, checklists, live updates on screen | — | look sheet; then the screens | **built (`0242dbc`); look sheet and screens approved by Chris Wells 2026-12-01; ADR-024 ratified** (switches off; see Stage 2 notes) |
-| 3 | Trip view, offline ticks (Q8), phone install, Playwright journeys in CI (Q15) | — | trip view and install on a phone | **built and pushed (`7ec6d8b`); waiting for Chris Wells's look** (switches off) |
-| 4 | Today, cards-or-checklist per person, hide for me, done list, sharing label and "who sees what" page; Caddy guide in `docs/home-server.md` (Q13, Q16) | sharing pages, offline cache | everything, before the walkthrough | not started |
+| 3 | Trip view, offline ticks (Q8), phone install, Playwright journeys in CI (Q15) | — | trip view and install on a phone | **built (`7ec6d8b`); look approved by Chris Wells 2026-12-01 ("Look approved")** (switches off; see Stage 3 notes) |
+| 4 | Today, cards-or-checklist per person, hide for me, done list, sharing label and "who sees what" page; Caddy guide in `docs/home-server.md` (Q13, Q16) | sharing pages, offline cache | everything, before the walkthrough | **built and reviewed; waiting for Chris Wells's look** (switches off; see Stage 4 notes) |
 | — | Walkthrough and grocery run, on the home server (Q11) | — | Chris Wells runs it | not started |
 
 ## Standing rules for every M1 lead
@@ -157,6 +157,53 @@ real browser with no signal beyond what the e2e journey shows; PostgreSQL (still
 **Left for stage 4's Opus review:** the saved copy on the phone (what it holds, when it is cleared, the kept queue after
 an expired login), the service worker's rules, and the shared-phone case.
 
+## Stage 4 notes (2026-12-01, lead Sonnet 5.5 at high effort)
+
+Three Sonnet 5.5 builders at high effort (Today with its saved copy; board screens; profile pictures), one Opus 5.5
+review (class: security design); the Caddy guide the lead wrote. `scripts/check` before the stage: pytest 352, web 343,
+e2e 4. After: `CHECK ruff=pass format=pass mypy=pass pytest=pass:388 web-check=pass web-test=pass:440 build=pass e2e=pass:4`.
+Built as `7b72f00`, review fixes after it. Three new switches, all off: `views` (needs `cards`), `sharing` (needs
+`boards`), `pictures`; Today is the existing `today`. Turn on for the look:
+`ERELONG_FEATURES=boards,cards,appearance,trips,offline,install,today,views,sharing,pictures`.
+
+- **Today** (`web/src/routes/today/`, `web/src/lib/today/`): the server's order is kept; 7 rows, "Show more" adds 7 (cap 100);
+  "Overdue" in words with the date; saved copy kept as one entry and used only with no signal; "n of m ticked" counts
+  ticks still waiting. The home page links it. Demo seed gives Robin nine cards.
+- **Cards or checklist, hide for me, done list** (`views`): the checklist view lists open cards (column order, one big tick
+  each) with a link to the done list; "Use the board's own view"; "Show cards I hid"; the done list pages 25 at a
+  time and moves a card back to open. The stage 2 radio and hide buttons stay as they were with the switch off.
+- **Who sees what** (`sharing`): `/sharing`, one section per board: the label, then everyone who can see it with the
+  owner marked. Linked from the home page, the board list and the board page.
+- **Profile pictures** (`pictures`): `PUT/GET/DELETE /api/v1/members/{id}/picture`. Only you change your own; anyone in the
+  household who is signed in may look. Stored as 256 square WebP in `<data>/pictures/` (0700/0600), re-encoded so
+  camera data and location are gone, 1 MiB limit, 16 megapixel cap; the database holds one new column
+  (migration 0004). `erelong backup` copies the pictures beside the database. Avatars show the picture wherever a
+  person's circle is drawn; the phone shrinks a big photo before sending.
+- **Caddy guide** (`docs/home-server.md`, "HTTPS with Caddy"): written, **not run** (no agent can reach the home server; the
+  image's own notes were not readable). It says to follow the image's notes for the certificate.
+
+**Opus 5.5 review** (sharing pages; pictures; the saved copy, queue and worker): access control for boards, cards, the done
+list, hide, Today and live events found sound and unchanged since stage 1. Four findings, each proved with a failing
+test first and fixed with a regression test (`web/src/lib/offline/leaving.test.ts`, `backend/tests/test_pictures.py`):
+R1 (high) signing out with no signal left the login alive, so the next start was signed in as the same person; R3
+(medium) a saved copy of any age started the app with no signal; R2 (low) saved copies of a board you lost sight of
+stayed readable; P1 (low) a picture upload racing a member's removal left the file behind. Details in `STATUS.md`, Log.
+Unproven, not acted on: memory of one allowed upload (about 120 MB peak), two tabs sending ticks as another
+member, an in-flight read across a change of member, PostgreSQL cascades.
+
+**Decisions the builders and lead made (veto any):** new switches `views`, `sharing`, `pictures`; a saved copy older
+than 30 days does not start the app (the default login length; if `ERELONG_SESSION_DAYS` is shorter the copy outlives
+the login for up to that difference); a sign-out made with no signal is finished when the signal returns, and nothing
+tells the person; pictures: only you change your own (adults too), always 256 square WebP, a big photo shrinks in the
+browser before sending, no upload throttle; Today shows "Overdue" from the phone's clock; the checklist view drops done
+cards; the sharing page lists hidden boards too; no screen changes who can see a board (the API can; the web app has
+no such screen: say if you want one); the CI `publish` job still does not wait for `e2e`.
+
+**Not tried:** a real phone, finger or photo; the Caddy guide; the service worker's update; PostgreSQL (SQLite only,
+migrations 0001 to 0004); the CI `e2e` job on GitHub; no new Playwright journey for Today or pictures.
+
+The walkthrough checklist is `docs/arcs/m1/walkthrough-checklist.md`.
+
 ## Log
 
 - 2026-11-30: board made by the M1 bbq.
@@ -173,3 +220,5 @@ an expired login), the service worker's rules, and the shared-phone case.
 - 2026-12-01: Chris Wells asked why the trip page listed the items twice; ruled option 1: an "Edit list" mode inside the trip list (rename, move, remove), and no second checklist below. Built; `scripts/check` web 342, e2e 4.
 - 2026-12-01: Chris Wells: when dragging a card to a board the target drop zone should include a zone beneath the existing cards. Built: the whole column takes the drop (the space under the cards means last), and a held card makes each column at least 14rem tall (`web/src/lib/board/BoardView.svelte`; test in `web/src/routes/boards/boards.test.ts`). Not tried with a real mouse.
 - 2026-12-01: Chris Wells tried the column drop zone with a real mouse: "it works well". Closed.
+- 2026-12-01: Chris Wells: "Look approved" (stage 3). Stage 4 started (lead Sonnet 5.5 at high effort; `scripts/check` matched HEAD: pytest 352, web 343, e2e 4). Meter reading at start: 40% (Chris Wells: "40% usage, though I am using another session").
+- 2026-12-01: stage 4 built by three workers and committed as `7b72f00`; Opus 5.5 review found R1, R3, R2, P1 (all proved, all fixed with tests); `scripts/check` pytest 388, web 440, e2e 4. Waiting for Chris Wells's look at everything, then the walkthrough.

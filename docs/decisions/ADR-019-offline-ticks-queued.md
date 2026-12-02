@@ -6,8 +6,8 @@ ratified-on: "2026-11-30"
 owner: Chris Wells
 kind: architecture
 built: partial
-proof: "e2e/tests/offline.spec.ts; web/src/lib/offline/offline.test.ts"
-owed: "Today offline (stage 4); a look at it on a phone over https by Chris Wells; the stage 4 Opus review of the saved copy"
+proof: "e2e/tests/offline.spec.ts; web/src/lib/offline/offline.test.ts; web/src/lib/offline/today.test.ts; web/src/lib/offline/leaving.test.ts"
+owed: "a look at it on a phone over https by Chris Wells (offline start and install need https)"
 supersedes: nothing
 amends: nothing
 ---
@@ -65,3 +65,17 @@ when the signal returns; a 404 drops it quietly (`web/src/lib/offline/queue.ts`,
 everything; a deliberate Sign out clears everything. Offline Today waits for stage 4, where Today is built.
 Browser proof: `e2e/tests/offline.spec.ts` passed in headless Chromium on 2026-12-01. A service worker needs an
 https address (or localhost), so on a phone it works only once Caddy is in place (ADR-020, stage 4).
+
+## Amendment — 2026-12-01, M1 stage 4
+
+Touches: header only. Today works with no signal (`web/src/lib/offline/`, `web/src/routes/today/`): the app keeps
+Today's last list as one saved entry, shows it only when the server cannot be reached, and a row's "n of m ticked"
+includes ticks still waiting. The Opus 5.5 review of the saved copy found four things, all proved and fixed with
+tests (`web/src/lib/offline/leaving.test.ts`, `backend/tests/test_pictures.py`); detail in `STATUS.md`, Log:
+- **R1 (high):** signing out with no signal left the login alive on the server. The phone now remembers it owes a
+  sign-out, ends the login first thing when a signal returns, and drops the debt if someone signs in afresh.
+- **R3 (medium):** a saved copy older than 30 days (the length of a login) no longer starts the app with no signal;
+  it is deleted, and waiting ticks stay for the same member as for an ended login.
+- **R2 (low):** a fresh board list, or a "no such board" answer, deletes the saved copies of boards the person no
+  longer sees, and of the cards on them, and Today's saved list.
+The rule is unchanged: the phone keeps nothing secret, and every other change still says it cannot reach the server.

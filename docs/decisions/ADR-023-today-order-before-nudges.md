@@ -5,8 +5,9 @@ ratified-by: Chris Wells
 ratified-on: "2026-11-30"
 owner: Chris Wells
 kind: design
-built: not started
-proof: "queued for M1 stages 1 and 4 (`docs/arcs/m1/README.md`)"
+built: partial
+proof: "backend/tests/test_today.py; web/src/routes/today/today.test.ts"
+owed: "a look at the Today screen by Chris Wells (the `today` switch is off until then)"
 supersedes: nothing
 amends: nothing
 revisit-when: M2 brings the nudge score
@@ -50,3 +51,9 @@ Drivers:
 
 - 2026-11-30: drafted by makeadr (light route) from Chris Wells's answer to the M1 bbq Q9.
 - 2026-11-30: ratified by Chris Wells ("Ratify all eight", ADR-016 to ADR-023). Earlier values: `status: proposed`; `status-note: drafted 2026-11-30 from the user's answers; awaiting ratification`. The section "Asks left open" ("1. Ratify as written?") was removed, answered by this ratification.
+
+## Amendment — 2026-12-01, M1 stage 4
+
+Touches: header only. The order is built (`backend/src/erelong/today.py`, stage 1) and the screen is built behind the
+`today` switch (`web/src/routes/today/+page.svelte`): rows in the server's order, 7 first, "Show more" asks for 7 more,
+"Overdue" in words. Waiting for Chris Wells's look.

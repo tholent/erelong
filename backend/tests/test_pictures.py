@@ -487,3 +487,21 @@ def test_a_member_made_while_the_switch_is_on_starts_with_no_picture(snap: Serve
     member, code = add_member(snap, "Sam")
     assert member["picture"] is None
     assert join(snap, code).get("/api/v1/auth/me").json()["member"]["picture"] is None
+
+
+def test_an_upload_in_flight_when_the_member_is_removed_leaves_no_file_behind(
+    snap: Server, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Review R-P1 (stage 4): a removal that lands while the picture is being redrawn."""
+    quinn_id, quinn = sign_up(snap, "Quinn")
+    real = pictures.redraw
+
+    def redraw_while_an_adult_removes_quinn(data: bytes) -> bytes:
+        out = real(data)
+        assert snap.client.delete(f"/api/v1/members/{quinn_id}").status_code == 204
+        return out
+
+    monkeypatch.setattr(pictures, "redraw", redraw_while_an_adult_removes_quinn)
+    response = put(quinn, quinn_id, picture_bytes())
+    assert response.status_code == 404
+    assert not stored(snap, quinn_id).exists()

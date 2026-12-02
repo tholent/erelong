@@ -27,6 +27,8 @@ The project's live state. Update it when work lands. Every claim cites at least 
   Switches: `ERELONG_FEATURES=boards,cards,appearance`. Chris Wells looked and approved it (2026-12-01, "look approved") and ratified ADR-024. Stage 3 starts from
   `docs/arcs/m1/m1-PROMPT-2026-12-01.md`.
 - M1 stage 3 is built and checked here, all switched off, pushed as `7ec6d8b` (the privacy guard stopped the first commit and passed on the retry; a fresh clone passed web check, 340 tests and the build). `scripts/check`: `CHECK ruff=pass format=pass mypy=pass pytest=pass:352 web-check=pass web-test=pass:340 build=pass e2e=pass:4`. New switches `trips`, `offline`, `install` (`docs/arcs/m1/README.md`, *Stage 3 notes*; `web/src/lib/trip/`, `web/src/lib/offline/`, `web/src/service-worker.ts`, `e2e/`). Stage 4 starts from `docs/arcs/m1/m1-PROMPT-2026-12-01-b.md`.
+- M1 stage 3: Chris Wells looked and approved it (2026-12-01, "Look approved"); its switches stay off until the walkthrough.
+- M1 stage 4 is built, reviewed by Opus 5.5 and pushed, all switched off: Today, cards or checklist, hide for me, the done list, "Who sees what", profile pictures and the Caddy guide (`docs/arcs/m1/README.md`, *Stage 4 notes*; `web/src/routes/today/`, `web/src/routes/sharing/`, `backend/src/erelong/pictures.py`, `docs/home-server.md`). `scripts/check`: `CHECK ruff=pass format=pass mypy=pass pytest=pass:388 web-check=pass web-test=pass:440 build=pass e2e=pass:4`. New switches `views`, `sharing`, `pictures`. The walkthrough checklist is `docs/arcs/m1/walkthrough-checklist.md`; no next lead prompt: the next step is Chris Wells's look, then the walkthrough on the home server.
 - ADR-016 to ADR-023, from the M1 bbq, are ratified (`docs/decisions/INDEX.md`); stage 1 follows them. Q18's look sheet becomes an ADR once
   ruled at stage 2 (`docs/bbq/2026-11-30-m1.md`, ADR candidates).
 - Tags: v0.1.0 when M1 is complete, v0.2.0 at M2, and so on; M0 is not tagged
@@ -34,7 +36,10 @@ The project's live state. Update it when work lands. Every claim cites at least 
 
 ## Waiting on Chris Wells
 
-- Look at stage 3 on gibson (made-up data only): `ERELONG_FEATURES=boards,cards,appearance,trips,offline,install`; the trip view works on plain http, but a phone's offline start and home-screen install need https (`docs/arcs/m1/README.md`, *Stage 3 notes*).
+- Look at stage 4 on gibson (made-up data only): `ERELONG_FEATURES=boards,cards,appearance,trips,offline,install,today,views,sharing,pictures`, then `backend/scripts/demo_seed.py`; say "look approved" or list changes (`docs/arcs/m1/walkthrough-checklist.md`, section 1).
+- Follow the Caddy guide on the home server and say what is wrong in it (`docs/home-server.md`, "HTTPS with Caddy"); it has never been run.
+- Give the meter reading for the stage 4 row (`docs/budget-calibration.md`); the start reading was 40%, with another session also using the meter.
+- Say whether the web app needs a screen to change who can see a board (the API can; no screen does yet).
 - Veto or accept the defaults the lead chose (`docs/arcs/m1/README.md`, "Stage 1 notes").
 
 ## Known debt
@@ -48,12 +53,15 @@ The project's live state. Update it when work lands. Every claim cites at least 
   (`backend/tests/test_database.py`, `backend/tests/test_migrations.py`).
 - Passkeys come before v1.0.0 (`docs/decisions/ADR-010-stack-and-milestones-after-interviews.md`).
 - A real mouse drag into the space under a column's cards was tried by Chris Wells and works (2026-12-01); no real finger drag, swipe or tick has been tried; stage 2 and 3 drove them with synthetic events and headless Chromium (`e2e/tests/`). The CI job `e2e` has not run on GitHub (`.github/workflows/ci.yml`).
-- Offline start and home-screen install were proved on localhost only; a phone needs https, which stage 4's Caddy guide brings (`docs/arcs/m1/README.md`, *Stage 3 notes*).
+- Offline start and home-screen install were proved on localhost only; a phone needs https, and stage 4's Caddy guide for it is written but has never been run (`docs/home-server.md`).
+- Picture uploads have no throttle, and one allowed upload costs about 120 MB of memory for a moment (an unproven worry from the stage 4 review, `backend/src/erelong/pictures.py`).
 - The two hardware craft rules were removed by hand inside the project-prep block, so a later project-prep run
   could put them back; check `AGENTS.md` after one (`docs/decisions/ADR-001-pitmaster-conventions.md`, Amendment).
 
 ## Log
 
+- 2026-12-01: M1 stage 4 built by three workers (`7b72f00`), reviewed by an Opus 5.5 worker (class: security design). Each finding was proved with a failing test before it was fixed: **R1 (high)** signing out with no signal left the login alive on the server, so the next start with a signal was signed in as the same person (fixed: the phone remembers the owed sign-out and does it first when a signal returns; `web/src/lib/app.svelte.ts`, `web/src/lib/offline/leaving.test.ts`); **R3 (medium)** a saved copy of any age started the app with no signal, even after the member was removed (fixed: older than 30 days is deleted and not used); **R2 (low)** saved copies of a board a person lost sight of, and of its cards, stayed readable (fixed: a fresh board list or a 404 deletes them, `web/src/lib/offline/store.ts`); **P1 (low)** a picture upload racing a member's removal left the file behind and in every backup (fixed, `backend/src/erelong/api/pictures.py`, `backend/tests/test_pictures.py`). Access control for boards, cards, done list, hide, Today and live events was found sound. Unproven and left: upload memory, two tabs sending ticks as another member, PostgreSQL cascades. `scripts/check`: pytest 388, web 440, e2e 4.
+- 2026-12-01: Chris Wells approved the stage 3 look ("Look approved"); stage 4 started (`scripts/check` matched HEAD: pytest 352, web 343, e2e 4); meter reading at start 40% (another session also uses it).
 - 2026-12-01: M1 stage 3 built by four workers (`docs/arcs/m1/README.md`, *Stage 3 notes*); `scripts/check` green with `e2e=pass:4`; switches `trips`, `offline`, `install` added and pushed (`ae90051`); committed and pushed as `7ec6d8b` once the privacy guard passed; meter 20% to 22% (Chris Wells).
 - 2026-12-01: Chris Wells filled in the private word list (6 entries, counted without reading it) and installed the privacy hook (`.git/hooks/pre-commit` exists; `docs/decisions/ADR-015-privacy-guard-before-commit.md`).
 - 2026-12-01: Chris Wells moved the napkins folder to `docs/napkins/` (ADR-003 and ADR-015, Amendments); privacy hook, `.gitignore`, `AGENTS.md` updated; word list placeholder made, names left to him.

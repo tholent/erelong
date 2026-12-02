@@ -5,8 +5,9 @@ ratified-by: Chris Wells
 ratified-on: "2026-11-30"
 owner: Chris Wells
 kind: architecture
-built: not started
-proof: "queued for M1 stage 4, the Caddy guide in `docs/home-server.md` (`docs/arcs/m1/README.md`)"
+built: partial
+proof: "the guide is written in `docs/home-server.md`, \"HTTPS with Caddy\"; it has not been run: no agent can reach the home server (ADR-016) and the image's own notes were not readable"
+owed: "Chris Wells follows the guide on the home server and says what is wrong in it; a phone over https (offline start, install)"
 supersedes: nothing
 amends: nothing
 revisit-when: the VPN is put in place
@@ -64,3 +65,4 @@ Drivers:
   "needs a domain and a DNS provider Caddy can drive; works only at home until the VPN"; ask "1. Which DNS provider
   runs the domain? Caddy needs that provider's module for the DNS challenge, and stage 4's guide names it."
 - 2026-11-30: ratified by Chris Wells ("Ratify all eight", ADR-016 to ADR-023). Earlier values: `status: proposed`; `status-note: drafted 2026-11-30 from the user's answers; awaiting ratification`. The section "Asks left open" ("1. Ratify as written?") was removed, answered by this ratification.
+- 2026-12-01: built is now partial: stage 4 wrote the guide ("HTTPS with Caddy" in `docs/home-server.md`). Earlier values: `built: not started`; `proof: "queued for M1 stage 4, the Caddy guide in `docs/home-server.md` (`docs/arcs/m1/README.md`)"`.

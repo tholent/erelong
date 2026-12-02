@@ -5,6 +5,31 @@ import type { Appearance, PersonColor } from '#lib/look.ts';
 import { LiveChannel } from '#lib/live.ts';
 import * as offline from '#lib/offline/index.ts';
 
+// Signing out with no signal cannot end the login on the server. The phone remembers that it owes
+// that, and does it first thing when a signal returns, so the next person is not signed in as the last.
+const OWED = 'erelong.signout-owed';
+const oweSignOut = (): void => {
+	try {
+		localStorage.setItem(OWED, '1');
+	} catch {
+		// no storage, nothing to remember
+	}
+};
+const isSignOutOwed = (): boolean => {
+	try {
+		return localStorage.getItem(OWED) === '1';
+	} catch {
+		return false;
+	}
+};
+const clearOwedSignOut = (): void => {
+	try {
+		localStorage.removeItem(OWED);
+	} catch {
+		// nothing was kept
+	}
+};
+
 export type Phase = 'loading' | 'needs-setup' | 'signed-out' | 'signed-in' | 'unreachable';
 
 /** What the whole app knows: who is signed in, which switches are on, and the live channel. */
@@ -72,6 +97,7 @@ class AppState {
 				return;
 			}
 			try {
+				await this.finishOwedSignOut();
 				this.signIn(await api.me());
 			} catch (error) {
 				if (!(error instanceof ApiError) || error.status !== 401) throw error;
@@ -87,6 +113,11 @@ class AppState {
 	private async startFromSaved(): Promise<boolean> {
 		const saved = await offline.savedSession();
 		if (!saved || !isOn(saved.features, 'offline')) return false;
+		// A copy older than a login lasts is not trusted to start the app: the person may have been removed meanwhile.
+		if (Date.now() - saved.savedAt > offline.SAVED_COPY_DAYS * 24 * 3600 * 1000) {
+			await offline.forgetCopies();
+			return false;
+		}
 		this.features = saved.features;
 		this.fromSaved = true;
 		this.signal = 'none';
@@ -98,6 +129,7 @@ class AppState {
 	}
 
 	signIn(me: Me): void {
+		clearOwedSignOut();
 		this.me = me;
 		this.phase = 'signed-in';
 		this.openChannel();
@@ -135,9 +167,24 @@ class AppState {
 	async signOut(): Promise<void> {
 		try {
 			await api.logout();
+		} catch {
+			// The server did not hear, so the login is still alive: end it as soon as there is a signal.
+			oweSignOut();
 		} finally {
 			this.signOutLocally();
 		}
+	}
+
+	/** A sign-out made with no signal ends the login on the server now, before anyone is signed in again. */
+	private async finishOwedSignOut(): Promise<void> {
+		if (!isSignOutOwed()) return;
+		try {
+			await api.logout();
+		} catch (error) {
+			// No answer yet: stay owed. An answer of any kind (the login was already gone) settles it.
+			if (offline.isNoSignal(error)) throw error;
+		}
+		clearOwedSignOut();
 	}
 
 	private openChannel(): void {

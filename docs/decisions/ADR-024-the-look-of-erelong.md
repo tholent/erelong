@@ -7,7 +7,7 @@ owner: Chris Wells
 kind: design
 built: partial
 proof: web/src/lib/look.test.ts
-owed: "profile pictures (stage 4); a look at the screens by Chris Wells; the Today screen and trip view use the same look in stages 3 and 4"
+owed: "a look at the stage 4 screens and at profile pictures by Chris Wells (switches `today`, `views`, `sharing`, `pictures`)"
 supersedes: nothing
 amends: nothing
 revisit-when: the family's M1 walkthrough asks for a different look
@@ -95,3 +95,4 @@ Confirmed by: the contrast test above, for what a test can show; and Chris Wells
 - 2026-12-01: drafted by makeadr (light route) from Chris Wells's rulings on the look sheet. Status is proposed: "look approved" ruled the sheet; the ADR waits for his ratification.
 - 2026-12-01: built is now partial: tokens, contrast test, avatar, account section, board list, board and card page landed switched off (`0242dbc`). Earlier values: `built: not started`; `proof: "queued for M1 stage 2 (`docs/arcs/m1/README.md`)"`.
 - 2026-12-01: ratified by Chris Wells ("ratified", after looking at the stage 2 screens, who also wrote "look approved"). Earlier values: `status: proposed`; `status-note: drafted 2026-12-01 from Chris Wells's look-sheet rulings; awaiting ratification`.
+- 2026-12-01: stage 4 built profile pictures (`pictures` switch; `backend/src/erelong/pictures.py`, `web/src/lib/Avatar.svelte`) and the Today screen in the same look. Header owed text changed. Earlier value of `owed`: "profile pictures (stage 4); a look at the screens by Chris Wells; the Today screen and trip view use the same look in stages 3 and 4".
