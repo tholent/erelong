@@ -5,7 +5,8 @@ against the family's real server).
     uv run python scripts/demo_seed.py --code ... --base http://gibson:8000
 
 It uses only the public API. Start the server first with
-``ERELONG_FEATURES=boards,cards,appearance,trips,today``; the setup code is in the server's log.
+``ERELONG_FEATURES=boards,cards,appearance,trips,offline,install,today,views,sharing,pictures``;
+the setup code is in the server's log.
 Sign in afterwards as Robin, with the password printed at the end.
 """
 
