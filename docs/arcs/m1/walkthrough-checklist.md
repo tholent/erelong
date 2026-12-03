@@ -16,8 +16,9 @@ settings table). Turn them on one group at a time, look, and say "look approved"
 
 ## 1. Look at gibson first (made-up data)
 
-`ERELONG_FEATURES=boards,cards,appearance,trips,offline,install,today,views,sharing,pictures`, then
-`backend/scripts/demo_seed.py` for the made-up household (its docstring says how).
+`make demo` from the repo root: it builds the web app if needed, starts the server with every switch on, and fills it
+with the made-up household. Open `http://gibson:8000`, sign in as Robin (the password is printed). `make stop` ends it,
+`make run` runs the server in the front with the data kept in `.dev/`, `make help` lists the rest.
 
 - [ ] **Today** (`today`): Home, "Today". Overdue cards lead, then due, then undated newest; seven shown, "Show more" adds seven.
 - [ ] **Cards or checklist** (`views`): on a board, switch Cards / Checklist; the choice holds after reload and on a second device. "Use the board's own view" goes back.

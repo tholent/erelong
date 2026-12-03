@@ -234,3 +234,6 @@ node_modules/
 
 # web/src/lib is source, not a Python build folder
 !/web/src/lib/
+
+# make run / make demo keep their made-up data here
+/.dev/

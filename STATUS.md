@@ -36,7 +36,7 @@ The project's live state. Update it when work lands. Every claim cites at least 
 
 ## Waiting on Chris Wells
 
-- Look at stage 4 on gibson (made-up data only): `ERELONG_FEATURES=boards,cards,appearance,trips,offline,install,today,views,sharing,pictures`, then `backend/scripts/demo_seed.py`; say "look approved" or list changes (`docs/arcs/m1/walkthrough-checklist.md`, section 1).
+- Look at stage 4 on gibson (made-up data only): `make demo` from the repo root (`Makefile`; every switch on, made-up household, data in `.dev/`, which git ignores); say "look approved" or list changes (`docs/arcs/m1/walkthrough-checklist.md`, section 1).
 - Follow the Caddy guide on the home server and say what is wrong in it (`docs/home-server.md`, "HTTPS with Caddy"); it has never been run.
 - Say whether the web app needs a screen to change who can see a board (the API can; no screen does yet).
 - Veto or accept the defaults the lead chose (`docs/arcs/m1/README.md`, "Stage 1 notes").
